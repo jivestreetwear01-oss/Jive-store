@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="JIVE banner placeholder">
-<defs><pattern id="g" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#0e0e0e"/><circle cx="1" cy="1" r=".6" fill="#f2f0ea" opacity=".08"/></pattern></defs>
-<rect width="900" height="1300" fill="url(#g)"/>
-<text x="450" y="936" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="214" letter-spacing="17.833333333333332" fill="#f2f0ea" opacity=".1">JIVE</text>
-<rect x="630" y="0" width="270" height="1300" fill="#f2f0ea" opacity=".05"/>
-<text x="870" y="1270" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="14" letter-spacing="4" fill="#f2f0ea" opacity=".45">CAMPAIGN PHOTO — 900 × 1300</text>
-</svg>
