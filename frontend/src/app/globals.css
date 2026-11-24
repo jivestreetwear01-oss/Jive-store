@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-white text-ink font-sans antialiased; }
+  ::selection { @apply bg-ink text-bone; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-ink; }
+  h1, h2, h3 { text-wrap: balance; }
+  input, select, textarea { font-size: 16px; } /* prevents iOS zoom on focus */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+@layer components {
+  .eyebrow { @apply text-[11px] font-medium uppercase tracking-label text-ash; }
+  .display { @apply font-display uppercase leading-[0.92] tracking-tight; }
+  .section-title { @apply font-display text-3xl uppercase leading-none tracking-tight md:text-5xl; }
+
+  .btn { @apply inline-flex h-12 items-center justify-center gap-2 border border-ink bg-ink px-7 text-[12px] font-semibold uppercase tracking-label text-white transition-colors duration-300 hover:bg-white hover:text-ink disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-outline { @apply inline-flex h-12 items-center justify-center gap-2 border border-ink bg-transparent px-7 text-[12px] font-semibold uppercase tracking-label text-ink transition-colors duration-300 hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-light { @apply inline-flex h-12 items-center justify-center gap-2 border border-white bg-white px-7 text-[12px] font-semibold uppercase tracking-label text-ink transition-colors duration-300 hover:bg-transparent hover:text-white; }
+  .link-underline { @apply relative inline-block text-[12px] font-semibold uppercase tracking-label after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-0; }
+
+  .label { @apply mb-2 block text-[11px] font-semibold uppercase tracking-label text-graphite; }
+  .input { @apply block h-12 w-full border border-fog bg-white px-4 text-ink placeholder:text-ash transition-colors focus:border-ink focus:outline-none disabled:bg-mist; }
+  textarea.input { @apply h-auto py-3; }
+  .field-error { @apply mt-1.5 text-xs text-red-700; }
+
+  .prose-jive h2 { @apply mb-3 mt-10 font-display text-2xl uppercase tracking-tight; }
+  .prose-jive h3 { @apply mb-2 mt-6 text-sm font-semibold uppercase tracking-label; }
+  .prose-jive p, .prose-jive li { @apply text-[15px] leading-7 text-graphite; }
+  .prose-jive p { @apply mb-4; }
+  .prose-jive ul { @apply mb-4 list-disc space-y-1 pl-5; }
+  .prose-jive a { @apply underline underline-offset-4; }
+
+  .skeleton { @apply animate-shimmer bg-[linear-gradient(90deg,#ebe9e3_25%,#f5f4f0_50%,#ebe9e3_75%)] bg-[length:200%_100%]; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
