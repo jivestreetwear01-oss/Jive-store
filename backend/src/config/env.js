@@ -1,0 +1,36 @@
+import 'dotenv/config';
+
+const e = process.env;
+
+export const env = {
+  port: Number(e.PORT) || 5000,
+  nodeEnv: e.NODE_ENV || 'development',
+  isProd: e.NODE_ENV === 'production',
+  clientUrls: (e.CLIENT_URL || 'http://localhost:3000').split(',').map((s) => s.trim()).filter(Boolean),
+  mongoUri: e.MONGODB_URI,
+  jwtSecret: e.JWT_SECRET,
+  jwtExpiresIn: e.JWT_EXPIRES_IN || '7d',
+  jwtAdminSecret: e.JWT_ADMIN_SECRET,
+  jwtAdminExpiresIn: e.JWT_ADMIN_EXPIRES_IN || '12h',
+  adminEmail: e.ADMIN_EMAIL,
+  adminPassword: e.ADMIN_PASSWORD,
+  razorpay: { keyId: e.RAZORPAY_KEY_ID, keySecret: e.RAZORPAY_KEY_SECRET, webhookSecret: e.RAZORPAY_WEBHOOK_SECRET },
+  cloudinary: { cloudName: e.CLOUDINARY_CLOUD_NAME, apiKey: e.CLOUDINARY_API_KEY, apiSecret: e.CLOUDINARY_API_SECRET },
+  smtp: { host: e.SMTP_HOST, port: Number(e.SMTP_PORT) || 587, user: e.SMTP_USER, pass: e.SMTP_PASS, from: e.MAIL_FROM || 'JIVE <no-reply@jive.in>' },
+  googleClientId: e.GOOGLE_CLIENT_ID,
+};
+
+export function assertEnv() {
+  const missing = [];
+  if (!env.mongoUri) missing.push('MONGODB_URI');
+  if (!env.jwtSecret) missing.push('JWT_SECRET');
+  if (!env.jwtAdminSecret) missing.push('JWT_ADMIN_SECRET');
+  if (missing.length) {
+    console.error(`Missing required environment variables: ${missing.join(', ')}. Copy .env.example to .env and fill them in.`);
+    process.exit(1);
+  }
+  if (env.isProd && (env.jwtSecret.length < 32 || env.jwtAdminSecret.length < 32)) {
+    console.error('JWT secrets must be at least 32 characters in production.');
+    process.exit(1);
+  }
+}

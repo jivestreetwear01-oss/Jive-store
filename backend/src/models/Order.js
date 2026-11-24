@@ -1,0 +1,57 @@
+import mongoose from 'mongoose';
+import { addressFields } from './Address.js';
+
+const { ObjectId } = mongoose.Schema.Types;
+
+export const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'return_requested', 'returned'];
+export const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded', 'partially_refunded'];
+
+const orderSchema = new mongoose.Schema(
+  {
+    orderNumber: { type: String, required: true, unique: true },
+    user: { type: ObjectId, ref: 'User', required: true, index: true },
+    email: { type: String, required: true, lowercase: true },
+    items: [
+      {
+        _id: false,
+        product: { type: ObjectId, ref: 'Product', required: true },
+        name: { type: String, required: true },
+        slug: String,
+        image: String,
+        size: { type: String, required: true },
+        color: { type: String, required: true },
+        qty: { type: Number, required: true, min: 1 },
+        price: { type: Number, required: true }, // unit price charged
+        mrp: { type: Number, required: true },
+      },
+    ],
+    shippingAddress: { type: new mongoose.Schema(addressFields, { _id: false }), required: true },
+    subtotal: { type: Number, required: true },
+    couponCode: { type: String, default: '' },
+    couponDiscount: { type: Number, default: 0 },
+    prepaidDiscount: { type: Number, default: 0 },
+    shipping: { type: Number, default: 0 },
+    codFee: { type: Number, default: 0 },
+    tax: { type: Number, default: 0 },
+    taxRate: { type: Number, default: 0 },
+    taxInclusive: { type: Boolean, default: true },
+    total: { type: Number, required: true },
+    paymentMethod: { type: String, enum: ['razorpay', 'cod'], required: true },
+    paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: 'pending', index: true },
+    status: { type: String, enum: ORDER_STATUSES, default: 'pending', index: true },
+    razorpayOrderId: { type: String, index: true, sparse: true },
+    razorpayPaymentId: String,
+    stockDeducted: { type: Boolean, default: false },
+    tracking: { carrier: { type: String, default: '' }, number: { type: String, default: '' }, url: { type: String, default: '' } },
+    timeline: [{ _id: false, status: String, note: String, at: { type: Date, default: Date.now } }],
+    cancelReason: { type: String, default: '' },
+    refundedAmount: { type: Number, default: 0 },
+    paidAt: Date,
+    deliveredAt: Date,
+  },
+  { timestamps: true }
+);
+
+orderSchema.index({ createdAt: -1 });
+
+export default mongoose.model('Order', orderSchema);
