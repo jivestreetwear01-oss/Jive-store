@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="JIVE banner placeholder">
+<defs><pattern id="g" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#0e0e0e"/><circle cx="1" cy="1" r=".6" fill="#f2f0ea" opacity=".08"/></pattern></defs>
+<rect width="2400" height="1100" fill="url(#g)"/>
+<text x="144" y="792" text-anchor="start" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="458" letter-spacing="38.166666666666664" fill="#f2f0ea" opacity=".1">JIVE</text>
+<rect x="1680" y="0" width="720" height="1100" fill="#f2f0ea" opacity=".05"/>
+<text x="2370" y="1070" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="26.666666666666668" letter-spacing="4" fill="#f2f0ea" opacity=".45">REPLACE WITH CAMPAIGN PHOTO — 2400 × 1100</text>
+</svg>

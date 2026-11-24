@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" role="img" aria-label="JIVE hoodie placeholder, grey, front">
+<rect width="900" height="1200" fill="#ecebe6"/>
+<ellipse cx="450" cy="1085" rx="300" ry="22" fill="#000" opacity=".08"/>
+<path d="M290 270 L120 350 L40 800 L150 830 L200 560 L200 1020 L700 1020 L700 560 L750 830 L860 800 L780 350 L610 270 Q450 380 290 270 Z" fill="#9a9a96"/>
+<path d="M290 270 Q300 130 450 120 Q600 130 610 270 Q450 400 290 270 Z" fill="#858581"/>
+<path d="M300 760 L600 760 L640 930 L260 930 Z" fill="none" stroke="#858581" stroke-width="6"/><path d="M200 990 L700 990" stroke="#858581" stroke-width="10"/><path d="M420 330 L415 470 M480 330 L485 470" stroke="#0e0e0e" stroke-width="5" opacity=".5"/>
+<text x="330" y="430" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="34" letter-spacing="8" fill="#0e0e0e" opacity=".9">JIVE</text>
+<text x="40" y="1170" font-family="Helvetica, Arial, sans-serif" font-size="18" letter-spacing="4" fill="#000" opacity=".35">FRONT — PLACEHOLDER</text>
+</svg>

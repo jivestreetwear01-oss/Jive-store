@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" role="img" aria-label="JIVE sweat placeholder, black, back">
+<rect width="900" height="1200" fill="#e9e7e1"/>
+<ellipse cx="450" cy="1085" rx="300" ry="22" fill="#000" opacity=".08"/>
+<path d="M300 250 L130 330 L50 800 L160 830 L205 560 L205 1010 L695 1010 L695 560 L740 830 L850 800 L770 330 L600 250 Q450 330 300 250 Z" fill="#0e0e0e"/>
+<path d="M300 250 Q450 330 600 250 Q450 290 300 250 Z" fill="#1c1c1c"/>
+<path d="M205 975 L695 975" stroke="#1c1c1c" stroke-width="12"/><path d="M68 780 L168 808 M832 780 L732 808" stroke="#1c1c1c" stroke-width="10"/>
+<text x="450" y="560" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="150" letter-spacing="10" fill="#f2f0ea" opacity=".92">JIVE</text>
+         <text x="450" y="620" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="12" fill="#f2f0ea" opacity=".7">PREMIUM STREETWEAR</text>
+         <rect x="250" y="655" width="400" height="3" fill="#f2f0ea" opacity=".5"/>
+<text x="40" y="1170" font-family="Helvetica, Arial, sans-serif" font-size="18" letter-spacing="4" fill="#000" opacity=".35">BACK — PLACEHOLDER</text>
+</svg>
