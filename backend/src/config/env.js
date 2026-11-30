@@ -17,6 +17,8 @@ export const env = {
   razorpay: { keyId: e.RAZORPAY_KEY_ID, keySecret: e.RAZORPAY_KEY_SECRET, webhookSecret: e.RAZORPAY_WEBHOOK_SECRET },
   cloudinary: { cloudName: e.CLOUDINARY_CLOUD_NAME, apiKey: e.CLOUDINARY_API_KEY, apiSecret: e.CLOUDINARY_API_SECRET },
   smtp: { host: e.SMTP_HOST, port: Number(e.SMTP_PORT) || 587, user: e.SMTP_USER, pass: e.SMTP_PASS, from: e.MAIL_FROM || 'JIVE <no-reply@jive.in>' },
+  // Brevo HTTP email API. Preferred when set: works on hosts that block outbound SMTP (e.g. Render's free plan).
+  brevoApiKey: e.BREVO_API_KEY,
   googleClientId: e.GOOGLE_CLIENT_ID,
 };
 

@@ -3,13 +3,33 @@ import { env } from '../config/env.js';
 import { escapeHtml } from './http.js';
 
 let transporter = null;
-if (env.smtp.host && env.smtp.user) {
+if (!env.brevoApiKey && env.smtp.host && env.smtp.user) {
   transporter = nodemailer.createTransport({
     host: env.smtp.host,
     port: env.smtp.port,
     secure: env.smtp.port === 465,
     auth: { user: env.smtp.user, pass: env.smtp.pass },
+    // Fail fast instead of hanging ~2 minutes when the host blocks SMTP.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
+}
+
+// "JIVE <shop@example.com>" -> { name: 'JIVE', email: 'shop@example.com' }
+function parseFrom(from) {
+  const m = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(from || '');
+  return m ? { name: m[1] || 'JIVE', email: m[2] } : { name: 'JIVE', email: (from || '').trim() };
+}
+
+async function sendViaBrevo({ to, subject, html }) {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.brevoApiKey, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: parseFrom(env.smtp.from), to: [{ email: to }], subject, htmlContent: html }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`Brevo ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
 const shell = (title, body) => `
@@ -23,13 +43,15 @@ const shell = (title, body) => `
 </div>`;
 
 export async function sendMail({ to, subject, title, html }) {
-  if (!transporter) {
-    // Development fallback: no SMTP configured.
+  if (!env.brevoApiKey && !transporter) {
+    // Development fallback: no email provider configured.
     console.log(`\n[mail:dev] To: ${to}\n[mail:dev] Subject: ${subject}\n[mail:dev] ${html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}\n`);
     return;
   }
+  const body = shell(title || subject, html);
   try {
-    await transporter.sendMail({ from: env.smtp.from, to, subject, html: shell(title || subject, html) });
+    if (env.brevoApiKey) await sendViaBrevo({ to, subject, html: body });
+    else await transporter.sendMail({ from: env.smtp.from, to, subject, html: body });
   } catch (err) {
     console.error('[mail] send failed:', err.message);
   }

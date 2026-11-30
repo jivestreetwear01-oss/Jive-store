@@ -24,7 +24,8 @@ async function issueOtp(user, purpose) {
   user.otpPurpose = purpose;
   user.otpAttempts = 0;
   await user.save();
-  await sendOtpMail(user.email, code, purpose);
+  // Respond immediately; the email goes out in the background (sendMail logs its own failures).
+  sendOtpMail(user.email, code, purpose).catch(() => {});
 }
 
 async function consumeOtp(emailValue, code, purpose) {
