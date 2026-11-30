@@ -1,0 +1,195 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useStore } from '@/components/StoreProvider';
+import Img from '@/components/Img';
+import { aapi, abtn, abtnDanger, abtnGhost, ainput, BackLink, Card, ErrorNote, Field, Loading, Modal, money, PageHeader, Pill, useLoad } from '@/components/admin/ui';
+import { Spinner } from '@/components/Icons';
+import { errorMessage } from '@/lib/api';
+import { formatDate, STATUS_LABEL } from '@/lib/utils';
+
+const FLOW = ['confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered'];
+
+export default function AdminOrderPage({ params }: { params: { id: string } }) {
+  const { toast } = useStore();
+  const { data, error, loading, setData } = useLoad<any>(`/orders/${params.id}`);
+  const [status, setStatus] = useState('');
+  const [note, setNote] = useState('');
+  const [tracking, setTracking] = useState({ carrier: '', number: '', url: '' });
+  const [busy, setBusy] = useState('');
+  const [refund, setRefund] = useState<{ amount: string; note: string } | null>(null);
+  const order = data?.order;
+
+  useEffect(() => {
+    if (!order) return;
+    setStatus(order.status);
+    setTracking({ carrier: order.tracking?.carrier || '', number: order.tracking?.number || '', url: order.tracking?.url || '' });
+  }, [order]);
+
+  const patch = async (body: any, label: string, success: string) => {
+    setBusy(label);
+    try {
+      const res = await aapi(`/orders/${params.id}`, { method: 'PATCH', body });
+      setData({ ...data, order: { ...res.order, user: order.user } });
+      setNote('');
+      toast(success);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
+  const submitRefund = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!refund) return;
+    setBusy('refund');
+    try {
+      const res = await aapi(`/orders/${params.id}/refund`, { body: { amount: Number(refund.amount), note: refund.note } });
+      setData({ ...data, order: { ...res.order, user: order.user } });
+      setRefund(null);
+      toast('Refund processed');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
+  // The invoice endpoint needs the admin token, so fetch it and open the HTML in a new tab.
+  const openInvoice = async () => {
+    setBusy('invoice');
+    try {
+      const html = await aapi<string>(`/orders/${params.id}/invoice`, { text: true });
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
+  if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorNote message={error} />;
+
+  const a = order.shippingAddress;
+  const closed = ['cancelled', 'returned'].includes(order.status);
+  const refundable = ['paid', 'partially_refunded'].includes(order.paymentStatus) ? Math.round((order.total - order.refundedAmount) * 100) / 100 : 0;
+  const nextStep = order.status === 'return_requested' ? 'returned' : order.status === 'pending' || FLOW.includes(order.status) ? FLOW[FLOW.indexOf(order.status) + 1] : undefined;
+  const row = 'flex justify-between py-1';
+
+  return (
+    <>
+      <BackLink href="/admin/orders">Orders</BackLink>
+      <PageHeader title={`Order ${order.orderNumber}`} subtitle={`Placed ${formatDate(order.createdAt, true)}`}>
+        <Pill value={order.status} /><Pill value={order.paymentStatus} />
+        <button onClick={openInvoice} disabled={busy === 'invoice'} className={abtnGhost}>{busy === 'invoice' ? <Spinner className="h-4 w-4" /> : 'Invoice'}</button>
+      </PageHeader>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
+          <Card title="Items">
+            <ul className="divide-y divide-neutral-100">
+              {order.items.map((i: any, n: number) => (
+                <li key={n} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
+                  <span className="relative block h-16 w-12 shrink-0 overflow-hidden rounded bg-neutral-100"><Img src={i.image} alt="" sizes="48px" /></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{i.name}</span><span className="text-[12px] text-neutral-500">{i.size} / {i.color} · {money(i.price)} × {i.qty}</span></span>
+                  <span className="text-[14px] font-medium tabular-nums">{money(i.price * i.qty)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-4 border-t border-neutral-200 pt-3 text-[13px]">
+              <div className={row}><dt>Subtotal</dt><dd className="tabular-nums">{money(order.subtotal)}</dd></div>
+              {!!order.couponDiscount && <div className={row}><dt>Coupon ({order.couponCode})</dt><dd className="tabular-nums">− {money(order.couponDiscount)}</dd></div>}
+              {!!order.prepaidDiscount && <div className={row}><dt>Prepaid discount</dt><dd className="tabular-nums">− {money(order.prepaidDiscount)}</dd></div>}
+              <div className={row}><dt>Shipping</dt><dd className="tabular-nums">{order.shipping ? money(order.shipping) : 'Free'}</dd></div>
+              {!!order.codFee && <div className={row}><dt>COD fee</dt><dd className="tabular-nums">{money(order.codFee)}</dd></div>}
+              <div className={row}><dt>GST {order.taxRate}% {order.taxInclusive ? '(included)' : ''}</dt><dd className="tabular-nums">{money(order.tax)}</dd></div>
+              <div className={`${row} mt-1 border-t border-neutral-200 pt-2 text-[15px] font-semibold`}><dt>Total</dt><dd className="tabular-nums">{money(order.total)}</dd></div>
+              {!!order.refundedAmount && <div className={`${row} text-amber-700`}><dt>Refunded</dt><dd className="tabular-nums">− {money(order.refundedAmount)}</dd></div>}
+            </dl>
+          </Card>
+
+          <Card title="Update order">
+            {closed ? <p className="text-[13px] text-neutral-500">This order is {order.status} and can no longer be changed.</p> : (
+              <div className="space-y-4">
+                {nextStep && (
+                  <div className="flex flex-wrap items-center gap-3 rounded-md bg-neutral-50 p-3">
+                    <span className="text-[13px]">Next step:</span>
+                    <button onClick={() => patch({ status: nextStep, note }, 'next', `Marked as ${STATUS_LABEL[nextStep].toLowerCase()}`)} disabled={!!busy} className={abtn}>{busy === 'next' ? <Spinner className="h-4 w-4" /> : `Mark as ${STATUS_LABEL[nextStep].toLowerCase()}`}</button>
+                    {order.status === 'return_requested' && <span className="text-[12px] text-amber-700">Customer requested a return: {order.cancelReason}</span>}
+                  </div>
+                )}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Status"><select className={ainput} value={status} onChange={(e) => setStatus(e.target.value)}>{Object.keys(STATUS_LABEL).slice(0, 9).map((s) => (<option key={s} value={s}>{STATUS_LABEL[s]}</option>))}</select></Field>
+                  <Field label="Note (shown to the customer in the order history)"><input className={ainput} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></Field>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => patch({ status, note }, 'status', 'Order updated')} disabled={!!busy || (status === order.status && !note)} className={abtnGhost}>{busy === 'status' ? <Spinner className="h-4 w-4" /> : status === order.status ? 'Add note' : 'Update status'}</button>
+                  <button onClick={() => window.confirm('Cancel this order and return its items to stock?') && patch({ status: 'cancelled', note: note || 'Cancelled by store' }, 'cancel', 'Order cancelled')} disabled={!!busy} className={abtnDanger}>Cancel order</button>
+                  {order.paymentMethod === 'cod' && order.paymentStatus === 'pending' && <button onClick={() => patch({ codCollected: true }, 'cod', 'Marked as paid')} disabled={!!busy} className={abtnGhost}>Mark COD as collected</button>}
+                </div>
+              </div>
+            )}
+          </Card>
+
+          <Card title="Tracking details">
+            <form className="grid gap-4 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); patch({ tracking }, 'tracking', 'Tracking saved'); }}>
+              <Field label="Courier"><input className={ainput} value={tracking.carrier} onChange={(e) => setTracking({ ...tracking, carrier: e.target.value })} placeholder="Delhivery, Blue Dart…" /></Field>
+              <Field label="AWB / tracking number"><input className={ainput} value={tracking.number} onChange={(e) => setTracking({ ...tracking, number: e.target.value })} /></Field>
+              <Field label="Tracking link"><input type="url" className={ainput} value={tracking.url} onChange={(e) => setTracking({ ...tracking, url: e.target.value })} placeholder="https://…" /></Field>
+              <div className="sm:col-span-3"><button type="submit" disabled={!!busy} className={abtnGhost}>{busy === 'tracking' ? <Spinner className="h-4 w-4" /> : 'Save tracking'}</button><span className="ml-3 text-[12px] text-neutral-500">Save tracking first, then mark the order as shipped — the shipping email includes it.</span></div>
+            </form>
+          </Card>
+
+          <Card title="History">
+            <ol className="space-y-3 border-l border-neutral-200 pl-4">
+              {[...order.timeline].reverse().map((t: any, i: number) => (
+                <li key={i} className="relative text-[13px]">
+                  <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-neutral-400" />
+                  <span className="font-medium">{STATUS_LABEL[t.status] || t.status}</span>{t.note && <span className="text-neutral-600"> — {t.note}</span>}
+                  <span className="block text-[12px] text-neutral-500">{formatDate(t.at, true)}</span>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card title="Customer">
+            <p className="text-[14px] font-medium">{order.user?.name || a.fullName}</p>
+            <p className="text-[13px] text-neutral-600">{order.email}</p>
+            {order.user?._id && <Link href={`/admin/customers/${order.user._id}`} className="mt-2 inline-block text-[12px] underline underline-offset-4">View customer</Link>}
+          </Card>
+          <Card title="Ship to">
+            <p className="text-[13px] leading-6">{a.fullName}<br />{a.line1}{a.line2 ? `, ${a.line2}` : ''}<br />{a.city}, {a.state} {a.pincode}<br />Phone: <a href={`tel:${a.phone}`} className="underline">{a.phone}</a></p>
+          </Card>
+          <Card title="Payment">
+            <dl className="space-y-1.5 text-[13px]">
+              <div className={row}><dt className="text-neutral-500">Method</dt><dd>{order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Razorpay'}</dd></div>
+              <div className={row}><dt className="text-neutral-500">Status</dt><dd><Pill value={order.paymentStatus} /></dd></div>
+              {order.razorpayPaymentId && <div className={row}><dt className="text-neutral-500">Payment ID</dt><dd className="font-mono text-[12px]">{order.razorpayPaymentId}</dd></div>}
+              {data.payments?.[0]?.method && <div className={row}><dt className="text-neutral-500">Paid via</dt><dd className="uppercase">{data.payments[0].method}</dd></div>}
+            </dl>
+            {refundable > 0 && <button onClick={() => setRefund({ amount: String(refundable), note: '' })} className={`${abtnDanger} mt-4 w-full`}>Process refund</button>}
+            {data.payments?.flatMap((p: any) => p.refunds || []).map((r: any, i: number) => (<p key={i} className="mt-2 text-[12px] text-neutral-500">Refunded {money(r.amount)} on {formatDate(r.at)} <span className="font-mono">({r.refundId})</span></p>))}
+          </Card>
+        </div>
+      </div>
+
+      {refund && (
+        <Modal title="Process refund" onClose={() => setRefund(null)}>
+          <form onSubmit={submitRefund} className="space-y-4">
+            <p className="text-[13px] text-neutral-600">{order.paymentMethod === 'razorpay' ? 'The amount is sent back to the customer’s original payment method through Razorpay. This cannot be undone.' : 'This is a COD order: the refund is only recorded here. Transfer the money to the customer yourself (UPI / bank).'}</p>
+            <Field label={`Amount (max ${money(refundable)})`}><input type="number" required min={1} max={refundable} step="0.01" className={ainput} value={refund.amount} onChange={(e) => setRefund({ ...refund, amount: e.target.value })} /></Field>
+            <Field label="Reason / note"><input className={ainput} maxLength={300} value={refund.note} onChange={(e) => setRefund({ ...refund, note: e.target.value })} /></Field>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setRefund(null)} className={abtnGhost}>Cancel</button>
+              <button type="submit" disabled={busy === 'refund'} className={abtn}>{busy === 'refund' ? <Spinner className="h-4 w-4" /> : 'Refund'}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </>
+  );
+}

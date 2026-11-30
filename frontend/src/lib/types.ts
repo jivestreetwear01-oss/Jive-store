@@ -1,0 +1,108 @@
+export type Size = 'S' | 'M' | 'L' | 'XL' | 'XXL' | '3XL';
+export const SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
+
+export interface Media { url: string; publicId?: string; alt?: string; poster?: string }
+export interface Color { name: string; hex: string }
+export interface Variant { size: Size; color: string; stock: number; sku?: string }
+export interface Ref { _id: string; name: string; slug: string; image?: string; description?: string; isFeatured?: boolean }
+
+export interface Product {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  fabric?: string;
+  fit?: string;
+  care?: string;
+  price: number;
+  salePrice: number | null;
+  finalPrice: number;
+  discountPercent: number;
+  totalStock: number;
+  images: Media[];
+  videos?: Media[];
+  sizes: Size[];
+  colors: Color[];
+  variants: Variant[];
+  category?: Ref | string;
+  collections?: (Ref | string)[];
+  isNewArrival?: boolean;
+  isBestSeller?: boolean;
+  isFeatured?: boolean;
+  isActive?: boolean;
+  ratingAvg: number;
+  ratingCount: number;
+  sold?: number;
+}
+
+export interface Review { _id: string; name: string; rating: number; title?: string; comment: string; verifiedPurchase?: boolean; createdAt: string }
+
+export interface CartItem { productId: string; slug: string; name: string; image: string; size: string; color: string; qty: number; price: number; mrp: number; stock: number }
+
+export interface User { id: string; name: string; email: string; phone?: string; avatar?: string; isVerified?: boolean }
+
+export interface Address { _id?: string; fullName: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string; isDefault?: boolean }
+
+export interface Quote {
+  lines: any[];
+  subtotal: number;
+  mrpTotal: number;
+  savings: number;
+  couponCode: string;
+  couponDiscount: number;
+  couponError: string;
+  prepaidDiscount: number;
+  prepaidDiscountPercent: number;
+  shipping: number;
+  freeShippingAbove: number;
+  codFee: number;
+  tax: number;
+  taxRate: number;
+  taxInclusive: boolean;
+  total: number;
+  methods: { razorpay: boolean; cod: boolean };
+  estimatedDelivery: string;
+}
+
+export interface Order {
+  _id: string;
+  orderNumber: string;
+  email: string;
+  items: { product: string; name: string; slug?: string; image?: string; size: string; color: string; qty: number; price: number; mrp: number }[];
+  shippingAddress: Address;
+  subtotal: number;
+  couponCode: string;
+  couponDiscount: number;
+  prepaidDiscount: number;
+  shipping: number;
+  codFee: number;
+  tax: number;
+  taxRate: number;
+  taxInclusive: boolean;
+  total: number;
+  paymentMethod: 'razorpay' | 'cod';
+  paymentStatus: string;
+  status: string;
+  tracking: { carrier: string; number: string; url: string };
+  timeline: { status: string; note: string; at: string }[];
+  refundedAmount: number;
+  createdAt: string;
+  deliveredAt?: string;
+  user?: any;
+}
+
+export interface Banner { _id: string; title: string; subtitle: string; eyebrow: string; image: string; mobileImage: string; videoUrl: string; ctaText: string; link: string; placement: 'hero' | 'promo' | 'video'; sortOrder?: number; isActive?: boolean }
+
+export interface SiteConfig {
+  settings: {
+    store: { name: string; email: string; phone: string; address: string; gstin: string; instagram: string };
+    announcement: { isActive: boolean; messages: string[] };
+    shipping: { flatRate: number; freeAbove: number; estimatedDays: string };
+    tax: { rate: number; inclusive: boolean };
+    payment: { razorpayEnabled: boolean; codEnabled: boolean; codFee: number; prepaidDiscountPercent: number };
+    brandStory: { title: string; body: string; image: string };
+    instagram: string[];
+  };
+  categories: Ref[];
+  collections: Ref[];
+}
