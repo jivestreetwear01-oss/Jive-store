@@ -19,7 +19,18 @@ const router = Router();
 const lineItems = z.array(z.object({ productId: objectId, size: z.string().max(5), color: z.string().max(40), qty: z.coerce.number().int().min(1).max(10) })).min(1, 'Your cart is empty').max(50);
 const method = z.enum(['razorpay', 'cod']);
 
-const rzpPayload = (order) => ({ keyId: env.razorpay.keyId, orderId: order.razorpayOrderId, amount: Math.round(order.total * 100), currency: 'INR' });
+// Turn Razorpay API errors into a readable message instead of a generic 500.
+async function createRazorpayOrder(order) {
+  try {
+    return await razorpay().orders.create({ amount: Math.round(order.total * 100), currency: 'INR', receipt: order.orderNumber, notes: { orderNumber: order.orderNumber } });
+  } catch (err) {
+    console.error('[razorpay] order create failed:', err?.error?.description || err?.message || err);
+    // 4xx so the message reaches the customer (5xx messages are hidden in production).
+    throw new ApiError(400, 'We could not start online payment right now. Please try again or choose Cash on Delivery.', 'PAYMENT');
+  }
+}
+
+const rzpPayload = (order) =>({ keyId: env.razorpay.keyId, orderId: order.razorpayOrderId, amount: Math.round(order.total * 100), currency: 'INR' });
 
 router.post(
   '/quote',
@@ -63,6 +74,8 @@ router.post(
     const quote = await buildQuote({ items, couponCode, paymentMethod, userId: req.user._id });
     if (couponCode && quote.couponError) throw new ApiError(400, quote.couponError, 'COUPON');
     if (!quote.methods[paymentMethod]) throw new ApiError(400, paymentMethod === 'cod' ? 'Cash on Delivery is not available for this order' : 'Online payment is currently unavailable');
+    // Razorpay rejects orders under ₹1 (100 paise).
+    if (paymentMethod === 'razorpay' && quote.total < 1) throw new ApiError(400, 'Online payment needs an order total of at least ₹1. Please remove the coupon or choose Cash on Delivery.');
 
     const order = new Order({
       orderNumber: newOrderNumber(),
@@ -96,7 +109,7 @@ router.post(
       return res.status(201).json({ order });
     }
 
-    const rz = await razorpay().orders.create({ amount: Math.round(order.total * 100), currency: 'INR', receipt: order.orderNumber, notes: { orderNumber: order.orderNumber } });
+    const rz = await createRazorpayOrder(order);
     order.razorpayOrderId = rz.id;
     await order.save();
     await Payment.create({ order: order._id, user: req.user._id, provider: 'razorpay', razorpayOrderId: rz.id, amount: order.total, status: 'created' });
@@ -138,7 +151,7 @@ router.post(
     // Re-validate stock and price before taking money for an old order.
     const quote = await buildQuote({ items: order.items.map((i) => ({ productId: i.product, size: i.size, color: i.color, qty: i.qty })), couponCode: order.couponCode, paymentMethod: 'razorpay', userId: req.user._id });
     if (quote.total !== order.total) throw new ApiError(409, 'Prices have changed since this order was created. Please place a new order from your cart.');
-    const rz = await razorpay().orders.create({ amount: Math.round(order.total * 100), currency: 'INR', receipt: order.orderNumber, notes: { orderNumber: order.orderNumber } });
+    const rz = await createRazorpayOrder(order);
     order.razorpayOrderId = rz.id;
     order.paymentStatus = 'pending';
     await order.save();
