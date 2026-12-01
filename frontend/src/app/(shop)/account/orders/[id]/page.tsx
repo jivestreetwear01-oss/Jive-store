@@ -16,6 +16,8 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
   const [action, setAction] = useState<'cancel' | 'return' | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [refund, setRefund] = useState({ method: 'upi' as 'upi' | 'bank', upiId: '', accountName: '', accountNumber: '', ifsc: '' });
+  const setR = (k: keyof typeof refund) => (e: React.ChangeEvent<HTMLInputElement>) => setRefund({ ...refund, [k]: e.target.value });
 
   useEffect(() => {
     api(`/orders/mine/${params.id}`).then((r) => setOrder(r.order)).catch((e) => setError(errorMessage(e)));
@@ -26,7 +28,8 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
     if (!order || !action) return;
     setBusy(true);
     try {
-      const res = await api(`/orders/mine/${order._id}/${action}`, { body: { reason } });
+      const refundTo = refund.method === 'upi' ? { method: 'upi', upiId: refund.upiId.trim() } : { method: 'bank', accountName: refund.accountName.trim(), accountNumber: refund.accountNumber.replace(/\s/g, ''), ifsc: refund.ifsc.trim().toUpperCase() };
+      const res = await api(`/orders/mine/${order._id}/${action}`, { body: action === 'return' ? { reason, refundTo } : { reason } });
       setOrder(res.order);
       setAction(null);
       setReason('');
@@ -103,6 +106,37 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
         <form onSubmit={submit} className="space-y-4 border border-fog p-5">
           <label htmlFor="reason" className="label">{action === 'cancel' ? 'Reason for cancelling (optional)' : 'Reason for return or exchange'}</label>
           <textarea id="reason" rows={3} maxLength={300} required={action === 'return'} minLength={action === 'return' ? 5 : undefined} className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={action === 'return' ? 'e.g. Size too large — exchange for M' : ''} />
+          {action === 'return' && (
+            <fieldset className="space-y-4 border-t border-fog pt-4">
+              <legend className="label">Where should we send your refund?</legend>
+              <p className="text-[13px] text-graphite">{order.paymentMethod === 'cod' ? 'You paid cash on delivery, so we send the refund to your UPI ID or bank account once the return is approved.' : 'Paid online: the refund goes back to your original payment method automatically. We use these details only if that is not possible.'}</p>
+              <div className="flex gap-6 text-[14px]">
+                <label className="flex items-center gap-2"><input type="radio" name="refundMethod" checked={refund.method === 'upi'} onChange={() => setRefund({ ...refund, method: 'upi' })} /> UPI</label>
+                <label className="flex items-center gap-2"><input type="radio" name="refundMethod" checked={refund.method === 'bank'} onChange={() => setRefund({ ...refund, method: 'bank' })} /> Bank account</label>
+              </div>
+              {refund.method === 'upi' ? (
+                <div>
+                  <label htmlFor="upiId" className="label">UPI ID</label>
+                  <input id="upiId" className="input" required autoComplete="off" pattern="[A-Za-z0-9._\-]{2,256}@[A-Za-z][A-Za-z0-9.\-]{1,64}" title="e.g. name@okicici" placeholder="name@okicici" value={refund.upiId} onChange={setR('upiId')} />
+                </div>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label htmlFor="accName" className="label">Account holder name</label>
+                    <input id="accName" className="input" required minLength={2} maxLength={100} autoComplete="off" value={refund.accountName} onChange={setR('accountName')} />
+                  </div>
+                  <div>
+                    <label htmlFor="accNo" className="label">Account number</label>
+                    <input id="accNo" className="input" required inputMode="numeric" autoComplete="off" pattern="[0-9 ]{9,22}" title="9–18 digits" value={refund.accountNumber} onChange={setR('accountNumber')} />
+                  </div>
+                  <div>
+                    <label htmlFor="ifsc" className="label">IFSC code</label>
+                    <input id="ifsc" className="input uppercase" required autoComplete="off" pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}" title="e.g. HDFC0001234" placeholder="HDFC0001234" value={refund.ifsc} onChange={setR('ifsc')} />
+                  </div>
+                </div>
+              )}
+            </fieldset>
+          )}
           {action === 'cancel' && order.paymentStatus === 'paid' && <p className="text-[13px] text-graphite">Your payment will be refunded to the original payment method within 5–7 working days.</p>}
           <div className="flex gap-3">
             <button type="submit" disabled={busy} className="btn">{busy ? <Spinner /> : action === 'cancel' ? 'Confirm cancellation' : 'Submit request'}</button>

@@ -86,6 +86,8 @@ export interface Order {
   tracking: { carrier: string; number: string; url: string };
   timeline: { status: string; note: string; at: string }[];
   refundedAmount: number;
+  refundTo?: { method: 'upi' | 'bank' | ''; upiId?: string; accountName?: string; accountNumber?: string; ifsc?: string };
+  payout?: { id: string; status: string; amount: number; utr: string; to: string; failureReason: string; at?: string };
   createdAt: string;
   deliveredAt?: string;
   user?: any;

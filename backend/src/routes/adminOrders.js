@@ -4,14 +4,16 @@ import Payment from '../models/Payment.js';
 import Setting from '../models/Setting.js';
 import { checkId, validate, z } from '../middleware/validate.js';
 import { ApiError, escapeHtml, escapeRegex, h } from '../utils/http.js';
-import { applyOrderStatus, pushTimeline, refundableAmount, refundOrder, settleDeliveredCod } from '../services/orders.js';
+import { applyOrderStatus, applyPayoutUpdate, pushTimeline, refundableAmount, refundOrder, settleDeliveredCod } from '../services/orders.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
+import { fetchPayout, payoutsConfigured } from '../services/payouts.js';
 
 const router = Router();
 
 // Registered before '/:id' so "shiprocket" is not read as an order id.
 router.get('/shiprocket/status', h(async (_req, res) => res.json({ configured: shiprocketConfigured() })));
+router.get('/payouts/status', h(async (_req, res) => res.json({ configured: payoutsConfigured() })));
 
 router.get(
   '/',
@@ -118,6 +120,20 @@ router.post(
     await refundOrder(order, req.body.amount, req.body.note);
     await order.save();
     res.json({ order });
+  })
+);
+
+// RazorpayX: pull the latest status of this order's COD refund payout.
+router.post(
+  '/:id/payout/refresh',
+  checkId(),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    if (!order.payout?.id) throw new ApiError(400, 'This order has no RazorpayX refund payout');
+    const changed = await applyPayoutUpdate(order, await fetchPayout(order.payout.id));
+    if (changed) await order.save();
+    res.json({ order, changed });
   })
 );
 

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import Img from '@/components/Img';
-import ReturnActions, { refundableOf } from '@/components/admin/ReturnActions';
+import ReturnActions, { refundableOf, refundToText } from '@/components/admin/ReturnActions';
 import { Card, Empty, ErrorNote, Loading, money, PageHeader, Pager, Pill, useLoad } from '@/components/admin/ui';
 import { formatDate } from '@/lib/utils';
 
@@ -54,6 +54,8 @@ export default function AdminReturnsPage() {
                 </div>
               </div>
 
+              {o.refundTo?.method && <p className="mt-3 text-[13px]"><span className="font-medium">Refund to:</span> {refundToText(o.refundTo, true)}</p>}
+              {o.payout?.id && <p className="mt-1 text-[12px] text-neutral-500">RazorpayX payout {o.payout.status}{o.payout.utr ? ` · UTR ${o.payout.utr}` : ''}</p>}
               {o.cancelReason && <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><span className="font-medium">Customer&apos;s reason:</span> {o.cancelReason}</p>}
 
               <ul className="mt-3 flex flex-wrap gap-3">

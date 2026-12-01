@@ -8,6 +8,7 @@ import Setting from '../models/Setting.js';
 import { env } from '../config/env.js';
 import { ApiError, escapeHtml, round2 } from '../utils/http.js';
 import { sendMail, sendOrderMail } from '../utils/mailer.js';
+import { createRefundPayout, describeRefundTo, PAYOUT_FAILED, payoutsConfigured } from './payouts.js';
 
 let rzp = null;
 export function razorpay() {
@@ -104,7 +105,15 @@ export async function refundOrder(order, amount, note = '') {
   if (amount > remaining) throw new ApiError(400, `Maximum refundable amount is ₹${remaining}`);
 
   let refundId = `manual_${Date.now()}`;
-  if (order.paymentMethod === 'razorpay') {
+  let how = order.paymentMethod === 'razorpay' ? 'sent to the original payment method (Razorpay)' : 'recorded (COD — pay the customer by UPI / bank)';
+  if (order.paymentMethod === 'cod' && payoutsConfigured() && order.refundTo?.method) {
+    // COD: send the money from the RazorpayX balance straight to the customer's UPI / bank.
+    const p = await createRefundPayout(order, amount);
+    refundId = p.id;
+    const to = describeRefundTo(order.refundTo);
+    order.payout = { id: p.id, status: p.status, amount, utr: p.utr || '', to, failureReason: '', at: new Date() };
+    how = `sent to the customer's ${to} via RazorpayX`;
+  } else if (order.paymentMethod === 'razorpay') {
     if (!order.razorpayPaymentId) throw new ApiError(400, 'No Razorpay payment is attached to this order');
     try {
       const r = await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
@@ -117,12 +126,35 @@ export async function refundOrder(order, amount, note = '') {
 
   order.refundedAmount = round2(order.refundedAmount + amount);
   order.paymentStatus = order.refundedAmount >= order.total ? 'refunded' : 'partially_refunded';
-  pushTimeline(order, order.status, `Refund of ₹${amount} ${order.paymentMethod === 'razorpay' ? 'sent to the original payment method (Razorpay)' : 'recorded (COD — pay the customer by UPI / bank)'}${note ? ` — ${note}` : ''}`);
+  pushTimeline(order, order.status, `Refund of ₹${amount} ${how}${note ? ` — ${note}` : ''}`);
   await Payment.updateOne(
     order.paymentMethod === 'razorpay' ? { razorpayPaymentId: order.razorpayPaymentId } : { order: order._id, provider: 'cod' },
     { status: order.paymentStatus === 'refunded' ? 'refunded' : 'partially_refunded', $push: { refunds: { refundId, amount, note } } }
   );
   return { refundId, amount };
+}
+
+/**
+ * Applies a RazorpayX payout status (webhook or manual refresh). If the payout failed, the refund is
+ * undone on the order so it shows as refundable again and the store can retry. Caller saves the order.
+ */
+export async function applyPayoutUpdate(order, p) {
+  if (!order.payout?.id || order.payout.id !== p.id || order.payout.status === p.status) return false;
+  const prev = order.payout.status;
+  order.payout.status = p.status;
+  if (p.utr) order.payout.utr = p.utr;
+  const reason = p.status_details?.description || p.failure_reason || '';
+  order.payout.failureReason = reason;
+  if (PAYOUT_FAILED.includes(p.status) && !PAYOUT_FAILED.includes(prev)) {
+    order.refundedAmount = round2(Math.max(0, order.refundedAmount - order.payout.amount));
+    order.paymentStatus = order.refundedAmount > 0 ? 'partially_refunded' : 'paid';
+    pushTimeline(order, order.status, `Refund payout ${p.status}${reason ? ` — ${reason}` : ''}. The store will retry the refund.`);
+    await Payment.updateOne({ order: order._id, provider: 'cod' }, { status: order.paymentStatus === 'paid' ? 'cod_collected' : 'partially_refunded' });
+    notifyStore(`Refund payout ${p.status} — ${order.orderNumber}`, `<p>The RazorpayX refund of ₹${order.payout.amount} to ${escapeHtml(order.payout.to)} was <strong>${escapeHtml(p.status)}</strong>${reason ? `: ${escapeHtml(reason)}` : ''}.</p><p>The order is refundable again — open it in the admin and use “Process refund”.</p>`);
+  } else if (p.status === 'processed') {
+    pushTimeline(order, order.status, `Refund of ₹${order.payout.amount} credited to ${order.payout.to}${p.utr ? ` (UTR ${p.utr})` : ''}`);
+  }
+  return true;
 }
 
 /** Emails the store (Settings → store email, else ADMIN_EMAIL). Never throws. */
@@ -168,10 +200,11 @@ export function verifyCheckoutSignature({ orderId, paymentId, signature }) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+// Accepts the payment-gateway webhook secret, or the RazorpayX one (payout events) if set separately.
 export function verifyWebhookSignature(rawBody, signature) {
-  if (!env.razorpay.webhookSecret) return false;
-  const expected = crypto.createHmac('sha256', env.razorpay.webhookSecret).update(rawBody).digest('hex');
-  const a = Buffer.from(expected);
   const b = Buffer.from(String(signature || ''));
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return [env.razorpay.webhookSecret, env.razorpayx.webhookSecret].filter(Boolean).some((secret) => {
+    const a = Buffer.from(crypto.createHmac('sha256', secret).update(rawBody).digest('hex'));
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
 }

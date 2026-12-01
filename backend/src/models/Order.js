@@ -56,6 +56,24 @@ const orderSchema = new mongoose.Schema(
     },
     timeline: [{ _id: false, status: String, note: String, at: { type: Date, default: Date.now } }],
     cancelReason: { type: String, default: '' },
+    // Where the customer wants a refund sent (asked on the return form). Used for COD refunds via RazorpayX.
+    refundTo: {
+      method: { type: String, enum: ['upi', 'bank', ''], default: '' },
+      upiId: { type: String, default: '' },
+      accountName: { type: String, default: '' },
+      accountNumber: { type: String, default: '' },
+      ifsc: { type: String, default: '' },
+    },
+    // Latest RazorpayX payout for a COD refund.
+    payout: {
+      id: { type: String, default: '', index: true },
+      status: { type: String, default: '' },
+      amount: { type: Number, default: 0 },
+      utr: { type: String, default: '' },
+      to: { type: String, default: '' },
+      failureReason: { type: String, default: '' },
+      at: Date,
+    },
     refundedAmount: { type: Number, default: 0 },
     paidAt: Date,
     deliveredAt: Date,

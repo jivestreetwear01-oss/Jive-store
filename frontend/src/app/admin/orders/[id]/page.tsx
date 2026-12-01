@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
 import Img from '@/components/Img';
-import ReturnActions from '@/components/admin/ReturnActions';
+import ReturnActions, { refundToText } from '@/components/admin/ReturnActions';
 import { aapi, abtn, abtnDanger, abtnGhost, ainput, BackLink, Card, ErrorNote, Field, Loading, Modal, money, PageHeader, Pill, useLoad } from '@/components/admin/ui';
 import { Spinner } from '@/components/Icons';
 import { errorMessage } from '@/lib/api';
@@ -50,6 +50,18 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
       setData({ ...data, order: { ...res.order, user: order.user } });
       setRefund(null);
       toast('Refund processed');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
+  const refreshPayout = async () => {
+    setBusy('payout');
+    try {
+      const res = await aapi<any>(`/orders/${params.id}/payout/refresh`, { body: {} });
+      setData({ ...data, order: { ...res.order, user: order.user } });
+      toast(res.changed ? `Payout ${res.order.payout.status}` : 'No change yet');
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -218,6 +230,15 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
               {order.razorpayPaymentId && <div className={row}><dt className="text-neutral-500">Payment ID</dt><dd className="font-mono text-[12px]">{order.razorpayPaymentId}</dd></div>}
               {data.payments?.[0]?.method && <div className={row}><dt className="text-neutral-500">Paid via</dt><dd className="uppercase">{data.payments[0].method}</dd></div>}
             </dl>
+            {order.refundTo?.method && <p className="mt-3 rounded-md bg-neutral-50 p-2 text-[12px]"><span className="font-medium">Customer&apos;s refund details:</span><br />{refundToText(order.refundTo, true)}</p>}
+            {order.payout?.id && (
+              <div className="mt-3 rounded-md border border-neutral-200 p-2 text-[12px]">
+                <p><span className="font-medium">RazorpayX payout:</span> <Pill value={order.payout.status} /> {money(order.payout.amount)} → {order.payout.to}</p>
+                {order.payout.utr && <p className="mt-1">UTR <span className="font-mono">{order.payout.utr}</span></p>}
+                {order.payout.failureReason && <p className="mt-1 text-red-700">{order.payout.failureReason}</p>}
+                {!['processed', 'reversed', 'rejected', 'cancelled', 'failed'].includes(order.payout.status) && <button onClick={refreshPayout} disabled={!!busy} className={`${abtnGhost} mt-2 h-8`}>{busy === 'payout' ? <Spinner className="h-4 w-4" /> : 'Refresh payout status'}</button>}
+              </div>
+            )}
             {refundable > 0 && <button onClick={() => setRefund({ amount: String(refundable), note: '' })} className={`${abtnDanger} mt-4 w-full`}>Process refund</button>}
             {data.payments?.flatMap((p: any) => p.refunds || []).map((r: any, i: number) => (<p key={i} className="mt-2 text-[12px] text-neutral-500">Refunded {money(r.amount)} on {formatDate(r.at)} <span className="font-mono">({r.refundId})</span></p>))}
           </Card>

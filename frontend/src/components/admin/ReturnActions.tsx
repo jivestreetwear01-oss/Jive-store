@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
 import { Spinner } from '@/components/Icons';
 import { errorMessage } from '@/lib/api';
@@ -9,6 +9,20 @@ import { aapi, abtn, abtnDanger, abtnGhost, ainput, Field, Modal, money } from '
 const codDelivered = (o: any) => o.paymentMethod === 'cod' && o.paymentStatus === 'pending' && (!!o.deliveredAt || (o.timeline || []).some((t: any) => t.status === 'delivered'));
 /** Same rule as the server: paid orders, plus delivered COD orders whose cash was never marked as collected. */
 export const refundableOf = (o: any) => (['paid', 'partially_refunded'].includes(o.paymentStatus) || codDelivered(o) ? Math.round((o.total - (o.refundedAmount || 0)) * 100) / 100 : 0);
+
+/** Where the customer asked for the refund to go, e.g. "UPI name@okicici". */
+export const refundToText = (t: any, full = false) => (!t?.method ? '' : t.method === 'upi' ? `UPI ${t.upiId}` : `Bank: ${t.accountName} · A/c ${full ? t.accountNumber : `••••${String(t.accountNumber).slice(-4)}`} · IFSC ${t.ifsc}`);
+
+/** Whether RazorpayX payouts are switched on (cached for the session). */
+let payoutsPromise: Promise<boolean> | null = null;
+export function usePayoutsEnabled() {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    payoutsPromise ||= aapi<any>('/orders/payouts/status').then((r) => !!r.configured).catch(() => false);
+    payoutsPromise.then(setOn);
+  }, []);
+  return on;
+}
 
 /** Lets other admin screens (e.g. the sidebar badge) know a return was handled. */
 export const RETURNS_CHANGED = 'jive:returns-changed';
@@ -25,6 +39,9 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
   const [reason, setReason] = useState('');
   const amount = refundableOf(order);
   const online = order.paymentMethod === 'razorpay';
+  const payouts = usePayoutsEnabled();
+  const dest = refundToText(order.refundTo);
+  const autoCod = !online && !!payouts && !!order.refundTo?.method;
 
   const done = (o: any, msg: string) => {
     onDone(o);
@@ -33,8 +50,8 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
   };
 
   const approve = async () => {
-    const what = amount > 0 ? (online ? `refund ${money(amount)} to the customer's original payment method (Razorpay)` : `record a ${money(amount)} refund — COD, so pay the customer yourself by UPI / bank`) : 'close the return';
-    if (!window.confirm(`Approve the return for ${order.orderNumber}?\n\nThis will ${what}, add the items back to stock and email the customer.${online && amount > 0 ? '\n\nRazorpay refunds cannot be undone.' : ''}`)) return;
+    const what = amount > 0 ? (online ? `refund ${money(amount)} from your Razorpay balance to the customer's original payment method` : autoCod ? `send ${money(amount)} from your RazorpayX balance to the customer's ${dest}` : `record a ${money(amount)} refund — pay the customer yourself${dest ? ` to ${dest}` : ''}`) : 'close the return';
+    if (!window.confirm(`Approve the return for ${order.orderNumber}?\n\nThis will ${what}, add the items back to stock and email the customer.${(online || autoCod) && amount > 0 ? '\n\nThis money transfer cannot be undone.' : ''}`)) return;
     setBusy('approve');
     try {
       const res = await aapi<any>(`/orders/${order._id}/return/approve`, { body: {} });
@@ -68,7 +85,7 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
         <button onClick={() => setRejecting(true)} disabled={!!busy} className={abtnDanger}>Reject</button>
       </div>
       {amount === 0 && <p className="mt-2 text-[12px] text-amber-700">Nothing to refund: this order was never paid{order.paymentMethod === 'cod' ? ' (it was not delivered, so no cash was collected)' : ''}. Approving only puts the items back in stock.</p>}
-      {!compact && amount > 0 && <p className="mt-2 text-[12px] text-neutral-500">{online ? 'Approve sends the refund back through Razorpay automatically, puts the items back in stock and emails the customer.' : 'COD order: approve records the refund and restocks the items — pay the customer yourself by UPI / bank.'}</p>}
+      {!compact && amount > 0 && <p className="mt-2 text-[12px] text-neutral-500">{online ? 'Approve refunds from your Razorpay balance to the card / UPI the customer paid with, puts the items back in stock and emails the customer.' : autoCod ? `COD order: approve sends the money from your RazorpayX balance to the customer's ${dest}, restocks the items and emails the customer.` : `COD order: approve records the refund and restocks the items — pay the customer yourself${dest ? ` (${dest})` : ''}.${payouts === false ? ' Turn on RazorpayX payouts to send it automatically.' : ''}`}</p>}
       {rejecting && (
         <Modal title={`Reject return — ${order.orderNumber}`} onClose={() => setRejecting(false)}>
           <form onSubmit={reject} className="space-y-4">

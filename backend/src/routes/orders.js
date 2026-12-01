@@ -183,7 +183,20 @@ router.post(
   '/mine/:id/return',
   protect,
   checkId(),
-  validate(z.object({ reason: z.string().trim().min(5, 'Please tell us the reason').max(300) })),
+  validate(
+    z.object({
+      reason: z.string().trim().min(5, 'Please tell us the reason').max(300),
+      refundTo: z.discriminatedUnion('method', [
+        z.object({ method: z.literal('upi'), upiId: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{2,256}@[a-z][a-z0-9.-]{1,64}$/, 'Enter a valid UPI ID, e.g. name@okicici') }),
+        z.object({
+          method: z.literal('bank'),
+          accountName: z.string().trim().min(2, 'Enter the account holder name').max(100),
+          accountNumber: z.string().trim().regex(/^\d{9,18}$/, 'Enter a valid account number (9–18 digits)'),
+          ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'Enter a valid IFSC code, e.g. HDFC0001234'),
+        }),
+      ], { errorMap: () => ({ message: 'Tell us where to send your refund (UPI or bank account)' }) }),
+    })
+  ),
   h(async (req, res) => {
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
@@ -191,6 +204,7 @@ router.post(
     if (order.deliveredAt && Date.now() - order.deliveredAt.getTime() > 7 * 24 * 3600 * 1000) throw new ApiError(400, 'The 7-day return window for this order has closed');
     order.status = 'return_requested';
     order.cancelReason = req.body.reason;
+    order.refundTo = { upiId: '', accountName: '', accountNumber: '', ifsc: '', ...req.body.refundTo };
     pushTimeline(order, 'return_requested', req.body.reason);
     await order.save();
     sendOrderMail(order.email, order, 'Return request received', 'We have received your return request and will review it within 1–2 business days. Once it is approved, your refund starts automatically.');

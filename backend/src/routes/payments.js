@@ -4,7 +4,7 @@ import Payment from '../models/Payment.js';
 import { protect } from '../middleware/auth.js';
 import { validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
-import { markOrderPaid, razorpay, verifyCheckoutSignature, verifyWebhookSignature } from '../services/orders.js';
+import { applyPayoutUpdate, markOrderPaid, razorpay, verifyCheckoutSignature, verifyWebhookSignature } from '../services/orders.js';
 
 const router = Router();
 
@@ -60,6 +60,11 @@ export const webhookHandler = h(async (req, res) => {
   const raw = req.body;
   if (!Buffer.isBuffer(raw) || !verifyWebhookSignature(raw, req.headers['x-razorpay-signature'])) return res.status(400).json({ message: 'Invalid signature' });
   const event = JSON.parse(raw.toString('utf8'));
+  const payout = event?.payload?.payout?.entity;
+  if (payout?.id) {
+    const order = await Order.findOne({ 'payout.id': payout.id });
+    if (order && (await applyPayoutUpdate(order, payout))) await order.save();
+  }
   const entity = event?.payload?.payment?.entity;
   if (entity?.order_id) {
     const order = await Order.findOne({ razorpayOrderId: entity.order_id });

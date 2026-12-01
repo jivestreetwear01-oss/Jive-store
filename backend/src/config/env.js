@@ -15,6 +15,13 @@ export const env = {
   adminEmail: e.ADMIN_EMAIL,
   adminPassword: e.ADMIN_PASSWORD,
   razorpay: { keyId: e.RAZORPAY_KEY_ID, keySecret: e.RAZORPAY_KEY_SECRET, webhookSecret: e.RAZORPAY_WEBHOOK_SECRET },
+  // RazorpayX Payouts (refunds for COD orders to the customer's UPI / bank). Same API keys unless overridden.
+  razorpayx: {
+    accountNumber: e.RAZORPAYX_ACCOUNT_NUMBER,
+    keyId: e.RAZORPAYX_KEY_ID || e.RAZORPAY_KEY_ID,
+    keySecret: e.RAZORPAYX_KEY_SECRET || e.RAZORPAY_KEY_SECRET,
+    webhookSecret: e.RAZORPAYX_WEBHOOK_SECRET,
+  },
   cloudinary: { cloudName: e.CLOUDINARY_CLOUD_NAME, apiKey: e.CLOUDINARY_API_KEY, apiSecret: e.CLOUDINARY_API_SECRET },
   smtp: { host: e.SMTP_HOST, port: Number(e.SMTP_PORT) || 587, user: e.SMTP_USER, pass: e.SMTP_PASS, from: e.MAIL_FROM || 'JIVE <no-reply@jive.in>' },
   // Brevo HTTP email API. Preferred when set: works on hosts that block outbound SMTP (e.g. Render's free plan).
