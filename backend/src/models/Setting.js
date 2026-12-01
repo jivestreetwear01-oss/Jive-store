@@ -22,6 +22,7 @@ const settingSchema = new mongoose.Schema(
       flatRate: { type: Number, default: 79, min: 0 },
       freeAbove: { type: Number, default: 1499, min: 0 }, // 0 = never free
       estimatedDays: { type: String, default: '4–7 business days' },
+      returnFee: { type: Number, default: 79, min: 0 }, // deducted from the item refund when a return is picked up
     },
     tax: {
       rate: { type: Number, default: 5, min: 0, max: 40 }, // GST %

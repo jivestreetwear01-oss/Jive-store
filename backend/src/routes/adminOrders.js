@@ -3,9 +3,10 @@ import Order, { ORDER_STATUSES } from '../models/Order.js';
 import Payment from '../models/Payment.js';
 import { checkId, validate, z } from '../middleware/validate.js';
 import { ApiError, escapeRegex, h } from '../utils/http.js';
-import { applyOrderStatus, applyPayoutUpdate, pushTimeline, refundableAmount, refundOrder, settleDeliveredCod } from '../services/orders.js';
-import { sendOrderMail } from '../utils/mailer.js';
-import { refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
+import Setting from '../models/Setting.js';
+import { applyOrderStatus, applyPayoutUpdate, computeReturnQuote, notifyStore, pushTimeline, refundOrder, returnQuote, sendReturnApprovedMail, settleDeliveredCod } from '../services/orders.js';
+import { sendMail, sendOrderMail } from '../utils/mailer.js';
+import { bookReturnPickup, refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
 import { describeRefundTo, fetchPayout, payoutsConfigured } from '../services/payouts.js';
 import { invoiceFileName, renderInvoicePdf } from '../services/invoice.js';
 
@@ -40,7 +41,9 @@ router.get(
     }
     const filter = and.length ? { $and: and } : {};
     const [items, total] = await Promise.all([Order.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit), Order.countDocuments(filter)]);
-    res.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)) });
+    const fee = (await Setting.getSite())?.shipping?.returnFee ?? 0;
+    const withQuote = items.map((o) => ({ ...o.toJSON(), returnQuote: computeReturnQuote(o, fee) }));
+    res.json({ items: withQuote, total, page, pages: Math.max(1, Math.ceil(total / limit)) });
   })
 );
 
@@ -51,7 +54,7 @@ router.get(
     const order = await Order.findById(req.params.id).populate('user', 'name email phone');
     if (!order) throw new ApiError(404, 'Order not found');
     const payments = await Payment.find({ order: order._id }).sort({ createdAt: -1 });
-    res.json({ order, payments });
+    res.json({ order: { ...order.toJSON(), returnQuote: await returnQuote(order) }, payments });
   })
 );
 
@@ -157,7 +160,8 @@ router.post(
   })
 );
 
-// Returns: one click = accept the return, put the items back in stock, refund the full remaining amount, email the customer.
+// Returns, one click: refund the item price (minus the return pickup fee; shipping is kept),
+// put the items back in stock, book the Shiprocket return pickup and email the customer.
 router.post(
   '/:id/return/approve',
   checkId(),
@@ -167,12 +171,61 @@ router.post(
     if (!order) throw new ApiError(404, 'Order not found');
     if (order.status !== 'return_requested') throw new ApiError(400, 'This order has no open return request');
     await settleDeliveredCod(order); // COD cash was collected on delivery even if it was never marked
-    const amount = refundableAmount(order);
+    const q = await returnQuote(order);
+    const breakdown = `items ₹${q.itemsPaid}${q.returnFee ? ` − return pickup ₹${q.returnFee}` : ''}${q.shippingKept ? `; shipping ₹${q.shippingKept} not refunded` : ''}`;
     // Refund first: if Razorpay rejects it, nothing else changes and the request stays open.
-    if (amount > 0) await refundOrder(order, amount, req.body.note || 'Return approved');
-    await applyOrderStatus(order, 'returned', req.body.note || 'Return approved — items added back to stock');
+    if (q.refund > 0) await refundOrder(order, q.refund, req.body.note || `Return approved (${breakdown})`);
+    await applyOrderStatus(order, 'returned', req.body.note || 'Return approved — items added back to stock', { silent: true });
     await order.save();
-    res.json({ order, refunded: amount });
+
+    // Book the return pickup (a failure doesn't undo the refund; the store is told to book it by hand).
+    let pickup = { booked: false, error: '' };
+    if (shiprocketConfigured()) {
+      try {
+        await bookReturnPickup(order, q.itemsPaid);
+        const r = order.returnShipment;
+        pushTimeline(order, order.status, `Return pickup booked with ${r.courier || 'courier'} (AWB ${r.awb})${r.pickupScheduledAt ? `, pickup ${r.pickupScheduledAt}` : ''}`);
+        pickup = { booked: true, error: '' };
+      } catch (err) {
+        order.set('returnShipment.error', err.message);
+        pushTimeline(order, order.status, 'Return pickup will be arranged by the store');
+        pickup = { booked: false, error: err.message };
+        notifyStore(`Book return pickup — ${order.orderNumber}`, `<p>The return for <strong>${order.orderNumber}</strong> was approved, but the Shiprocket return pickup could not be booked automatically:</p><p>${String(err.message).replace(/</g, '&lt;')}</p><p>Open the order in the admin and click “Book return pickup”, or create it in Shiprocket → Returns.</p>`);
+      }
+    } else pickup.error = 'Shiprocket is not set up';
+    await order.save();
+    sendReturnApprovedMail(order, q, q.refund);
+    res.json({ order: { ...order.toJSON(), returnQuote: q }, refunded: q.refund, pickup });
+  })
+);
+
+// Retry the Shiprocket return pickup for a returned order (e.g. after topping up the wallet).
+router.post(
+  '/:id/return/pickup',
+  checkId(),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    if (order.status !== 'returned') throw new ApiError(400, 'Approve the return first');
+    if (order.returnShipment?.awb) throw new ApiError(400, `Return pickup already booked (AWB ${order.returnShipment.awb})`);
+    const q = await returnQuote(order);
+    try {
+      await bookReturnPickup(order, q.itemsPaid);
+    } catch (err) {
+      order.set('returnShipment.error', err.message);
+      await order.save();
+      throw err;
+    }
+    const r = order.returnShipment;
+    pushTimeline(order, order.status, `Return pickup booked with ${r.courier || 'courier'} (AWB ${r.awb})${r.pickupScheduledAt ? `, pickup ${r.pickupScheduledAt}` : ''}`);
+    await order.save();
+    sendMail({
+      to: order.email,
+      subject: `JIVE order ${order.orderNumber} — Return pickup booked`,
+      title: 'Return pickup booked',
+      html: `<p>A courier will collect your return for order <strong>${order.orderNumber}</strong>.</p><p>Courier: ${r.courier || 'Shiprocket'}<br>Tracking number (AWB): ${r.awb}${r.pickupScheduledAt ? `<br>Pickup date: ${r.pickupScheduledAt}` : ''}<br><a href="https://shiprocket.co/tracking/${encodeURIComponent(r.awb)}">Track the pickup</a></p><p>Please keep the items packed with their tags.</p>`,
+    });
+    res.json({ order: { ...order.toJSON(), returnQuote: q } });
   })
 );
 

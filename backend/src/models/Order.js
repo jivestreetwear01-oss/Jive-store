@@ -55,6 +55,18 @@ const orderSchema = new mongoose.Schema(
       pickupScheduledAt: { type: String, default: '' },
       lastEventAt: Date,
     },
+    // Return pickup booked with Shiprocket when a return is approved.
+    returnShipment: {
+      provider: { type: String, default: '' },
+      providerOrderId: { type: String, default: '' },
+      shipmentId: { type: String, default: '' },
+      awb: { type: String, default: '', index: true },
+      courier: { type: String, default: '' },
+      courierStatus: { type: String, default: '' },
+      pickupScheduledAt: { type: String, default: '' },
+      lastEventAt: Date,
+      error: { type: String, default: '' },
+    },
     timeline: [{ _id: false, status: String, note: String, at: { type: Date, default: Date.now } }],
     cancelReason: { type: String, default: '' },
     // Where the customer wants a refund sent (asked on the return form). Used for COD refunds via RazorpayX.

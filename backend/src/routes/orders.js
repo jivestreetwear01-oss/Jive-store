@@ -10,7 +10,7 @@ import { optionalAuth, protect } from '../middleware/auth.js';
 import { checkId, objectId, validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { buildQuote } from '../services/pricing.js';
-import { newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnRequestHtml, sendOrderConfirmation } from '../services/orders.js';
+import { newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnQuote, returnRequestHtml, sendOrderConfirmation } from '../services/orders.js';
 import { invoiceFileName, renderInvoicePdf } from '../services/invoice.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { addressSchema } from './users.js';
@@ -138,7 +138,7 @@ router.get(
   h(async (req, res) => {
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
-    res.json({ order });
+    res.json({ order, returnQuote: await returnQuote(order) });
   })
 );
 

@@ -69,6 +69,18 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
     setBusy('');
   };
 
+  const bookReturnPickup = async () => {
+    setBusy('rpickup');
+    try {
+      const res = await aapi<any>(`/orders/${params.id}/return/pickup`, { body: {} });
+      setData({ ...data, order: { ...res.order, user: order.user } });
+      toast(`Return pickup booked — AWB ${res.order.returnShipment.awb}. Customer emailed.`);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
   // Shiprocket: book courier (create + AWB + pickup) or pull the latest courier status.
   const shiprocket = async (action: 'ship' | 'refresh') => {
     if (action === 'ship' && !window.confirm('Book this order with Shiprocket? A courier will be assigned and a pickup requested. Shipping charges are deducted from your Shiprocket wallet.')) return;
@@ -191,6 +203,25 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
               </div>
             )}
           </Card>
+
+          {order.status === 'returned' && (
+            <Card title="Return pickup">
+              {order.returnShipment?.awb ? (
+                <dl className="grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">
+                  <div className={row}><dt className="text-neutral-500">Courier</dt><dd>{order.returnShipment.courier || '—'}</dd></div>
+                  <div className={row}><dt className="text-neutral-500">AWB</dt><dd><a className="font-mono underline" href={`https://shiprocket.co/tracking/${order.returnShipment.awb}`} target="_blank" rel="noopener noreferrer">{order.returnShipment.awb}</a></dd></div>
+                  <div className={row}><dt className="text-neutral-500">Status</dt><dd>{order.returnShipment.courierStatus || 'Pickup requested'}</dd></div>
+                  <div className={row}><dt className="text-neutral-500">Pickup</dt><dd>{order.returnShipment.pickupScheduledAt || 'Scheduled by courier'}</dd></div>
+                </dl>
+              ) : (
+                <div className="space-y-3 text-[13px]">
+                  <p className="text-amber-800">Not booked yet{order.returnShipment?.error ? `: ${order.returnShipment.error}` : '.'}</p>
+                  <button onClick={bookReturnPickup} disabled={!!busy} className={abtn}>{busy === 'rpickup' ? <Spinner className="h-4 w-4" /> : 'Book return pickup'}</button>
+                  <p className="text-[12px] text-neutral-500">Books a Shiprocket courier to collect the items from the customer and emails them the details. Needs Shiprocket wallet balance.</p>
+                </div>
+              )}
+            </Card>
+          )}
 
           <Card title="Tracking details">
             <form className="grid gap-4 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); patch({ tracking }, 'tracking', 'Tracking saved'); }}>

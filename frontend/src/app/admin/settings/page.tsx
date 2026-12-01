@@ -207,6 +207,7 @@ export default function AdminSettingsPage() {
             <>
               <Field label="Flat shipping fee (₹)"><input type="number" min={0} className={ainput} value={v.flatRate} onChange={num(set, 'flatRate')} /></Field>
               <Field label="Free shipping above (₹)" help="0 = never free."><input type="number" min={0} className={ainput} value={v.freeAbove} onChange={num(set, 'freeAbove')} /></Field>
+              <Field label="Return pickup fee (₹)" help="Deducted from the item refund when a return is approved. Shipping charges are never refunded."><input type="number" min={0} className={ainput} value={v.returnFee ?? 0} onChange={num(set, 'returnFee')} /></Field>
               <Field label="Estimated delivery time" className="sm:col-span-2"><input className={ainput} value={v.estimatedDays} onChange={(e) => set('estimatedDays', e.target.value)} placeholder="4–7 business days" /></Field>
             </>
           )}

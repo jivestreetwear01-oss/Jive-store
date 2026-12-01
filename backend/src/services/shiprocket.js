@@ -161,6 +161,79 @@ export async function shipWithShiprocket(order) {
   return order;
 }
 
+/* ---------- return pickup (reverse shipment) ---------- */
+let warehouseCache = null;
+async function warehouse() {
+  if (warehouseCache) return warehouseCache;
+  const d = await call('GET', '/settings/company/pickup');
+  const list = d?.data?.shipping_address || [];
+  const w = list.find((x) => x.pickup_location === env.shiprocket.pickupLocation) || list[0];
+  if (!w) throw new ApiError(502, 'Shiprocket has no pickup address set up', 'SHIPROCKET');
+  warehouseCache = w;
+  return w;
+}
+
+/**
+ * Books a courier to collect a returned order from the customer and bring it to the store's
+ * Shiprocket pickup address: create return order → assign AWB → request pickup.
+ * Safe to call again after a failure (skips the steps already done). Caller saves the order.
+ */
+export async function bookReturnPickup(order, value = order.total) {
+  if (order.returnShipment?.awb) return order;
+  const w = await warehouse();
+  const a = order.shippingAddress;
+  const { first, last } = nameParts(a.fullName);
+  const phone = (s) => String(s || '').replace(/\D/g, '').slice(-10);
+  if (!order.returnShipment?.shipmentId) {
+    const created = await call('POST', '/orders/create/return', {
+      order_id: `${order.orderNumber}-R`,
+      order_date: ymdhm(Date.now()),
+      pickup_customer_name: first,
+      pickup_last_name: last,
+      pickup_address: a.line1,
+      pickup_address_2: a.line2 || '',
+      pickup_city: a.city,
+      pickup_state: a.state,
+      pickup_country: 'India',
+      pickup_pincode: a.pincode,
+      pickup_email: order.email,
+      pickup_phone: phone(a.phone),
+      shipping_customer_name: w.name || 'JIVE Streetwear',
+      shipping_last_name: '',
+      shipping_address: w.address,
+      shipping_address_2: w.address_2 || '',
+      shipping_city: w.city,
+      shipping_country: w.country || 'India',
+      shipping_pincode: w.pin_code,
+      shipping_state: w.state,
+      shipping_email: w.email || order.email,
+      shipping_phone: phone(w.phone),
+      order_items: order.items.map((i) => ({ name: `${i.name} (${i.size}/${i.color})`.slice(0, 100), sku: `${(i.slug || String(i.product)).slice(0, 30)}-${i.size}`, units: i.qty, selling_price: i.price })),
+      payment_method: 'Prepaid',
+      total_discount: 0,
+      sub_total: Math.max(1, Math.round(value)),
+      ...parcel(order),
+    });
+    if (!created.shipment_id) throw new ApiError(502, `Shiprocket did not create the return: ${created.message || JSON.stringify(created).slice(0, 200)}`, 'SHIPROCKET');
+    order.set('returnShipment.provider', 'shiprocket');
+    order.set('returnShipment.providerOrderId', String(created.order_id || ''));
+    order.set('returnShipment.shipmentId', String(created.shipment_id));
+  }
+  const awbRes = await call('POST', '/courier/assign/awb', { shipment_id: Number(order.returnShipment.shipmentId), is_return: 1 });
+  const d = awbRes?.response?.data || {};
+  if (!d.awb_code) throw new ApiError(502, `Shiprocket could not assign a return courier: ${awbRes.message || d.awb_assign_error || 'no AWB returned'}. Check the customer's pincode and your Shiprocket wallet balance.`, 'SHIPROCKET');
+  order.returnShipment.awb = String(d.awb_code);
+  order.returnShipment.courier = d.courier_name || '';
+  order.returnShipment.error = '';
+  try {
+    const p = await call('POST', '/courier/generate/pickup', { shipment_id: [Number(order.returnShipment.shipmentId)] });
+    order.returnShipment.pickupScheduledAt = p?.response?.pickup_scheduled_date || '';
+  } catch {
+    // Return pickups are often scheduled automatically when the AWB is assigned.
+  }
+  return order;
+}
+
 /* ---------- tracking ---------- */
 export async function refreshShipment(order) {
   if (!order.shipment?.awb) throw new ApiError(400, 'This order has no Shiprocket AWB yet');
@@ -178,6 +251,18 @@ export async function refreshShipment(order) {
 // Webhook body: { awb, courier_name, current_status, shipment_status, order_id, current_timestamp, scans: [...] }
 export async function handleCourierUpdate(body = {}) {
   const awb = String(body.awb || '').trim();
+  // Return pickups: record progress on the return shipment only (the order is already "returned").
+  const ret = awb && (await Order.findOne({ 'returnShipment.awb': awb }));
+  if (ret) {
+    const label = String(body.current_status || body.shipment_status || '').trim();
+    if (label && label !== ret.returnShipment.courierStatus) {
+      ret.returnShipment.courierStatus = label;
+      ret.returnShipment.lastEventAt = new Date();
+      pushTimeline(ret, ret.status, `Return pickup: ${label}`);
+      await ret.save();
+    }
+    return { matched: true, changed: false, orderNumber: ret.orderNumber, return: true };
+  }
   const ref = String(body.order_id || '').trim();
   const order = (awb && (await Order.findOne({ 'shipment.awb': awb }))) || (ref && (await Order.findOne({ orderNumber: ref })));
   if (!order) return { matched: false };

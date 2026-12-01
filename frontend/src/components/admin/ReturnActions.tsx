@@ -24,12 +24,16 @@ export function usePayoutsEnabled() {
   return on;
 }
 
+/** "Items ₹1,499 − return pickup ₹79 = ₹1,420 · shipping ₹79 not refunded" */
+export const quoteText = (q: any) => (!q ? '' : `Items ${money(q.itemsPaid)}${q.returnFee ? ` − return pickup ${money(q.returnFee)}` : ''} = ${money(q.refund)}${q.shippingKept ? ` · shipping/COD ${money(q.shippingKept)} not refunded` : ''}`);
+
 /** Lets other admin screens (e.g. the sidebar badge) know a return was handled. */
 export const RETURNS_CHANGED = 'jive:returns-changed';
 
 /**
  * One-click return handling for an order in "return_requested":
- * Approve = refund the full remaining amount + put items back in stock + email the customer.
+ * Approve = refund the item price minus the return pickup fee (shipping is kept), put items back in stock,
+ *           book the Shiprocket return pickup and email the customer.
  * Reject  = back to "delivered" with a reason emailed to the customer.
  */
 export default function ReturnActions({ order, onDone, compact = false }: { order: any; onDone: (order: any) => void; compact?: boolean }) {
@@ -37,7 +41,8 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
   const [busy, setBusy] = useState('');
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
-  const amount = refundableOf(order);
+  const q = order.returnQuote;
+  const amount = q ? q.refund : refundableOf(order);
   const online = order.paymentMethod === 'razorpay';
   const payouts = usePayoutsEnabled();
   const dest = refundToText(order.refundTo);
@@ -51,12 +56,13 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
 
   const approve = async () => {
     const what = amount > 0 ? (online ? `refund ${money(amount)} from your Razorpay balance to the customer's original payment method` : autoCod ? `send ${money(amount)} from your RazorpayX balance to the customer's ${dest}` : `record a ${money(amount)} refund — pay the customer yourself${dest ? ` to ${dest}` : ''}`) : 'close the return';
-    if (!window.confirm(`Approve the return for ${order.orderNumber}?\n\nThis will ${what}, add the items back to stock and email the customer.${(online || autoCod) && amount > 0 ? '\n\nThis money transfer cannot be undone.' : ''}`)) return;
+    if (!window.confirm(`Approve the return for ${order.orderNumber}?\n\n${q ? `${quoteText(q)}\n\n` : ''}This will ${what}, add the items back to stock, book a Shiprocket return pickup and email the customer.${(online || autoCod) && amount > 0 ? '\n\nThis money transfer cannot be undone.' : ''}`)) return;
     setBusy('approve');
     try {
       const res = await aapi<any>(`/orders/${order._id}/return/approve`, { body: {} });
       const manual = res.order.paymentMethod === 'cod' && res.refunded > 0 && !res.order.payout?.id;
-      done(res.order, manual ? `Return approved, stock updated — now pay the customer ${money(res.refunded)} (Returns → Completed)` : amount > 0 ? `Return approved — ${money(res.refunded)} refunded, stock updated` : 'Return approved — stock updated');
+      const pick = res.pickup?.booked ? ` Pickup booked (AWB ${res.order.returnShipment?.awb}).` : ` Pickup NOT booked: ${res.pickup?.error || 'unknown error'} — use “Book return pickup” on the order.`;
+      done(res.order, (manual ? `Return approved — now pay the customer ${money(res.refunded)} (Returns → Completed).` : res.refunded > 0 ? `Return approved — ${money(res.refunded)} refunded.` : 'Return approved.') + pick);
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -85,7 +91,8 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
         </button>
         <button onClick={() => setRejecting(true)} disabled={!!busy} className={abtnDanger}>Reject</button>
       </div>
-      {amount === 0 && <p className="mt-2 text-[12px] text-amber-700">Nothing to refund: this order was never paid{order.paymentMethod === 'cod' ? ' (it was not delivered, so no cash was collected)' : ''}. Approving only puts the items back in stock.</p>}
+      {q && amount > 0 && <p className="mt-2 text-[12px] text-neutral-700">{quoteText(q)}</p>}
+      {amount === 0 && <p className="mt-2 text-[12px] text-amber-700">{q?.paid ? 'Nothing to refund: the return pickup fee is more than the item price.' : `Nothing to refund: this order was never paid${order.paymentMethod === 'cod' ? ' (it was not delivered, so no cash was collected)' : ''}.`} Approving puts the items back in stock and books the return pickup.</p>}
       {!compact && amount > 0 && <p className="mt-2 text-[12px] text-neutral-500">{online ? 'Approve refunds from your Razorpay balance to the card / UPI the customer paid with, puts the items back in stock and emails the customer.' : autoCod ? `COD order: approve sends the money from your RazorpayX balance to the customer's ${dest}, restocks the items and emails the customer.` : `COD order: approve records the refund and restocks the items — pay the customer yourself${dest ? ` (${dest})` : ''}.${payouts === false ? ' Turn on RazorpayX payouts to send it automatically.' : ''}`}</p>}
       {rejecting && (
         <Modal title={`Reject return — ${order.orderNumber}`} onClose={() => setRejecting(false)}>

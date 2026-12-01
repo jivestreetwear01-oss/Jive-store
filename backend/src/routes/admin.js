@@ -175,7 +175,7 @@ const settingsSchema = z
   .object({
     store: z.object({ name: z.string().max(60), email: z.string().max(120), phone: z.string().max(30), address: z.string().max(300), gstin: z.string().max(20), instagram: z.string().max(200) }).partial(),
     announcement: z.object({ isActive: z.boolean(), messages: z.array(z.string().trim().min(1).max(140)).max(6) }).partial(),
-    shipping: z.object({ flatRate: z.coerce.number().min(0), freeAbove: z.coerce.number().min(0), estimatedDays: z.string().max(60) }).partial(),
+    shipping: z.object({ flatRate: z.coerce.number().min(0), freeAbove: z.coerce.number().min(0), estimatedDays: z.string().max(60), returnFee: z.coerce.number().min(0).max(5000) }).partial(),
     tax: z.object({ rate: z.coerce.number().min(0).max(40), inclusive: z.boolean() }).partial(),
     payment: z.object({ razorpayEnabled: z.boolean(), codEnabled: z.boolean(), codFee: z.coerce.number().min(0), codMaxOrder: z.coerce.number().min(0), prepaidDiscountPercent: z.coerce.number().min(0).max(50) }).partial(),
     homepage: z

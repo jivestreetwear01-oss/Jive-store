@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import Img from '@/components/Img';
-import ReturnActions, { refundableOf, refundToText } from '@/components/admin/ReturnActions';
+import ReturnActions, { quoteText, refundableOf, refundToText } from '@/components/admin/ReturnActions';
 import ManualRefund from '@/components/admin/ManualRefund';
 import { Card, Empty, ErrorNote, Loading, money, PageHeader, Pager, Pill, useLoad } from '@/components/admin/ui';
 import { formatDate } from '@/lib/utils';
@@ -51,10 +51,12 @@ export default function AdminReturnsPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-[15px] font-semibold tabular-nums">{money(o.total)}</p>
-                  {tab === 'returned' ? <p className="text-[12px] text-amber-700">Refunded {money(o.refundedAmount || 0)}</p> : <p className="text-[12px] text-neutral-500">{refundableOf(o) > 0 ? `Refundable ${money(refundableOf(o))}` : 'Not paid — nothing to refund'}</p>}
+                  {tab === 'returned' ? <p className="text-[12px] text-amber-700">Refunded {money(o.refundedAmount || 0)}</p> : <p className="text-[12px] text-neutral-500">{(o.returnQuote?.refund ?? refundableOf(o)) > 0 ? `Refund ${money(o.returnQuote?.refund ?? refundableOf(o))}` : 'Nothing to refund'}</p>}
                 </div>
               </div>
 
+              {tab === 'return_requested' && o.returnQuote && <p className="mt-3 text-[12px] text-neutral-600">{quoteText(o.returnQuote)}</p>}
+              {tab === 'returned' && (o.returnShipment?.awb ? <p className="mt-3 text-[13px]"><span className="font-medium">Return pickup:</span> {o.returnShipment.courier || 'Courier'} · AWB <a href={`https://shiprocket.co/tracking/${o.returnShipment.awb}`} target="_blank" rel="noopener noreferrer" className="font-mono underline">{o.returnShipment.awb}</a>{o.returnShipment.courierStatus ? ` · ${o.returnShipment.courierStatus}` : o.returnShipment.pickupScheduledAt ? ` · pickup ${o.returnShipment.pickupScheduledAt}` : ''}</p> : <p className="mt-3 text-[13px] text-amber-800"><span className="font-medium">Return pickup not booked</span>{o.returnShipment?.error ? ` — ${o.returnShipment.error}` : ''}. Open the order to book it.</p>)}
               {o.refundTo?.method && <p className="mt-3 text-[13px]"><span className="font-medium">Refund to:</span> {refundToText(o.refundTo, true)}</p>}
               {o.payout?.id && <p className="mt-1 text-[12px] text-neutral-500">RazorpayX payout {o.payout.status}{o.payout.utr ? ` · UTR ${o.payout.utr}` : ''}</p>}
               {o.cancelReason && <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><span className="font-medium">Customer&apos;s reason:</span> {o.cancelReason}</p>}

@@ -7,11 +7,12 @@ import { OrderItems, OrderProgress, OrderTotals, StatusBadge, Timeline } from '@
 import { Spinner } from '@/components/Icons';
 import { api, downloadFile, errorMessage } from '@/lib/api';
 import type { Order } from '@/lib/types';
-import { formatDate } from '@/lib/utils';
+import { formatDate, inr } from '@/lib/utils';
 
 export default function OrderDetailPage({ params }: { params: { id: string } }) {
   const { toast } = useStore();
   const [order, setOrder] = useState<Order | null>(null);
+  const [quote, setQuote] = useState<{ itemsPaid: number; shippingKept: number; returnFee: number; refund: number } | null>(null);
   const [error, setError] = useState('');
   const [action, setAction] = useState<'cancel' | 'return' | null>(null);
   const [reason, setReason] = useState('');
@@ -20,7 +21,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
   const setR = (k: keyof typeof refund) => (e: React.ChangeEvent<HTMLInputElement>) => setRefund({ ...refund, [k]: e.target.value });
 
   useEffect(() => {
-    api(`/orders/mine/${params.id}`).then((r) => setOrder(r.order)).catch((e) => setError(errorMessage(e)));
+    api(`/orders/mine/${params.id}`).then((r) => { setOrder(r.order); setQuote(r.returnQuote || null); }).catch((e) => setError(errorMessage(e)));
   }, [params.id]);
 
   const submit = async (e: React.FormEvent) => {
@@ -112,6 +113,15 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
         <form onSubmit={submit} className="space-y-4 border border-fog p-5">
           <label htmlFor="reason" className="label">{action === 'cancel' ? 'Reason for cancelling (optional)' : 'Reason for return or exchange'}</label>
           <textarea id="reason" rows={3} maxLength={300} required={action === 'return'} minLength={action === 'return' ? 5 : undefined} className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={action === 'return' ? 'e.g. Size too large — exchange for M' : ''} />
+          {action === 'return' && quote && (
+            <div className="bg-bone p-4 text-[13px]">
+              <p className="eyebrow mb-2">Your refund</p>
+              <div className="flex justify-between"><span>Items (price paid)</span><span>{inr(quote.itemsPaid)}</span></div>
+              {quote.returnFee > 0 && <div className="flex justify-between"><span>Return pickup fee</span><span>− {inr(quote.returnFee)}</span></div>}
+              <div className="mt-1 flex justify-between border-t border-fog pt-1 font-semibold"><span>You get back</span><span>{inr(quote.refund)}</span></div>
+              {quote.shippingKept > 0 && <p className="mt-2 text-[12px] text-ash">Shipping{order.codFee ? ' and COD' : ''} charges ({inr(quote.shippingKept)}) are not refundable. A courier will collect the items from your address once the return is approved.</p>}
+            </div>
+          )}
           {action === 'return' && (
             <fieldset className="space-y-4 border-t border-fog pt-4">
               <legend className="label">Where should we send your refund?</legend>

@@ -99,7 +99,7 @@ export interface SiteConfig {
   settings: {
     store: { name: string; email: string; phone: string; address: string; gstin: string; instagram: string };
     announcement: { isActive: boolean; messages: string[] };
-    shipping: { flatRate: number; freeAbove: number; estimatedDays: string };
+    shipping: { flatRate: number; freeAbove: number; estimatedDays: string; returnFee?: number };
     tax: { rate: number; inclusive: boolean };
     payment: { razorpayEnabled: boolean; codEnabled: boolean; codFee: number; prepaidDiscountPercent: number };
     brandStory: { title: string; body: string; image: string };

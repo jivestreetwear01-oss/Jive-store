@@ -117,7 +117,7 @@ const STATUS_MAIL = { confirmed: 'Order confirmed', processing: 'We are packing 
  * Moves an order to a new status: stock, COD collection, timeline entry and customer email.
  * Shared by the admin panel and courier (Shiprocket) updates. Caller saves the order.
  */
-export async function applyOrderStatus(order, status, note = '') {
+export async function applyOrderStatus(order, status, note = '', { silent = false } = {}) {
   if (!status || status === order.status) {
     if (note) pushTimeline(order, order.status, note);
     return false;
@@ -138,6 +138,7 @@ export async function applyOrderStatus(order, status, note = '') {
     }
   }
   pushTimeline(order, status, note);
+  if (silent) return true;
   if (status === 'confirmed') sendOrderConfirmation(order);
   else if (STATUS_MAIL[status]) sendOrderMail(order.email, order, STATUS_MAIL[status]);
   return true;
@@ -152,6 +153,24 @@ export async function settleDeliveredCod(order) {
   order.paymentStatus = 'paid';
   order.paidAt = order.paidAt || order.deliveredAt || new Date();
   await Payment.updateOne({ order: order._id, provider: 'cod' }, { status: 'cod_collected' });
+}
+
+/**
+ * What a customer gets back for a return: only the price paid for the items (after discounts) —
+ * the original shipping charge and COD fee are kept — minus the return pickup fee (Settings → Shipping).
+ */
+export function computeReturnQuote(order, returnFee = 0) {
+  const kept = round2((order.shipping || 0) + (order.codFee || 0));
+  const itemsPaid = round2(Math.max(0, order.total - kept));
+  const paid = ['paid', 'partially_refunded'].includes(order.paymentStatus) || (order.paymentStatus === 'pending' && codWasDelivered(order));
+  const fee = round2(Math.min(Math.max(0, Number(returnFee) || 0), itemsPaid));
+  const stillRefundable = paid ? round2(order.total - (order.refundedAmount || 0)) : 0;
+  return { itemsPaid, shippingKept: kept, returnFee: fee, refund: round2(Math.max(0, Math.min(itemsPaid - fee, stillRefundable))), paid };
+}
+
+export async function returnQuote(order) {
+  const site = await Setting.getSite().catch(() => null);
+  return computeReturnQuote(order, site?.shipping?.returnFee ?? 0);
 }
 
 /** Amount that can still be refunded (0 if the order was never paid). */
@@ -220,6 +239,37 @@ export async function applyPayoutUpdate(order, p) {
     pushTimeline(order, order.status, `Refund of ₹${order.payout.amount} credited to ${order.payout.to}${p.utr ? ` (UTR ${p.utr})` : ''}`);
   }
   return true;
+}
+
+/** One email after a return is approved: refund breakdown + return pickup details. */
+export function sendReturnApprovedMail(order, q, refunded) {
+  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const rs = order.returnShipment || {};
+  const how =
+    refunded <= 0
+      ? 'There is no amount to refund on this order.'
+      : order.paymentMethod === 'razorpay'
+        ? 'The refund has been sent to your original payment method (card / UPI / net banking). It usually shows in 5–7 working days.'
+        : order.payout?.id
+          ? `The refund has been sent to your ${escapeHtml(order.payout.to)}.`
+          : `We will send the refund to your ${escapeHtml(describeRefundTo(order.refundTo) || 'UPI / bank account')} shortly and email you once it is done.`;
+  const pickup = rs.awb
+    ? `<p><strong>Return pickup booked</strong><br>Courier: ${escapeHtml(rs.courier || 'Shiprocket')}<br>Tracking number (AWB): ${escapeHtml(rs.awb)}${rs.pickupScheduledAt ? `<br>Pickup date: ${escapeHtml(rs.pickupScheduledAt)}` : ''}<br><a href="https://shiprocket.co/tracking/${encodeURIComponent(rs.awb)}">Track the pickup</a></p><p>Please keep the items packed with their tags so the courier can collect them.</p>`
+    : '<p><strong>Return pickup:</strong> we are arranging a courier to collect the items and will email you the pickup details soon. Please keep them packed with their tags.</p>';
+  const rows = [
+    ['Items (price paid)', inr(q.itemsPaid)],
+    ...(q.returnFee ? [['Return pickup fee', `− ${inr(q.returnFee)}`]] : []),
+    ['Refund', `<strong>${inr(refunded)}</strong>`],
+  ];
+  return sendMail({
+    to: order.email,
+    subject: `JIVE order ${order.orderNumber} — Return approved`,
+    title: 'Return approved',
+    html: `<p>Your return for order <strong>${escapeHtml(order.orderNumber)}</strong> has been approved.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="text-align:right;border-bottom:1px solid #eee">${v}</td></tr>`).join('')}</table>
+      ${q.shippingKept ? `<p style="font-size:12px;color:#777">Shipping and COD charges (${inr(q.shippingKept)}) are not refundable.</p>` : ''}
+      <p>${how}</p>${pickup}`,
+  });
 }
 
 /** Emails the store (Settings → store email, else ADMIN_EMAIL). Never throws. */
