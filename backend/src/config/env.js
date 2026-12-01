@@ -6,6 +6,7 @@ export const env = {
   port: Number(e.PORT) || 5000,
   nodeEnv: e.NODE_ENV || 'development',
   isProd: e.NODE_ENV === 'production',
+  siteUrl: e.SITE_URL, // public storefront URL used in feeds (defaults to the first https CLIENT_URL)
   clientUrls: (e.CLIENT_URL || 'http://localhost:3000').split(',').map((s) => s.trim()).filter(Boolean),
   mongoUri: e.MONGODB_URI,
   jwtSecret: e.JWT_SECRET,
