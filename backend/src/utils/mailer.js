@@ -65,12 +65,12 @@ export const sendOtpMail = (to, otp, purpose) =>
     html: `<p>Your one-time code is</p><p style="font-size:32px;font-weight:700;letter-spacing:8px">${otp}</p><p>It expires in 10 minutes. If you did not request this, ignore this email.</p>`,
   });
 
-export const sendOrderMail = (to, order, heading = 'Order confirmed') =>
+export const sendOrderMail = (to, order, heading = 'Order confirmed', message = '') =>
   sendMail({
     to,
     subject: `JIVE order ${order.orderNumber} — ${heading}`,
     title: heading,
-    html: `<p>Order <strong>${escapeHtml(order.orderNumber)}</strong></p>
+    html: `<p>Order <strong>${escapeHtml(order.orderNumber)}</strong></p>${message ? `<p>${escapeHtml(message)}</p>` : ''}
       <table style="width:100%;border-collapse:collapse;font-size:14px">${order.items
         .map((i) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${escapeHtml(i.name)} — ${escapeHtml(i.size)} / ${escapeHtml(i.color)} × ${i.qty}</td><td style="text-align:right;border-bottom:1px solid #eee">₹${(i.price * i.qty).toFixed(2)}</td></tr>`)
         .join('')}</table>

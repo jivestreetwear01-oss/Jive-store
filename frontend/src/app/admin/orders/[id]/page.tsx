@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
 import Img from '@/components/Img';
+import ReturnActions from '@/components/admin/ReturnActions';
 import { aapi, abtn, abtnDanger, abtnGhost, ainput, BackLink, Card, ErrorNote, Field, Loading, Modal, money, PageHeader, Pill, useLoad } from '@/components/admin/ui';
 import { Spinner } from '@/components/Icons';
 import { errorMessage } from '@/lib/api';
@@ -89,7 +90,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
   const a = order.shippingAddress;
   const closed = ['cancelled', 'returned'].includes(order.status);
   const refundable = ['paid', 'partially_refunded'].includes(order.paymentStatus) ? Math.round((order.total - order.refundedAmount) * 100) / 100 : 0;
-  const nextStep = order.status === 'return_requested' ? 'returned' : order.status === 'pending' || FLOW.includes(order.status) ? FLOW[FLOW.indexOf(order.status) + 1] : undefined;
+  const nextStep = order.status === 'return_requested' ? undefined : order.status === 'pending' || FLOW.includes(order.status) ? FLOW[FLOW.indexOf(order.status) + 1] : undefined;
   const row = 'flex justify-between py-1';
 
   return (
@@ -127,11 +128,16 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
           <Card title="Update order">
             {closed ? <p className="text-[13px] text-neutral-500">This order is {order.status} and can no longer be changed.</p> : (
               <div className="space-y-4">
+                {order.status === 'return_requested' && (
+                  <div className="rounded-md border border-amber-200 bg-amber-50 p-4">
+                    <p className="mb-3 text-[13px] text-amber-900"><span className="font-semibold">Return requested.</span> Customer&apos;s reason: {order.cancelReason || '—'}</p>
+                    <ReturnActions order={order} onDone={(o) => setData({ ...data, order: { ...o, user: order.user } })} />
+                  </div>
+                )}
                 {nextStep && (
                   <div className="flex flex-wrap items-center gap-3 rounded-md bg-neutral-50 p-3">
                     <span className="text-[13px]">Next step:</span>
                     <button onClick={() => patch({ status: nextStep, note }, 'next', `Marked as ${STATUS_LABEL[nextStep].toLowerCase()}`)} disabled={!!busy} className={abtn}>{busy === 'next' ? <Spinner className="h-4 w-4" /> : `Mark as ${STATUS_LABEL[nextStep].toLowerCase()}`}</button>
-                    {order.status === 'return_requested' && <span className="text-[12px] text-amber-700">Customer requested a return: {order.cancelReason}</span>}
                   </div>
                 )}
                 <div className="grid gap-4 sm:grid-cols-2">

@@ -4,9 +4,10 @@ import Product from '../models/Product.js';
 import Coupon from '../models/Coupon.js';
 import Cart from '../models/Cart.js';
 import Payment from '../models/Payment.js';
+import Setting from '../models/Setting.js';
 import { env } from '../config/env.js';
-import { ApiError } from '../utils/http.js';
-import { sendOrderMail } from '../utils/mailer.js';
+import { ApiError, escapeHtml, round2 } from '../utils/http.js';
+import { sendMail, sendOrderMail } from '../utils/mailer.js';
 
 let rzp = null;
 export function razorpay() {
@@ -48,7 +49,7 @@ export function pushTimeline(order, status, note = '') {
   order.timeline.push({ status, note, at: new Date() });
 }
 
-const STATUS_MAIL = { confirmed: 'Order confirmed', processing: 'We are packing your order', shipped: 'Your order has shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Order cancelled', returned: 'Return received' };
+const STATUS_MAIL = { confirmed: 'Order confirmed', processing: 'We are packing your order', shipped: 'Your order has shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Order cancelled', returned: 'Return accepted — refund on its way' };
 
 /**
  * Moves an order to a new status: stock, COD collection, timeline entry and customer email.
@@ -75,6 +76,62 @@ export async function applyOrderStatus(order, status, note = '') {
   if (STATUS_MAIL[status]) sendOrderMail(order.email, order, STATUS_MAIL[status]);
   return true;
 }
+
+/** Amount that can still be refunded (0 if the order was never paid). */
+export const refundableAmount = (order) => (['paid', 'partially_refunded'].includes(order.paymentStatus) ? round2(order.total - order.refundedAmount) : 0);
+
+/**
+ * Refunds money on an order. Online (Razorpay) orders are refunded to the customer's original
+ * payment method automatically; COD refunds are recorded here and settled by the store (UPI / bank).
+ * Throws before changing anything if Razorpay rejects the refund. Caller saves the order.
+ */
+export async function refundOrder(order, amount, note = '') {
+  if (!['paid', 'partially_refunded'].includes(order.paymentStatus)) throw new ApiError(400, 'Only paid orders can be refunded');
+  amount = round2(amount);
+  const remaining = refundableAmount(order);
+  if (!(amount > 0)) throw new ApiError(400, 'Refund amount must be more than ₹0');
+  if (amount > remaining) throw new ApiError(400, `Maximum refundable amount is ₹${remaining}`);
+
+  let refundId = `manual_${Date.now()}`;
+  if (order.paymentMethod === 'razorpay') {
+    if (!order.razorpayPaymentId) throw new ApiError(400, 'No Razorpay payment is attached to this order');
+    try {
+      const r = await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
+      refundId = r.id;
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      throw new ApiError(502, `Razorpay refund failed: ${err?.error?.description || err.message || 'unknown error'}`);
+    }
+  }
+
+  order.refundedAmount = round2(order.refundedAmount + amount);
+  order.paymentStatus = order.refundedAmount >= order.total ? 'refunded' : 'partially_refunded';
+  pushTimeline(order, order.status, `Refund of ₹${amount} ${order.paymentMethod === 'razorpay' ? 'sent to the original payment method (Razorpay)' : 'recorded (COD — pay the customer by UPI / bank)'}${note ? ` — ${note}` : ''}`);
+  await Payment.updateOne(
+    order.paymentMethod === 'razorpay' ? { razorpayPaymentId: order.razorpayPaymentId } : { order: order._id, provider: 'cod' },
+    { status: order.paymentStatus === 'refunded' ? 'refunded' : 'partially_refunded', $push: { refunds: { refundId, amount, note } } }
+  );
+  return { refundId, amount };
+}
+
+/** Emails the store (Settings → store email, else ADMIN_EMAIL). Never throws. */
+export async function notifyStore(subject, html) {
+  try {
+    const site = await Setting.getSite();
+    const email = site?.store?.email || '';
+    const to = email && !email.endsWith('@jive.in') ? email : env.adminEmail;
+    if (to) await sendMail({ to, subject, title: subject, html });
+  } catch (err) {
+    console.error('[notifyStore]', err.message);
+  }
+}
+
+export const returnRequestHtml = (order, reason) =>
+  `<p>Order <strong>${escapeHtml(order.orderNumber)}</strong> — ${escapeHtml(order.shippingAddress?.fullName || order.email)}</p>
+  <p><strong>Reason:</strong> ${escapeHtml(reason)}</p>
+  <p>${order.items.map((i) => `${escapeHtml(i.name)} — ${escapeHtml(i.size)} / ${escapeHtml(i.color)} × ${i.qty}`).join('<br>')}</p>
+  <p>Total ₹${order.total.toFixed(2)} (${order.paymentMethod === 'cod' ? 'COD' : 'paid online'})</p>
+  <p>Open <strong>Admin → Returns</strong> to approve and refund in one click.</p>`;
 
 // Called after a verified Razorpay payment (checkout callback or webhook). Idempotent.
 export async function markOrderPaid(order, { paymentId, method = '' }) {

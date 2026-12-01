@@ -10,7 +10,7 @@ import { optionalAuth, protect } from '../middleware/auth.js';
 import { checkId, objectId, validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { buildQuote } from '../services/pricing.js';
-import { deductStock, newOrderNumber, pushTimeline, razorpay, restoreStock } from '../services/orders.js';
+import { deductStock, newOrderNumber, notifyStore, pushTimeline, razorpay, restoreStock, returnRequestHtml } from '../services/orders.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { addressSchema } from './users.js';
 
@@ -193,6 +193,8 @@ router.post(
     order.cancelReason = req.body.reason;
     pushTimeline(order, 'return_requested', req.body.reason);
     await order.save();
+    sendOrderMail(order.email, order, 'Return request received', 'We have received your return request and will review it within 1–2 business days. Once it is approved, your refund starts automatically.');
+    notifyStore(`Return requested — ${order.orderNumber}`, returnRequestHtml(order, req.body.reason));
     res.json({ order });
   })
 );

@@ -1,0 +1,77 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import Img from '@/components/Img';
+import ReturnActions, { refundableOf } from '@/components/admin/ReturnActions';
+import { Card, Empty, ErrorNote, Loading, money, PageHeader, Pager, Pill, useLoad } from '@/components/admin/ui';
+import { formatDate } from '@/lib/utils';
+
+const TABS = [
+  ['return_requested', 'To review'],
+  ['returned', 'Completed'],
+] as const;
+
+const requestedAt = (o: any) => [...(o.timeline || [])].reverse().find((t: any) => t.status === 'return_requested')?.at;
+
+export default function AdminReturnsPage() {
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('return_requested');
+  const [page, setPage] = useState(1);
+  const { data, error, loading, setData } = useLoad<any>(`/orders?status=${tab}&page=${page}`, [tab, page]);
+
+  // Once approved/rejected, drop the order from the "To review" list right away.
+  const handled = (o: any) => data && setData({ ...data, total: data.total - 1, items: data.items.filter((x: any) => x._id !== o._id) });
+
+  return (
+    <>
+      <PageHeader title="Returns" subtitle={data ? `${data.total} ${tab === 'return_requested' ? 'waiting for review' : 'completed'}` : undefined}>
+        <div className="flex rounded-md border border-neutral-300 bg-white p-0.5">
+          {TABS.map(([key, label]) => (
+            <button key={key} onClick={() => { setTab(key); setPage(1); }} aria-pressed={tab === key} className={`rounded px-4 py-1.5 text-[13px] font-medium ${tab === key ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}`}>{label}</button>
+          ))}
+        </div>
+      </PageHeader>
+      <ErrorNote message={error} />
+      {loading && !data ? <Loading /> : !data?.items.length ? (
+        <Card><Empty>{tab === 'return_requested' ? 'No return requests right now. When a customer asks for a return it shows up here and you get an email.' : 'No completed returns yet.'}</Empty></Card>
+      ) : (
+        <div className="space-y-4">
+          {data.items.map((o: any) => (
+            <Card key={o._id}>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link href={`/admin/orders/${o._id}`} className="text-[15px] font-semibold underline underline-offset-4">{o.orderNumber}</Link>
+                    <Pill value={o.status} /><Pill value={o.paymentStatus} />
+                    <span className="text-[12px] uppercase text-neutral-500">{o.paymentMethod === 'cod' ? 'COD' : 'Online'}</span>
+                  </div>
+                  <p className="mt-1 text-[13px] text-neutral-600">{o.shippingAddress.fullName} · {o.shippingAddress.city} · <a href={`tel:${o.shippingAddress.phone}`} className="underline">{o.shippingAddress.phone}</a></p>
+                  <p className="mt-0.5 text-[12px] text-neutral-500">Delivered {o.deliveredAt ? formatDate(o.deliveredAt) : '—'}{requestedAt(o) ? ` · Return asked ${formatDate(requestedAt(o), true)}` : ''}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[15px] font-semibold tabular-nums">{money(o.total)}</p>
+                  {tab === 'returned' ? <p className="text-[12px] text-amber-700">Refunded {money(o.refundedAmount || 0)}</p> : <p className="text-[12px] text-neutral-500">Refundable {money(refundableOf(o))}</p>}
+                </div>
+              </div>
+
+              {o.cancelReason && <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-[13px] text-amber-900"><span className="font-medium">Customer&apos;s reason:</span> {o.cancelReason}</p>}
+
+              <ul className="mt-3 flex flex-wrap gap-3">
+                {o.items.map((i: any, n: number) => (
+                  <li key={n} className="flex items-center gap-2 rounded-md border border-neutral-200 p-1.5 pr-3">
+                    <span className="relative block h-12 w-9 shrink-0 overflow-hidden rounded bg-neutral-100"><Img src={i.image} alt="" sizes="36px" /></span>
+                    <span className="text-[12px]"><span className="block max-w-[180px] truncate font-medium">{i.name}</span><span className="text-neutral-500">{i.size} / {i.color} × {i.qty}</span></span>
+                  </li>
+                ))}
+              </ul>
+
+              {tab === 'return_requested' && <div className="mt-4 border-t border-neutral-100 pt-4"><ReturnActions order={o} onDone={handled} /></div>}
+            </Card>
+          ))}
+          <Pager page={data.page} pages={data.pages} onPage={setPage} />
+        </div>
+      )}
+    </>
+  );
+}
+

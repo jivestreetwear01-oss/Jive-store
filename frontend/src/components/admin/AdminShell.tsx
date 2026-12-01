@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { ADMIN_TOKEN_KEY } from '@/lib/api';
 import { aapi, Loading } from './ui';
+import { RETURNS_CHANGED } from './ReturnActions';
 import { CloseIcon, MenuIcon } from '../Icons';
 
 export interface AdminUser { id: string; name: string; email: string; role: 'superadmin' | 'manager' }
@@ -15,6 +16,7 @@ export const useAdmin = () => useContext(AdminCtx);
 const NAV = [
   ['Dashboard', '/admin'],
   ['Orders', '/admin/orders'],
+  ['Returns', '/admin/returns'],
   ['Products', '/admin/products'],
   ['Categories', '/admin/categories'],
   ['Customers', '/admin/customers'],
@@ -34,6 +36,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [checked, setChecked] = useState(false);
   const [open, setOpen] = useState(false);
+  const [returnsOpen, setReturnsOpen] = useState(0);
   const isLogin = pathname === '/admin/login';
 
   const signOut = () => {
@@ -72,6 +75,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // Red badge on "Returns": open return requests. Refreshes on navigation and after a return is handled.
+  useEffect(() => {
+    if (!admin) return;
+    const load = () => aapi<any>('/orders?status=return_requested').then((r) => setReturnsOpen(r.total || 0)).catch(() => {});
+    load();
+    window.addEventListener(RETURNS_CHANGED, load);
+    return () => window.removeEventListener(RETURNS_CHANGED, load);
+  }, [admin, pathname]);
+
   if (isLogin) return <AdminCtx.Provider value={{ admin, setAdmin, signOut }}><div className="min-h-screen bg-neutral-100 text-neutral-900">{children}</div></AdminCtx.Provider>;
   if (!checked || !admin) return <div className="min-h-screen bg-neutral-100"><Loading /></div>;
 
@@ -84,7 +96,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Admin">
         {NAV.map(([label, href]) => {
           const active = href === '/admin' ? pathname === href : pathname.startsWith(href);
-          return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`block rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${active ? 'bg-white/10 text-white' : 'text-neutral-400 hover:bg-white/5 hover:text-white'}`}>{label}</Link>;
+          return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`flex items-center justify-between rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${active ? 'bg-white/10 text-white' : 'text-neutral-400 hover:bg-white/5 hover:text-white'}`}>{label}{href === '/admin/returns' && returnsOpen > 0 && <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white" aria-label={`${returnsOpen} open return requests`}>{returnsOpen}</span>}</Link>;
         })}
       </nav>
       <div className="border-t border-white/10 p-4 text-[12px]">

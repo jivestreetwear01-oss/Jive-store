@@ -3,8 +3,9 @@ import Order, { ORDER_STATUSES } from '../models/Order.js';
 import Payment from '../models/Payment.js';
 import Setting from '../models/Setting.js';
 import { checkId, validate, z } from '../middleware/validate.js';
-import { ApiError, escapeHtml, escapeRegex, h, round2 } from '../utils/http.js';
-import { applyOrderStatus, pushTimeline, razorpay } from '../services/orders.js';
+import { ApiError, escapeHtml, escapeRegex, h } from '../utils/http.js';
+import { applyOrderStatus, pushTimeline, refundableAmount, refundOrder } from '../services/orders.js';
+import { sendOrderMail } from '../utils/mailer.js';
 import { refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
 
 const router = Router();
@@ -114,31 +115,42 @@ router.post(
   h(async (req, res) => {
     const order = await Order.findById(req.params.id);
     if (!order) throw new ApiError(404, 'Order not found');
-    if (!['paid', 'partially_refunded'].includes(order.paymentStatus)) throw new ApiError(400, 'Only paid orders can be refunded');
-    const amount = round2(req.body.amount);
-    const remaining = round2(order.total - order.refundedAmount);
-    if (amount > remaining) throw new ApiError(400, `Maximum refundable amount is ₹${remaining}`);
-
-    let refundId = `manual_${Date.now()}`;
-    if (order.paymentMethod === 'razorpay') {
-      if (!order.razorpayPaymentId) throw new ApiError(400, 'No Razorpay payment is attached to this order');
-      try {
-        const r = await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), notes: { orderNumber: order.orderNumber, reason: req.body.note } });
-        refundId = r.id;
-      } catch (err) {
-        if (err instanceof ApiError) throw err;
-        throw new ApiError(502, `Razorpay refund failed: ${err?.error?.description || err.message || 'unknown error'}`);
-      }
-    }
-
-    order.refundedAmount = round2(order.refundedAmount + amount);
-    order.paymentStatus = order.refundedAmount >= order.total ? 'refunded' : 'partially_refunded';
-    pushTimeline(order, order.status, `Refund of ₹${amount} ${order.paymentMethod === 'razorpay' ? 'initiated via Razorpay' : 'recorded (COD — settle manually)'}${req.body.note ? ` — ${req.body.note}` : ''}`);
+    await refundOrder(order, req.body.amount, req.body.note);
     await order.save();
-    await Payment.updateOne(
-      order.paymentMethod === 'razorpay' ? { razorpayPaymentId: order.razorpayPaymentId } : { order: order._id, provider: 'cod' },
-      { status: order.paymentStatus === 'refunded' ? 'refunded' : 'partially_refunded', $push: { refunds: { refundId, amount, note: req.body.note } } }
-    );
+    res.json({ order });
+  })
+);
+
+// Returns: one click = accept the return, put the items back in stock, refund the full remaining amount, email the customer.
+router.post(
+  '/:id/return/approve',
+  checkId(),
+  validate(z.object({ note: z.string().trim().max(300).optional().default('') })),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    if (order.status !== 'return_requested') throw new ApiError(400, 'This order has no open return request');
+    const amount = refundableAmount(order);
+    // Refund first: if Razorpay rejects it, nothing else changes and the request stays open.
+    if (amount > 0) await refundOrder(order, amount, req.body.note || 'Return approved');
+    await applyOrderStatus(order, 'returned', req.body.note || 'Return approved — items added back to stock');
+    await order.save();
+    res.json({ order, refunded: amount });
+  })
+);
+
+router.post(
+  '/:id/return/reject',
+  checkId(),
+  validate(z.object({ note: z.string().trim().min(3, 'Tell the customer why').max(300) })),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    if (order.status !== 'return_requested') throw new ApiError(400, 'This order has no open return request');
+    order.status = 'delivered';
+    pushTimeline(order, 'delivered', `Return request declined — ${req.body.note}`);
+    await order.save();
+    sendOrderMail(order.email, order, 'Return request declined', req.body.note);
     res.json({ order });
   })
 );
