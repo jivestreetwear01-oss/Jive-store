@@ -13,10 +13,17 @@ const config: Config = {
         fog: '#d9d7d0',
         mist: '#ebe9e3',
         bone: '#f5f4f0',
+        sand: '#f4f2ee',
+        stone: '#e9e6df',
+        line: '#dedad2',
+        soft: '#6b6964',
+        signal: '#c8242b',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'Helvetica Neue', 'Arial', 'sans-serif'],
         display: ['var(--font-display)', 'Impact', 'Arial Narrow', 'sans-serif'],
+        studio: ['var(--font-studio)', 'Arial Black', 'sans-serif'],
+        type: ['var(--font-type)', 'Courier New', 'monospace'],
       },
       letterSpacing: { label: '0.18em' },
       keyframes: {

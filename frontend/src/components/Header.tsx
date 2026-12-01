@@ -84,7 +84,10 @@ export default function Header({ config }: { config: SiteConfig | null }) {
           <button onClick={() => setDrawer(true)} aria-label="Open menu" className="-ml-2 p-2"><MenuIcon /></button>
         </div>
 
-        <Link href="/" aria-label="JIVE home" className="font-display text-[34px] leading-none tracking-[0.12em] lg:mr-10">JIVE</Link>
+        <Link href="/" aria-label="JIVE Streetwear home" className="shrink-0 lg:mr-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/studio/logo-black.png" alt="jive streetwear" width={640} height={363} className="h-10 w-auto md:h-11" />
+        </Link>
 
         <nav className="hidden flex-1 items-center gap-8 lg:flex" aria-label="Main">
           <Link href="/" className={navLink} onMouseEnter={() => setMega(false)}>Home</Link>
@@ -175,7 +178,8 @@ export default function Header({ config }: { config: SiteConfig | null }) {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-black/50 lg:hidden" onClick={() => setDrawer(false)}>
             <motion.aside initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'tween', duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="flex h-full w-[86%] max-w-sm flex-col bg-white" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Menu">
               <div className="flex h-16 items-center justify-between border-b border-fog px-5">
-                <span className="font-display text-3xl tracking-[0.12em]">JIVE</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/studio/logo-black.png" alt="jive streetwear" width={640} height={363} className="h-9 w-auto" />
                 <button onClick={() => setDrawer(false)} aria-label="Close menu" className="-mr-2 p-2"><CloseIcon className="h-6 w-6" /></button>
               </div>
               <nav className="flex-1 overflow-y-auto px-5 py-2" aria-label="Mobile">

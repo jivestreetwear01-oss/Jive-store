@@ -25,7 +25,8 @@ export default function Footer({ config }: { config: SiteConfig | null }) {
     <footer className="bg-ink text-white">
       <div className="container grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <div className="md:col-span-4">
-          <p className="font-display text-6xl leading-none tracking-[0.1em]">JIVE</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/studio/logo-white.png" alt="jive streetwear" width={640} height={363} className="h-16 w-auto md:h-20" />
           <p className="mt-5 max-w-xs text-[14px] leading-6 text-white/60">Premium oversized streetwear. Heavyweight fabrics, considered fits, made in India in small batches.</p>
           {store?.instagram && (
             <a href={store.instagram} target="_blank" rel="noopener noreferrer" className="link-underline mt-6 text-white">Instagram</a>
