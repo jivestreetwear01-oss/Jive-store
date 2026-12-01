@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import Img from '@/components/Img';
 import ReturnActions, { refundableOf, refundToText } from '@/components/admin/ReturnActions';
+import ManualRefund from '@/components/admin/ManualRefund';
 import { Card, Empty, ErrorNote, Loading, money, PageHeader, Pager, Pill, useLoad } from '@/components/admin/ui';
 import { formatDate } from '@/lib/utils';
 
@@ -68,6 +69,7 @@ export default function AdminReturnsPage() {
               </ul>
 
               {tab === 'return_requested' && <div className="mt-4 border-t border-neutral-100 pt-4"><ReturnActions order={o} onDone={handled} /></div>}
+              {tab === 'returned' && <div className="mt-4"><ManualRefund order={o} onDone={(u) => data && setData({ ...data, items: data.items.map((x: any) => (x._id === u._id ? u : x)) })} /></div>}
             </Card>
           ))}
           <Pager page={data.page} pages={data.pages} onPage={setPage} />

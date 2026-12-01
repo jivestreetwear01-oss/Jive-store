@@ -55,7 +55,8 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
     setBusy('approve');
     try {
       const res = await aapi<any>(`/orders/${order._id}/return/approve`, { body: {} });
-      done(res.order, amount > 0 ? `Return approved — ${money(res.refunded)} refunded, stock updated` : 'Return approved — stock updated');
+      const manual = res.order.paymentMethod === 'cod' && res.refunded > 0 && !res.order.payout?.id;
+      done(res.order, manual ? `Return approved, stock updated — now pay the customer ${money(res.refunded)} (Returns → Completed)` : amount > 0 ? `Return approved — ${money(res.refunded)} refunded, stock updated` : 'Return approved — stock updated');
     } catch (err) {
       toast(errorMessage(err), 'error');
     }

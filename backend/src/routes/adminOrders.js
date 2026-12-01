@@ -7,7 +7,7 @@ import { ApiError, escapeHtml, escapeRegex, h } from '../utils/http.js';
 import { applyOrderStatus, applyPayoutUpdate, pushTimeline, refundableAmount, refundOrder, settleDeliveredCod } from '../services/orders.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
-import { fetchPayout, payoutsConfigured } from '../services/payouts.js';
+import { describeRefundTo, fetchPayout, payoutsConfigured } from '../services/payouts.js';
 
 const router = Router();
 
@@ -134,6 +134,26 @@ router.post(
     const changed = await applyPayoutUpdate(order, await fetchPayout(order.payout.id));
     if (changed) await order.save();
     res.json({ order, changed });
+  })
+);
+
+// COD refund paid by the store itself (UPI app / bank transfer): record it and tell the customer.
+router.post(
+  '/:id/refund/sent',
+  checkId(),
+  validate(z.object({ reference: z.string().trim().max(40).optional().default('') })),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    if (order.paymentMethod !== 'cod' || !(order.refundedAmount > 0) || order.payout?.id) throw new ApiError(400, 'There is no COD refund to mark as sent on this order');
+    if (order.manualRefund?.sentAt) throw new ApiError(400, 'This refund is already marked as sent');
+    const ref = req.body.reference;
+    const to = describeRefundTo(order.refundTo);
+    order.manualRefund = { sentAt: new Date(), reference: ref };
+    pushTimeline(order, order.status, `Refund of ₹${order.refundedAmount} sent${to ? ` to your ${to}` : ''}${ref ? ` (Ref ${ref})` : ''}`);
+    await order.save();
+    sendOrderMail(order.email, order, 'Your refund has been sent', `We have sent your refund of ₹${order.refundedAmount}${to ? ` to your ${to}` : ''}${ref ? ` — transaction reference ${ref}` : ''}. It usually shows in your account within a few minutes; bank transfers can take up to 24 hours.`);
+    res.json({ order });
   })
 );
 

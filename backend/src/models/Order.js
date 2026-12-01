@@ -64,6 +64,8 @@ const orderSchema = new mongoose.Schema(
       accountNumber: { type: String, default: '' },
       ifsc: { type: String, default: '' },
     },
+    // COD refund the store paid by hand (UPI / bank) — no RazorpayX payout.
+    manualRefund: { sentAt: Date, reference: { type: String, default: '' } },
     // Latest RazorpayX payout for a COD refund.
     payout: {
       id: { type: String, default: '', index: true },

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
 import Img from '@/components/Img';
 import ReturnActions, { refundToText } from '@/components/admin/ReturnActions';
+import ManualRefund from '@/components/admin/ManualRefund';
 import { aapi, abtn, abtnDanger, abtnGhost, ainput, BackLink, Card, ErrorNote, Field, Loading, Modal, money, PageHeader, Pill, useLoad } from '@/components/admin/ui';
 import { Spinner } from '@/components/Icons';
 import { errorMessage } from '@/lib/api';
@@ -136,6 +137,8 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
               {!!order.refundedAmount && <div className={`${row} text-amber-700`}><dt>Refunded</dt><dd className="tabular-nums">− {money(order.refundedAmount)}</dd></div>}
             </dl>
           </Card>
+
+          <ManualRefund order={order} onDone={(o) => setData({ ...data, order: { ...o, user: order.user } })} />
 
           <Card title="Update order">
             {closed ? <p className="text-[13px] text-neutral-500">This order is {order.status} and can no longer be changed.</p> : (
