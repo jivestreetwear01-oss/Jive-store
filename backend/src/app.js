@@ -6,6 +6,8 @@ import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/error.js';
+import { h } from './utils/http.js';
+import { handleCourierUpdate } from './services/shiprocket.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
 import productRoutes from './routes/products.js';
@@ -49,6 +51,21 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
+
+// Courier tracking updates from Shiprocket (Settings → API → Webhooks). The URL must not contain
+// "shiprocket", "kartrocket", "sr" or "kr", and Shiprocket expects a 200 reply.
+app.post('/api/courier-updates', h(async (req, res) => {
+  // Require the shared token: without it anyone could change order statuses.
+  const expected = env.shiprocket.webhookToken;
+  if (!expected || req.get('x-api-key') !== expected) return res.status(401).json({ message: 'Invalid token' });
+  try {
+    const r = await handleCourierUpdate(req.body);
+    res.status(200).json({ ok: true, ...r });
+  } catch (err) {
+    console.error('[courier-updates]', err.message);
+    res.status(200).json({ ok: false }); // acknowledge so Shiprocket does not keep retrying a bad event
+  }
+}));
 
 app.use(notFound);
 app.use(errorHandler);

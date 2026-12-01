@@ -51,5 +51,13 @@ services:
         sync: false
       - key: BREVO_API_KEY
         sync: false
+      - key: SHIPROCKET_EMAIL
+        sync: false
+      - key: SHIPROCKET_PASSWORD
+        sync: false
+      - key: SHIPROCKET_PICKUP_LOCATION
+        sync: false
+      - key: SHIPROCKET_WEBHOOK_TOKEN
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false

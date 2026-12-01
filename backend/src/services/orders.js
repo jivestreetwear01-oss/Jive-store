@@ -48,6 +48,34 @@ export function pushTimeline(order, status, note = '') {
   order.timeline.push({ status, note, at: new Date() });
 }
 
+const STATUS_MAIL = { confirmed: 'Order confirmed', processing: 'We are packing your order', shipped: 'Your order has shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Order cancelled', returned: 'Return received' };
+
+/**
+ * Moves an order to a new status: stock, COD collection, timeline entry and customer email.
+ * Shared by the admin panel and courier (Shiprocket) updates. Caller saves the order.
+ */
+export async function applyOrderStatus(order, status, note = '') {
+  if (!status || status === order.status) {
+    if (note) pushTimeline(order, order.status, note);
+    return false;
+  }
+  if (order.status === 'cancelled' || order.status === 'returned') throw new ApiError(400, `A ${order.status} order cannot be reopened`);
+  if (status === 'cancelled' || status === 'returned') await restoreStock(order);
+  else if (!order.stockDeducted && !(await deductStock(order))) throw new ApiError(409, 'Not enough stock to fulfil this order');
+  order.status = status;
+  if (status === 'delivered') {
+    order.deliveredAt = new Date();
+    if (order.paymentMethod === 'cod' && order.paymentStatus === 'pending') {
+      order.paymentStatus = 'paid';
+      order.paidAt = new Date();
+      await Payment.updateOne({ order: order._id, provider: 'cod' }, { status: 'cod_collected' });
+    }
+  }
+  pushTimeline(order, status, note);
+  if (STATUS_MAIL[status]) sendOrderMail(order.email, order, STATUS_MAIL[status]);
+  return true;
+}
+
 // Called after a verified Razorpay payment (checkout callback or webhook). Idempotent.
 export async function markOrderPaid(order, { paymentId, method = '' }) {
   if (order.paymentStatus === 'paid') return order;

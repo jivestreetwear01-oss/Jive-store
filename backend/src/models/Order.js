@@ -43,6 +43,17 @@ const orderSchema = new mongoose.Schema(
     razorpayPaymentId: String,
     stockDeducted: { type: Boolean, default: false },
     tracking: { carrier: { type: String, default: '' }, number: { type: String, default: '' }, url: { type: String, default: '' } },
+    // Courier aggregator shipment (Shiprocket). Filled by the admin "Ship with Shiprocket" action and courier updates.
+    shipment: {
+      provider: { type: String, default: '' },
+      providerOrderId: { type: String, default: '' },
+      shipmentId: { type: String, default: '', index: true },
+      awb: { type: String, default: '', index: true },
+      courier: { type: String, default: '' },
+      courierStatus: { type: String, default: '' },
+      pickupScheduledAt: { type: String, default: '' },
+      lastEventAt: Date,
+    },
     timeline: [{ _id: false, status: String, note: String, at: { type: Date, default: Date.now } }],
     cancelReason: { type: String, default: '' },
     refundedAmount: { type: Number, default: 0 },

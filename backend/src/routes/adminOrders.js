@@ -4,10 +4,13 @@ import Payment from '../models/Payment.js';
 import Setting from '../models/Setting.js';
 import { checkId, validate, z } from '../middleware/validate.js';
 import { ApiError, escapeHtml, escapeRegex, h, round2 } from '../utils/http.js';
-import { deductStock, pushTimeline, razorpay, restoreStock } from '../services/orders.js';
-import { sendOrderMail } from '../utils/mailer.js';
+import { applyOrderStatus, pushTimeline, razorpay } from '../services/orders.js';
+import { refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
 
 const router = Router();
+
+// Registered before '/:id' so "shiprocket" is not read as an order id.
+router.get('/shiprocket/status', h(async (_req, res) => res.json({ configured: shiprocketConfigured() })));
 
 router.get(
   '/',
@@ -67,23 +70,7 @@ router.patch(
 
     if (tracking) Object.assign(order.tracking, tracking);
 
-    if (status && status !== order.status) {
-      if (order.status === 'cancelled' || order.status === 'returned') throw new ApiError(400, `A ${order.status} order cannot be reopened`);
-      if (status === 'cancelled' || status === 'returned') await restoreStock(order);
-      else if (!order.stockDeducted && !(await deductStock(order))) throw new ApiError(409, 'Not enough stock to fulfil this order');
-      order.status = status;
-      if (status === 'delivered') {
-        order.deliveredAt = new Date();
-        if (order.paymentMethod === 'cod' && order.paymentStatus === 'pending') {
-          order.paymentStatus = 'paid';
-          order.paidAt = new Date();
-          await Payment.updateOne({ order: order._id, provider: 'cod' }, { status: 'cod_collected' });
-        }
-      }
-      pushTimeline(order, status, note);
-      const headings = { confirmed: 'Order confirmed', processing: 'We are packing your order', shipped: 'Your order has shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Order cancelled', returned: 'Return received' };
-      if (headings[status]) sendOrderMail(order.email, order, headings[status]);
-    } else if (note) pushTimeline(order, order.status, note);
+    await applyOrderStatus(order, status, note);
 
     if (codCollected && order.paymentMethod === 'cod' && order.paymentStatus === 'pending') {
       order.paymentStatus = 'paid';
@@ -93,6 +80,30 @@ router.patch(
 
     await order.save();
     res.json({ order });
+  })
+);
+
+// Shiprocket: create shipment + assign courier (AWB) + request pickup.
+router.post(
+  '/:id/shiprocket',
+  checkId(),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    await shipWithShiprocket(order);
+    res.json({ order });
+  })
+);
+
+// Shiprocket: pull the latest courier status now.
+router.post(
+  '/:id/shiprocket/refresh',
+  checkId(),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    const { changed, message } = await refreshShipment(order);
+    res.json({ order, changed, message });
   })
 );
 

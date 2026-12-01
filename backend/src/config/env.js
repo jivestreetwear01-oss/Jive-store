@@ -19,6 +19,13 @@ export const env = {
   smtp: { host: e.SMTP_HOST, port: Number(e.SMTP_PORT) || 587, user: e.SMTP_USER, pass: e.SMTP_PASS, from: e.MAIL_FROM || 'JIVE <no-reply@jive.in>' },
   // Brevo HTTP email API. Preferred when set: works on hosts that block outbound SMTP (e.g. Render's free plan).
   brevoApiKey: e.BREVO_API_KEY,
+  // Shiprocket courier aggregator. Email/password are for an "API user" (Settings → API), not the main login.
+  shiprocket: {
+    email: e.SHIPROCKET_EMAIL,
+    password: e.SHIPROCKET_PASSWORD,
+    pickupLocation: e.SHIPROCKET_PICKUP_LOCATION || 'Primary',
+    webhookToken: e.SHIPROCKET_WEBHOOK_TOKEN,
+  },
   googleClientId: e.GOOGLE_CLIENT_ID,
 };
 

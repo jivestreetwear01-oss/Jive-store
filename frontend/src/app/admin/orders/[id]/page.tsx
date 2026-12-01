@@ -55,6 +55,20 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
     setBusy('');
   };
 
+  // Shiprocket: book courier (create + AWB + pickup) or pull the latest courier status.
+  const shiprocket = async (action: 'ship' | 'refresh') => {
+    if (action === 'ship' && !window.confirm('Book this order with Shiprocket? A courier will be assigned and a pickup requested. Shipping charges are deducted from your Shiprocket wallet.')) return;
+    setBusy(action);
+    try {
+      const res = await aapi<any>(`/orders/${params.id}/shiprocket${action === 'refresh' ? '/refresh' : ''}`, { body: {} });
+      setData({ ...data, order: { ...res.order, user: order.user } });
+      toast(action === 'ship' ? `Booked with ${res.order.shipment?.courier || 'courier'} — AWB ${res.order.shipment?.awb}` : res.message || 'Tracking refreshed');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
   // The invoice endpoint needs the admin token, so fetch it and open the HTML in a new tab.
   const openInvoice = async () => {
     setBusy('invoice');
@@ -129,6 +143,33 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
                   <button onClick={() => window.confirm('Cancel this order and return its items to stock?') && patch({ status: 'cancelled', note: note || 'Cancelled by store' }, 'cancel', 'Order cancelled')} disabled={!!busy} className={abtnDanger}>Cancel order</button>
                   {order.paymentMethod === 'cod' && order.paymentStatus === 'pending' && <button onClick={() => patch({ codCollected: true }, 'cod', 'Marked as paid')} disabled={!!busy} className={abtnGhost}>Mark COD as collected</button>}
                 </div>
+              </div>
+            )}
+          </Card>
+
+          <Card title="Shiprocket">
+            {order.shipment?.awb ? (
+              <div className="space-y-3 text-[13px]">
+                <dl className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                  <div className={row}><dt className="text-neutral-500">Courier</dt><dd>{order.shipment.courier || '—'}</dd></div>
+                  <div className={row}><dt className="text-neutral-500">AWB</dt><dd className="font-mono">{order.shipment.awb}</dd></div>
+                  <div className={row}><dt className="text-neutral-500">Courier status</dt><dd>{order.shipment.courierStatus || 'Awaiting pickup'}</dd></div>
+                  <div className={row}><dt className="text-neutral-500">Pickup</dt><dd>{order.shipment.pickupScheduledAt || 'Requested'}</dd></div>
+                  {order.shipment.lastEventAt && <div className={row}><dt className="text-neutral-500">Last update</dt><dd>{formatDate(order.shipment.lastEventAt, true)}</dd></div>}
+                </dl>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button onClick={() => shiprocket('refresh')} disabled={!!busy} className={abtnGhost}>{busy === 'refresh' ? <Spinner className="h-4 w-4" /> : 'Refresh tracking'}</button>
+                  {order.tracking?.url && <a href={order.tracking.url} target="_blank" rel="noopener noreferrer" className="text-[12px] underline underline-offset-4">Open tracking page</a>}
+                </div>
+                <p className="text-[12px] text-neutral-500">Status, customer timeline and emails update automatically when Shiprocket sends courier updates.</p>
+              </div>
+            ) : closed || order.status === 'delivered' ? (
+              <p className="text-[13px] text-neutral-500">Not shipped through Shiprocket.</p>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-[13px] text-neutral-600">Book a courier in one click: creates the shipment, assigns the best courier, requests pickup from your address, and fills in the tracking details below.</p>
+                <button onClick={() => shiprocket('ship')} disabled={!!busy || (order.paymentMethod === 'razorpay' && order.paymentStatus !== 'paid')} className={abtn}>{busy === 'ship' ? <Spinner className="h-4 w-4" /> : 'Ship with Shiprocket'}</button>
+                {order.paymentMethod === 'razorpay' && order.paymentStatus !== 'paid' && <p className="text-[12px] text-amber-700">Waiting for online payment before this order can ship.</p>}
               </div>
             )}
           </Card>
