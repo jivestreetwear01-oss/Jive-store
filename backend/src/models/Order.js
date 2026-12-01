@@ -3,7 +3,7 @@ import { addressFields } from './Address.js';
 
 const { ObjectId } = mongoose.Schema.Types;
 
-export const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'return_requested', 'returned'];
+export const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'return_requested', 'return_approved', 'returned'];
 export const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded', 'partially_refunded'];
 
 const orderSchema = new mongoose.Schema(
@@ -65,6 +65,7 @@ const orderSchema = new mongoose.Schema(
       courierStatus: { type: String, default: '' },
       pickupScheduledAt: { type: String, default: '' },
       lastEventAt: Date,
+      pickedUpAt: Date, // courier collected the parcel from the customer → refund is issued
       error: { type: String, default: '' },
     },
     timeline: [{ _id: false, status: String, note: String, at: { type: Date, default: Date.now } }],
@@ -90,6 +91,7 @@ const orderSchema = new mongoose.Schema(
       at: Date,
     },
     refundedAmount: { type: Number, default: 0 },
+    refundDueBy: Date, // return refunds: 2 working days after pickup
     paidAt: Date,
     deliveredAt: Date,
   },

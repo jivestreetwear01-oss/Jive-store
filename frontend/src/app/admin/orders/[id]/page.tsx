@@ -81,6 +81,19 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
     setBusy('');
   };
 
+  const returnStep = async (action: 'refresh' | 'complete') => {
+    if (action === 'complete' && !window.confirm('Confirm the courier has picked up the items?\n\nThis puts the items back in stock, refunds the customer now and emails them.')) return;
+    setBusy(`r-${action}`);
+    try {
+      const res = await aapi<any>(`/orders/${params.id}/return/${action}`, { body: {} });
+      setData({ ...data, order: { ...res.order, user: order.user } });
+      toast(action === 'complete' ? `Return completed — ${money(res.refunded)} refund issued` : res.message || 'Pickup status refreshed');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
   // Shiprocket: book courier (create + AWB + pickup) or pull the latest courier status.
   const shiprocket = async (action: 'ship' | 'refresh') => {
     if (action === 'ship' && !window.confirm('Book this order with Shiprocket? A courier will be assigned and a pickup requested. Shipping charges are deducted from your Shiprocket wallet.')) return;
@@ -112,7 +125,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
   const a = order.shippingAddress;
   const closed = ['cancelled', 'returned'].includes(order.status);
   const refundable = ['paid', 'partially_refunded'].includes(order.paymentStatus) ? Math.round((order.total - order.refundedAmount) * 100) / 100 : 0;
-  const nextStep = order.status === 'return_requested' ? undefined : order.status === 'pending' || FLOW.includes(order.status) ? FLOW[FLOW.indexOf(order.status) + 1] : undefined;
+  const nextStep = ['return_requested', 'return_approved'].includes(order.status) ? undefined : order.status === 'pending' || FLOW.includes(order.status) ? FLOW[FLOW.indexOf(order.status) + 1] : undefined;
   const row = 'flex justify-between py-1';
 
   return (
@@ -165,7 +178,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
                   </div>
                 )}
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Status"><select className={ainput} value={status} onChange={(e) => setStatus(e.target.value)}>{Object.keys(STATUS_LABEL).slice(0, 9).map((s) => (<option key={s} value={s}>{STATUS_LABEL[s]}</option>))}</select></Field>
+                  <Field label="Status"><select className={ainput} value={status} onChange={(e) => setStatus(e.target.value)}>{Object.keys(STATUS_LABEL).slice(0, 10).map((s) => (<option key={s} value={s}>{STATUS_LABEL[s]}</option>))}</select></Field>
                   <Field label="Note (shown to the customer in the order history)"><input className={ainput} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></Field>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -204,8 +217,10 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
             )}
           </Card>
 
-          {order.status === 'returned' && (
+          {['return_approved', 'returned'].includes(order.status) && (
             <Card title="Return pickup">
+              {order.status === 'return_approved' && <p className="mb-3 rounded-md bg-sky-50 px-3 py-2 text-[13px] text-sky-900">Waiting for the courier to pick up the items. The refund of {money(order.returnQuote?.refund || 0)} is issued automatically when Shiprocket reports the pickup.</p>}
+              {order.returnShipment?.pickedUpAt && <p className="mb-3 text-[13px]">Picked up {formatDate(order.returnShipment.pickedUpAt, true)}{order.refundDueBy ? ` · refund due by ${formatDate(order.refundDueBy)}` : ''}</p>}
               {order.returnShipment?.awb ? (
                 <dl className="grid gap-x-6 gap-y-1.5 text-[13px] sm:grid-cols-2">
                   <div className={row}><dt className="text-neutral-500">Courier</dt><dd>{order.returnShipment.courier || '—'}</dd></div>
@@ -215,9 +230,15 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
                 </dl>
               ) : (
                 <div className="space-y-3 text-[13px]">
-                  <p className="text-amber-800">Not booked yet{order.returnShipment?.error ? `: ${order.returnShipment.error}` : '.'}</p>
+                  <p className="text-amber-800">Courier not booked yet{order.returnShipment?.error ? `: ${order.returnShipment.error}` : '.'}</p>
                   <button onClick={bookReturnPickup} disabled={!!busy} className={abtn}>{busy === 'rpickup' ? <Spinner className="h-4 w-4" /> : 'Book return pickup'}</button>
                   <p className="text-[12px] text-neutral-500">Books a Shiprocket courier to collect the items from the customer and emails them the details. Needs Shiprocket wallet balance.</p>
+                </div>
+              )}
+              {order.status === 'return_approved' && (
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-neutral-100 pt-4">
+                  {order.returnShipment?.awb && <button onClick={() => returnStep('refresh')} disabled={!!busy} className={abtnGhost}>{busy === 'r-refresh' ? <Spinner className="h-4 w-4" /> : 'Refresh pickup status'}</button>}
+                  <button onClick={() => returnStep('complete')} disabled={!!busy} className={abtn}>{busy === 'r-complete' ? <Spinner className="h-4 w-4" /> : `Pickup done — refund ${money(order.returnQuote?.refund || 0)} now`}</button>
                 </div>
               )}
             </Card>

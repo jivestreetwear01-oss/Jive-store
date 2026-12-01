@@ -137,7 +137,7 @@ export const BackLink = ({ href, children }: { href: string; children: React.Rea
 const PILL: Record<string, string> = {
   delivered: 'bg-emerald-100 text-emerald-800', paid: 'bg-emerald-100 text-emerald-800', active: 'bg-emerald-100 text-emerald-800',
   cancelled: 'bg-red-100 text-red-800', failed: 'bg-red-100 text-red-800', returned: 'bg-red-100 text-red-800', hidden: 'bg-neutral-200 text-neutral-700',
-  refunded: 'bg-amber-100 text-amber-800', partially_refunded: 'bg-amber-100 text-amber-800', return_requested: 'bg-amber-100 text-amber-800', pending: 'bg-amber-100 text-amber-800',
+  refunded: 'bg-amber-100 text-amber-800', partially_refunded: 'bg-amber-100 text-amber-800', return_requested: 'bg-amber-100 text-amber-800', return_approved: 'bg-sky-100 text-sky-800', pending: 'bg-amber-100 text-amber-800',
   shipped: 'bg-sky-100 text-sky-800', out_for_delivery: 'bg-sky-100 text-sky-800', confirmed: 'bg-indigo-100 text-indigo-800', processing: 'bg-indigo-100 text-indigo-800',
 };
 export const Pill = ({ value }: { value: string }) => (<span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium capitalize ${PILL[value] || 'bg-neutral-100 text-neutral-700'}`}>{value.replace(/_/g, ' ')}</span>);

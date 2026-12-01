@@ -8,7 +8,7 @@
 import Order from '../models/Order.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/http.js';
-import { applyOrderStatus, pushTimeline } from './orders.js';
+import { applyOrderStatus, completeReturn, pushTimeline } from './orders.js';
 
 const BASE = 'https://apiv2.shiprocket.in/v1/external';
 const TRACK_URL = (awb) => `https://shiprocket.co/tracking/${encodeURIComponent(awb)}`;
@@ -71,7 +71,7 @@ async function applyCourierStatus(order, text, { at, location } = {}) {
   const { status, problem } = mapCourierStatus(label);
   const where = location ? ` — ${location}` : '';
   if (problem) { pushTimeline(order, order.status, `Courier update: ${label}${where}. Please review this shipment.`); return true; }
-  if (!status || ['cancelled', 'returned', 'return_requested'].includes(order.status)) return false;
+  if (!status || ['cancelled', 'returned', 'return_requested', 'return_approved'].includes(order.status)) return false;
   if (FLOW.indexOf(status) <= FLOW.indexOf(order.status)) return false;
   return applyOrderStatus(order, status, `${order.shipment.courier || 'Courier'}: ${label}${where}`);
 }
@@ -122,7 +122,7 @@ export function buildShiprocketOrder(order, pickupLocation = env.shiprocket.pick
 }
 
 export async function shipWithShiprocket(order) {
-  if (['cancelled', 'returned', 'return_requested', 'delivered'].includes(order.status)) throw new ApiError(400, `A ${order.status.replace('_', ' ')} order cannot be shipped`);
+  if (['cancelled', 'returned', 'return_requested', 'return_approved', 'delivered'].includes(order.status)) throw new ApiError(400, `A ${order.status.replace('_', ' ')} order cannot be shipped`);
   if (order.paymentMethod === 'razorpay' && order.paymentStatus !== 'paid') throw new ApiError(400, 'This online order is not paid yet');
   if (order.shipment?.awb) throw new ApiError(400, `Already shipped with ${order.shipment.courier || 'Shiprocket'} (AWB ${order.shipment.awb})`);
 
@@ -234,6 +234,44 @@ export async function bookReturnPickup(order, value = order.total) {
   return order;
 }
 
+/** Courier text that means the parcel has left the customer (picked up or further along). */
+export const isPickedUp = (text = '') => /PICKED UP|PICKUP DONE|IN TRANSIT|REACHED|OUT FOR DELIVERY|^DELIVERED|SHIPPED/.test(String(text).toUpperCase().replace(/[_-]+/g, ' ').trim());
+
+/**
+ * Records a return-pickup courier status; once the parcel is picked up, completes the return
+ * (restock + refund + emails). Saves the order.
+ */
+export async function applyReturnStatus(order, text) {
+  const label = String(text || '').trim();
+  if (!label) return false;
+  let changed = false;
+  if (label !== order.returnShipment.courierStatus) {
+    order.returnShipment.courierStatus = label;
+    order.returnShipment.lastEventAt = new Date();
+    pushTimeline(order, order.status, `Return pickup: ${label}`);
+    changed = true;
+  }
+  if (order.status === 'return_approved' && isPickedUp(label)) {
+    await completeReturn(order);
+    changed = true;
+  }
+  if (changed) await order.save();
+  return changed;
+}
+
+/** Pulls the latest status of the return pickup from Shiprocket. */
+export async function refreshReturnPickup(order) {
+  if (!order.returnShipment?.awb) throw new ApiError(400, 'No return pickup has been booked yet');
+  const data = await call('GET', `/courier/track/awb/${encodeURIComponent(order.returnShipment.awb)}`);
+  const t = data?.tracking_data || {};
+  const track = (t.shipment_track || [])[0] || {};
+  const latest = (t.shipment_track_activities || [])[0] || {};
+  const text = track.current_status || latest['sr-status-label'] || latest.activity || '';
+  if (!text) return { order, changed: false, message: t.error || 'No pickup activity yet' };
+  const changed = await applyReturnStatus(order, text);
+  return { order, changed, message: `Pickup status: ${text}` };
+}
+
 /* ---------- tracking ---------- */
 export async function refreshShipment(order) {
   if (!order.shipment?.awb) throw new ApiError(400, 'This order has no Shiprocket AWB yet');
@@ -254,14 +292,8 @@ export async function handleCourierUpdate(body = {}) {
   // Return pickups: record progress on the return shipment only (the order is already "returned").
   const ret = awb && (await Order.findOne({ 'returnShipment.awb': awb }));
   if (ret) {
-    const label = String(body.current_status || body.shipment_status || '').trim();
-    if (label && label !== ret.returnShipment.courierStatus) {
-      ret.returnShipment.courierStatus = label;
-      ret.returnShipment.lastEventAt = new Date();
-      pushTimeline(ret, ret.status, `Return pickup: ${label}`);
-      await ret.save();
-    }
-    return { matched: true, changed: false, orderNumber: ret.orderNumber, return: true };
+    const changed = await applyReturnStatus(ret, body.current_status || body.shipment_status);
+    return { matched: true, changed, orderNumber: ret.orderNumber, return: true };
   }
   const ref = String(body.order_id || '').trim();
   const order = (awb && (await Order.findOne({ 'shipment.awb': awb }))) || (ref && (await Order.findOne({ orderNumber: ref })));

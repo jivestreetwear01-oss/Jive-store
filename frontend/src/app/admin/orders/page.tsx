@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ainput, Card, Empty, ErrorNote, Loading, money, PageHeader, Pager, Pill, td, th, useLoad } from '@/components/admin/ui';
 import { formatDate, STATUS_LABEL } from '@/lib/utils';
 
-const STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'return_requested', 'returned'];
+const STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'return_requested', 'return_approved', 'returned'];
 const PAYMENTS = ['paid', 'pending', 'failed', 'refunded', 'partially_refunded'];
 
 export default function AdminOrdersPage() {

@@ -34,7 +34,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
       setOrder(res.order);
       setAction(null);
       setReason('');
-      toast(action === 'cancel' ? 'Order cancelled' : 'Return requested — we will be in touch');
+      toast(action === 'cancel' ? 'Order cancelled' : 'Return requested — we will email you the pickup details once it is approved');
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -119,7 +119,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
               <div className="flex justify-between"><span>Items (price paid)</span><span>{inr(quote.itemsPaid)}</span></div>
               {quote.returnFee > 0 && <div className="flex justify-between"><span>Return pickup fee</span><span>− {inr(quote.returnFee)}</span></div>}
               <div className="mt-1 flex justify-between border-t border-fog pt-1 font-semibold"><span>You get back</span><span>{inr(quote.refund)}</span></div>
-              {quote.shippingKept > 0 && <p className="mt-2 text-[12px] text-ash">Shipping{order.codFee ? ' and COD' : ''} charges ({inr(quote.shippingKept)}) are not refundable. A courier will collect the items from your address once the return is approved.</p>}
+              {quote.shippingKept > 0 && <p className="mt-2 text-[12px] text-ash">Shipping{order.codFee ? ' and COD' : ''} charges ({inr(quote.shippingKept)}) are not refundable. A courier collects the items from your address once the return is approved; your refund is credited within 2 working days after the pickup.</p>}
             </div>
           )}
           {action === 'return' && (

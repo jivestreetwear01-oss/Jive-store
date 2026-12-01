@@ -181,7 +181,7 @@ export const refundableAmount = (order) => (['paid', 'partially_refunded'].inclu
  * payment method automatically; COD refunds are recorded here and settled by the store (UPI / bank).
  * Throws before changing anything if Razorpay rejects the refund. Caller saves the order.
  */
-export async function refundOrder(order, amount, note = '') {
+export async function refundOrder(order, amount, note = '', { instant = false } = {}) {
   if (!['paid', 'partially_refunded'].includes(order.paymentStatus)) throw new ApiError(400, 'Only paid orders can be refunded');
   amount = round2(amount);
   const remaining = refundableAmount(order);
@@ -200,8 +200,11 @@ export async function refundOrder(order, amount, note = '') {
   } else if (order.paymentMethod === 'razorpay') {
     if (!order.razorpayPaymentId) throw new ApiError(400, 'No Razorpay payment is attached to this order');
     try {
-      const r = await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
+      // speed 'optimum' = Razorpay instant refund when the customer's bank/card supports it (credited in minutes,
+      // small Razorpay fee), otherwise a normal refund.
+      const r = await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), ...(instant ? { speed: 'optimum' } : {}), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
       refundId = r.id;
+      if (instant && r.speed_processed === 'instant') how = 'sent instantly to the original payment method (Razorpay instant refund)';
     } catch (err) {
       if (err instanceof ApiError) throw err;
       throw new ApiError(502, `Razorpay refund failed: ${err?.error?.description || err.message || 'unknown error'}`);
@@ -241,35 +244,93 @@ export async function applyPayoutUpdate(order, p) {
   return true;
 }
 
-/** One email after a return is approved: refund breakdown + return pickup details. */
-export function sendReturnApprovedMail(order, q, refunded) {
-  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const inrMail = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const quoteRows = (q, refundLabel = 'Refund') =>
+  `<table style="width:100%;border-collapse:collapse;font-size:14px">${[
+    ['Items (price paid)', inrMail(q.itemsPaid)],
+    ...(q.returnFee ? [['Return pickup fee', `− ${inrMail(q.returnFee)}`]] : []),
+    [refundLabel, `<strong>${inrMail(q.refund)}</strong>`],
+  ]
+    .map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="text-align:right;border-bottom:1px solid #eee">${v}</td></tr>`)
+    .join('')}</table>${q.shippingKept ? `<p style="font-size:12px;color:#777">Shipping and COD charges (${inrMail(q.shippingKept)}) are not refundable.</p>` : ''}`;
+
+/** Adds n working days (Mon–Fri) to a date. */
+export function addWorkingDays(from, n) {
+  const d = new Date(from);
+  let left = n;
+  while (left > 0) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) left -= 1;
+  }
+  return d;
+}
+const dueText = (d) => new Date(d).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' });
+
+/** Email 1 — return approved: pickup details + the refund that follows the pickup. */
+export function sendReturnApprovedMail(order, q) {
   const rs = order.returnShipment || {};
+  const pickup = rs.awb
+    ? `<p><strong>Return pickup booked</strong><br>Courier: ${escapeHtml(rs.courier || 'Shiprocket')}<br>Tracking number (AWB): ${escapeHtml(rs.awb)}${rs.pickupScheduledAt ? `<br>Pickup date: ${escapeHtml(rs.pickupScheduledAt)}` : ''}<br><a href="https://shiprocket.co/tracking/${encodeURIComponent(rs.awb)}">Track the pickup</a></p>`
+    : '<p><strong>Return pickup:</strong> we are arranging a courier to collect the items and will email you the pickup details soon.</p>';
+  return sendMail({
+    to: order.email,
+    subject: `JIVE order ${order.orderNumber} — Return approved, pickup scheduled`,
+    title: 'Return approved',
+    html: `<p>Your return for order <strong>${escapeHtml(order.orderNumber)}</strong> has been approved.</p>${pickup}
+      <p><strong>When the courier arrives:</strong></p>
+      <ol style="padding-left:18px;margin:0 0 12px">
+        <li>Keep the items packed (original packaging if you have it) with all tags attached.</li>
+        <li>Hand the parcel to the ${escapeHtml(rs.courier || 'courier')} pickup partner${rs.awb ? ` — check that their pickup slip shows AWB <strong>${escapeHtml(rs.awb)}</strong>` : ''}.</li>
+        <li>Keep the phone number ${escapeHtml(order.shippingAddress?.phone || 'on your order')} reachable — the courier calls before arriving.</li>
+      </ol>
+      ${quoteRows(q, 'Your refund')}
+      <p><strong>Your refund is credited within 2 working days after the courier picks up the items.</strong> ${order.paymentMethod === 'razorpay' ? 'It goes back to your original payment method.' : `It will be sent to your ${escapeHtml(describeRefundTo(order.refundTo) || 'UPI / bank account')}.`}</p>`,
+  });
+}
+
+/** Email 2 — items picked up: refund issued (online) or on its way (COD, paid by the store). */
+function sendRefundMail(order, q, refunded) {
+  const due = order.refundDueBy ? dueText(order.refundDueBy) : '';
   const how =
     refunded <= 0
       ? 'There is no amount to refund on this order.'
       : order.paymentMethod === 'razorpay'
-        ? 'The refund has been sent to your original payment method (card / UPI / net banking). It usually shows in 5–7 working days.'
+        ? `Your refund of <strong>${inrMail(refunded)}</strong> has been sent to your original payment method${due ? ` and will be credited by <strong>${due}</strong>` : ''}.`
         : order.payout?.id
-          ? `The refund has been sent to your ${escapeHtml(order.payout.to)}.`
-          : `We will send the refund to your ${escapeHtml(describeRefundTo(order.refundTo) || 'UPI / bank account')} shortly and email you once it is done.`;
-  const pickup = rs.awb
-    ? `<p><strong>Return pickup booked</strong><br>Courier: ${escapeHtml(rs.courier || 'Shiprocket')}<br>Tracking number (AWB): ${escapeHtml(rs.awb)}${rs.pickupScheduledAt ? `<br>Pickup date: ${escapeHtml(rs.pickupScheduledAt)}` : ''}<br><a href="https://shiprocket.co/tracking/${encodeURIComponent(rs.awb)}">Track the pickup</a></p><p>Please keep the items packed with their tags so the courier can collect them.</p>`
-    : '<p><strong>Return pickup:</strong> we are arranging a courier to collect the items and will email you the pickup details soon. Please keep them packed with their tags.</p>';
-  const rows = [
-    ['Items (price paid)', inr(q.itemsPaid)],
-    ...(q.returnFee ? [['Return pickup fee', `− ${inr(q.returnFee)}`]] : []),
-    ['Refund', `<strong>${inr(refunded)}</strong>`],
-  ];
+          ? `Your refund of <strong>${inrMail(refunded)}</strong> has been sent to your ${escapeHtml(order.payout.to)}.`
+          : `Your refund of <strong>${inrMail(refunded)}</strong> will be sent to your ${escapeHtml(describeRefundTo(order.refundTo) || 'UPI / bank account')}${due ? ` by <strong>${due}</strong>` : ''}. We will email you as soon as it is sent.`;
   return sendMail({
     to: order.email,
-    subject: `JIVE order ${order.orderNumber} — Return approved`,
-    title: 'Return approved',
-    html: `<p>Your return for order <strong>${escapeHtml(order.orderNumber)}</strong> has been approved.</p>
-      <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="text-align:right;border-bottom:1px solid #eee">${v}</td></tr>`).join('')}</table>
-      ${q.shippingKept ? `<p style="font-size:12px;color:#777">Shipping and COD charges (${inr(q.shippingKept)}) are not refundable.</p>` : ''}
-      <p>${how}</p>${pickup}`,
+    subject: `JIVE order ${order.orderNumber} — Return picked up, refund ${refunded > 0 ? 'started' : 'update'}`,
+    title: 'Return picked up',
+    html: `<p>The courier has collected your return for order <strong>${escapeHtml(order.orderNumber)}</strong>.</p>${quoteRows({ ...q, refund: refunded })}<p>${how}</p>`,
   });
+}
+
+/**
+ * Step 2 of a return, once the courier has picked the items up from the customer:
+ * items back in stock, refund (item price − return pickup fee; instant where possible),
+ * refund due date = 2 working days, customer + store emails. Caller saves the order.
+ */
+export async function completeReturn(order, { note = '', pickedUpAt = new Date() } = {}) {
+  if (order.status !== 'return_approved') throw new ApiError(400, 'This return is not waiting for pickup');
+  await settleDeliveredCod(order);
+  const q = await returnQuote(order);
+  order.set('returnShipment.pickedUpAt', order.returnShipment?.pickedUpAt || pickedUpAt);
+  order.refundDueBy = addWorkingDays(order.returnShipment.pickedUpAt, 2);
+  const breakdown = `items ₹${q.itemsPaid}${q.returnFee ? ` − return pickup ₹${q.returnFee}` : ''}${q.shippingKept ? `; shipping ₹${q.shippingKept} not refunded` : ''}`;
+  // Refund first: if Razorpay rejects it, nothing else changes and the return stays "awaiting pickup".
+  if (q.refund > 0) await refundOrder(order, q.refund, `Return picked up (${breakdown})`, { instant: true });
+  await applyOrderStatus(order, 'returned', note || 'Items picked up by the courier — back in stock', { silent: true });
+  sendRefundMail(order, q, q.refund);
+  if (q.refund > 0 && order.paymentMethod === 'cod' && !order.payout?.id) {
+    notifyStore(
+      `Pay refund ₹${q.refund} by ${dueText(order.refundDueBy)} — ${order.orderNumber}`,
+      `<p>The return for <strong>${escapeHtml(order.orderNumber)}</strong> was picked up. Please pay the customer <strong>${inrMail(q.refund)}</strong> by <strong>${dueText(order.refundDueBy)}</strong> to ${escapeHtml(describeRefundTo(order.refundTo) || 'their UPI / bank account')}.</p><p>Admin → Returns → Completed → “Pay with UPI app”, then “Mark refund as sent”.</p>`
+    );
+  }
+  return { refunded: q.refund, quote: q };
 }
 
 /** Emails the store (Settings → store email, else ADMIN_EMAIL). Never throws. */

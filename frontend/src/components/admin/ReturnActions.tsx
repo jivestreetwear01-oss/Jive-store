@@ -55,14 +55,11 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
   };
 
   const approve = async () => {
-    const what = amount > 0 ? (online ? `refund ${money(amount)} from your Razorpay balance to the customer's original payment method` : autoCod ? `send ${money(amount)} from your RazorpayX balance to the customer's ${dest}` : `record a ${money(amount)} refund — pay the customer yourself${dest ? ` to ${dest}` : ''}`) : 'close the return';
-    if (!window.confirm(`Approve the return for ${order.orderNumber}?\n\n${q ? `${quoteText(q)}\n\n` : ''}This will ${what}, add the items back to stock, book a Shiprocket return pickup and email the customer.${(online || autoCod) && amount > 0 ? '\n\nThis money transfer cannot be undone.' : ''}`)) return;
+    if (!window.confirm(`Approve the return for ${order.orderNumber}?\n\n${q ? `${quoteText(q)}\n\n` : ''}This books a Shiprocket courier to pick up the items and emails the customer the pickup details.\n\nNo money moves now: when the courier picks up the items, they go back in stock and the refund${amount > 0 ? ` of ${money(amount)}` : ''} is issued automatically (credited within 2 working days).`)) return;
     setBusy('approve');
     try {
       const res = await aapi<any>(`/orders/${order._id}/return/approve`, { body: {} });
-      const manual = res.order.paymentMethod === 'cod' && res.refunded > 0 && !res.order.payout?.id;
-      const pick = res.pickup?.booked ? ` Pickup booked (AWB ${res.order.returnShipment?.awb}).` : ` Pickup NOT booked: ${res.pickup?.error || 'unknown error'} — use “Book return pickup” on the order.`;
-      done(res.order, (manual ? `Return approved — now pay the customer ${money(res.refunded)} (Returns → Completed).` : res.refunded > 0 ? `Return approved — ${money(res.refunded)} refunded.` : 'Return approved.') + pick);
+      done(res.order, res.pickup?.booked ? `Return approved — pickup booked (AWB ${res.order.returnShipment?.awb}). Refund goes out automatically after pickup.` : `Return approved, but the pickup was NOT booked: ${res.pickup?.error || 'unknown error'} — open the order and use “Book return pickup”.`);
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -87,13 +84,13 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
     <>
       <div className={`flex flex-wrap items-center gap-2 ${compact ? 'justify-end' : ''}`}>
         <button onClick={approve} disabled={!!busy} className={abtn}>
-          {busy === 'approve' ? <Spinner className="h-4 w-4" /> : amount > 0 ? `Approve & refund ${money(amount)}` : 'Approve return (no refund)'}
+          {busy === 'approve' ? <Spinner className="h-4 w-4" /> : 'Approve & book pickup'}
         </button>
         <button onClick={() => setRejecting(true)} disabled={!!busy} className={abtnDanger}>Reject</button>
       </div>
-      {q && amount > 0 && <p className="mt-2 text-[12px] text-neutral-700">{quoteText(q)}</p>}
-      {amount === 0 && <p className="mt-2 text-[12px] text-amber-700">{q?.paid ? 'Nothing to refund: the return pickup fee is more than the item price.' : `Nothing to refund: this order was never paid${order.paymentMethod === 'cod' ? ' (it was not delivered, so no cash was collected)' : ''}.`} Approving puts the items back in stock and books the return pickup.</p>}
-      {!compact && amount > 0 && <p className="mt-2 text-[12px] text-neutral-500">{online ? 'Approve refunds from your Razorpay balance to the card / UPI the customer paid with, puts the items back in stock and emails the customer.' : autoCod ? `COD order: approve sends the money from your RazorpayX balance to the customer's ${dest}, restocks the items and emails the customer.` : `COD order: approve records the refund and restocks the items — pay the customer yourself${dest ? ` (${dest})` : ''}.${payouts === false ? ' Turn on RazorpayX payouts to send it automatically.' : ''}`}</p>}
+      {q && amount > 0 && <p className="mt-2 text-[12px] text-neutral-700">{quoteText(q)} — refunded automatically after the courier picks up the items.</p>}
+      {amount === 0 && <p className="mt-2 text-[12px] text-amber-700">{q?.paid ? 'Nothing to refund: the return pickup fee is more than the item price.' : `Nothing to refund: this order was never paid${order.paymentMethod === 'cod' ? ' (it was not delivered, so no cash was collected)' : ''}.`} Approving books the return pickup; items go back in stock when picked up.</p>}
+      {!compact && amount > 0 && <p className="mt-2 text-[12px] text-neutral-500">{online ? 'After pickup the refund goes back to the card / UPI the customer paid with (Razorpay instant refund where the bank supports it).' : autoCod ? `After pickup the money is sent from your RazorpayX balance to the customer's ${dest}.` : `COD order: after pickup you get an email to pay the customer${dest ? ` (${dest})` : ''} within 2 working days.`}</p>}
       {rejecting && (
         <Modal title={`Reject return — ${order.orderNumber}`} onClose={() => setRejecting(false)}>
           <form onSubmit={reject} className="space-y-4">

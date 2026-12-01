@@ -14,6 +14,7 @@ export const STATUS_LABEL: Record<string, string> = {
   delivered: 'Delivered',
   cancelled: 'Cancelled',
   return_requested: 'Return requested',
+  return_approved: 'Return pickup scheduled',
   returned: 'Returned',
   paid: 'Paid',
   failed: 'Failed',

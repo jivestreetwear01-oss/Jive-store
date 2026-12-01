@@ -58,7 +58,7 @@ export default function ManualRefund({ order, onDone }: { order: any; onDone: (o
 
   return (
     <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-[13px]">
-      <p className="font-semibold text-amber-900">Pay the customer {money(order.refundedAmount)}</p>
+      <p className="font-semibold text-amber-900">Pay the customer {money(order.refundedAmount)}{order.refundDueBy ? ` by ${formatDate(order.refundDueBy)}` : ''}</p>
       {t.method === 'upi' ? (
         <div className="mt-3 flex flex-wrap items-start gap-4">
           <div className="space-y-2">

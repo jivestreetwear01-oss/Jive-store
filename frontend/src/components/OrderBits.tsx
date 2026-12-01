@@ -30,6 +30,7 @@ const TONES: Record<string, string> = {
   refunded: 'bg-amber-100 text-amber-900',
   partially_refunded: 'bg-amber-100 text-amber-900',
   return_requested: 'bg-amber-100 text-amber-900',
+  return_approved: 'bg-amber-100 text-amber-900',
   shipped: 'bg-sky-100 text-sky-900',
   out_for_delivery: 'bg-sky-100 text-sky-900',
 };
@@ -42,7 +43,7 @@ const FLOW = ['confirmed', 'processing', 'shipped', 'out_for_delivery', 'deliver
 
 /** Horizontal progress tracker used on order detail and order tracking. */
 export function OrderProgress({ status }: { status: string }) {
-  if (['cancelled', 'returned', 'return_requested'].includes(status)) {
+  if (['cancelled', 'returned', 'return_requested', 'return_approved'].includes(status)) {
     return <p className="border border-fog px-4 py-3 text-[14px]">This order is <strong>{(STATUS_LABEL[status] || status).toLowerCase()}</strong>.</p>;
   }
   const at = FLOW.indexOf(status);
