@@ -35,7 +35,7 @@ export default async function ProductPage({ params }: Props) {
     name: p.name,
     description: p.description,
     image: p.images.map((m) => abs(m.url)),
-    brand: { '@type': 'Brand', name: 'JIVE' },
+    brand: { '@type': 'Brand', name: 'JIVE Streetwear' },
     sku: p.variants[0]?.sku || p._id,
     offers: {
       '@type': 'Offer',
