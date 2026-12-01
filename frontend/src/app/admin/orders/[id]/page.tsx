@@ -8,7 +8,7 @@ import ReturnActions, { refundToText } from '@/components/admin/ReturnActions';
 import ManualRefund from '@/components/admin/ManualRefund';
 import { aapi, abtn, abtnDanger, abtnGhost, ainput, BackLink, Card, ErrorNote, Field, Loading, Modal, money, PageHeader, Pill, useLoad } from '@/components/admin/ui';
 import { Spinner } from '@/components/Icons';
-import { errorMessage } from '@/lib/api';
+import { downloadFile, errorMessage } from '@/lib/api';
 import { formatDate, STATUS_LABEL } from '@/lib/utils';
 
 const FLOW = ['confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered'];
@@ -83,14 +83,11 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
     setBusy('');
   };
 
-  // The invoice endpoint needs the admin token, so fetch it and open the HTML in a new tab.
+  // Same PDF the customer receives by email.
   const openInvoice = async () => {
     setBusy('invoice');
     try {
-      const html = await aapi<string>(`/orders/${params.id}/invoice`, { text: true });
-      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-      window.open(url, '_blank', 'noopener');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      await downloadFile(`/admin/orders/${params.id}/invoice`, `JIVE-Invoice-${order.orderNumber}.pdf`, true);
     } catch (err) {
       toast(errorMessage(err), 'error');
     }

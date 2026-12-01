@@ -15,7 +15,7 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: string; body?: unknown; admin?: boolean; form?: FormData; text?: boolean };
+type Options = { method?: string; body?: unknown; admin?: boolean; form?: FormData; text?: boolean; blob?: boolean };
 
 /** Browser-side API call. Attaches the customer (or admin) JWT automatically. */
 export async function api<T = any>(path: string, opts: Options = {}): Promise<T> {
@@ -38,6 +38,7 @@ export async function api<T = any>(path: string, opts: Options = {}): Promise<T>
   }
 
   if (opts.text && res.ok) return (await res.text()) as T;
+  if (opts.blob && res.ok) return (await res.blob()) as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && data.code === 'UNAUTHENTICATED' && typeof window !== 'undefined') {
@@ -46,6 +47,19 @@ export async function api<T = any>(path: string, opts: Options = {}): Promise<T>
     throw new ApiError(data.message || 'Something went wrong. Please try again.', res.status, data.code);
   }
   return data as T;
+}
+
+/** Downloads a file (e.g. the PDF invoice) from an authenticated endpoint. */
+export async function downloadFile(path: string, filename: string, admin = false) {
+  const blob = await api<Blob>(path, { admin, blob: true });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 /** Server-component fetch. Returns null instead of throwing so pages can render a friendly fallback. */

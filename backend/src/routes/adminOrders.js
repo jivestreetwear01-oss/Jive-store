@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import Order, { ORDER_STATUSES } from '../models/Order.js';
 import Payment from '../models/Payment.js';
-import Setting from '../models/Setting.js';
 import { checkId, validate, z } from '../middleware/validate.js';
-import { ApiError, escapeHtml, escapeRegex, h } from '../utils/http.js';
+import { ApiError, escapeRegex, h } from '../utils/http.js';
 import { applyOrderStatus, applyPayoutUpdate, pushTimeline, refundableAmount, refundOrder, settleDeliveredCod } from '../services/orders.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
 import { describeRefundTo, fetchPayout, payoutsConfigured } from '../services/payouts.js';
+import { invoiceFileName, renderInvoicePdf } from '../services/invoice.js';
 
 const router = Router();
 
@@ -192,42 +192,15 @@ router.post(
   })
 );
 
-// Printable GST invoice (HTML). The admin UI opens it in a new tab and uses the browser's "Save as PDF".
+// Invoice PDF (same file the customer gets by email).
 router.get(
   '/:id/invoice',
   checkId(),
   h(async (req, res) => {
     const o = await Order.findById(req.params.id);
     if (!o) throw new ApiError(404, 'Order not found');
-    const s = await Setting.getSite();
-    const inr = (n) => `₹${Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const a = o.shippingAddress;
-    const discount = o.couponDiscount + o.prepaidDiscount;
-    const rows = o.items
-      .map((i, n) => `<tr><td>${n + 1}</td><td>${escapeHtml(i.name)}<br><small>${escapeHtml(i.size)} / ${escapeHtml(i.color)}</small></td><td class="r">${i.qty}</td><td class="r">${inr(i.price)}</td><td class="r">${inr(i.price * i.qty)}</td></tr>`)
-      .join('');
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${escapeHtml(o.orderNumber)}</title>
-<style>*{box-sizing:border-box}body{font-family:Helvetica,Arial,sans-serif;color:#111;margin:0;padding:40px;font-size:13px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:20px}
-.logo{font-size:34px;font-weight:900;letter-spacing:8px}h1{font-size:14px;letter-spacing:3px;text-transform:uppercase;margin:0 0 6px}
-.grid{display:flex;justify-content:space-between;margin:24px 0}table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #111;padding:8px 4px}
-td{padding:10px 4px;border-bottom:1px solid #e5e5e5;vertical-align:top}.r{text-align:right}small{color:#666}
-.totals{margin-left:auto;width:300px;margin-top:16px}.totals td{border:0;padding:4px}.totals tr:last-child td{border-top:2px solid #111;font-weight:700;font-size:15px;padding-top:10px}
-footer{margin-top:40px;color:#666;font-size:11px}@media print{body{padding:16px}.noprint{display:none}}</style></head><body>
-<div class="top"><div><div class="logo">${escapeHtml(s.store.name)}</div><div>${escapeHtml(s.store.address)}</div>${s.store.gstin ? `<div>GSTIN: ${escapeHtml(s.store.gstin)}</div>` : ''}<div>${escapeHtml(s.store.email)} ${escapeHtml(s.store.phone)}</div></div>
-<div class="r"><h1>Tax Invoice</h1><div>Invoice / Order: <strong>${escapeHtml(o.orderNumber)}</strong></div><div>Date: ${new Date(o.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' })}</div><div>Payment: ${o.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Prepaid (Razorpay)'} — ${escapeHtml(o.paymentStatus)}</div></div></div>
-<div class="grid"><div><h1>Bill to / Ship to</h1>${escapeHtml(a.fullName)}<br>${escapeHtml(a.line1)}${a.line2 ? `, ${escapeHtml(a.line2)}` : ''}<br>${escapeHtml(a.city)}, ${escapeHtml(a.state)} ${escapeHtml(a.pincode)}<br>Phone: ${escapeHtml(a.phone)}<br>${escapeHtml(o.email)}</div></div>
-<table><thead><tr><th>#</th><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-<table class="totals"><tr><td>Subtotal</td><td class="r">${inr(o.subtotal)}</td></tr>
-${discount ? `<tr><td>Discounts${o.couponCode ? ` (${escapeHtml(o.couponCode)})` : ''}</td><td class="r">− ${inr(discount)}</td></tr>` : ''}
-<tr><td>Shipping</td><td class="r">${o.shipping ? inr(o.shipping) : 'Free'}</td></tr>
-${o.codFee ? `<tr><td>COD fee</td><td class="r">${inr(o.codFee)}</td></tr>` : ''}
-<tr><td>GST @ ${o.taxRate}% ${o.taxInclusive ? '(included)' : ''}</td><td class="r">${inr(o.tax)}</td></tr>
-<tr><td>Total</td><td class="r">${inr(o.total)}</td></tr></table>
-<footer>This is a computer-generated invoice. ${o.taxInclusive ? 'All prices are inclusive of GST.' : ''}</footer>
-<p class="noprint"><button onclick="window.print()">Print / Save as PDF</button></p></body></html>`;
-    res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'").type('html').send(html);
+    const pdf = await renderInvoicePdf(o);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${invoiceFileName(o)}"`, 'Cache-Control': 'private, no-store' }).send(pdf);
   })
 );
 

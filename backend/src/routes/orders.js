@@ -10,7 +10,8 @@ import { optionalAuth, protect } from '../middleware/auth.js';
 import { checkId, objectId, validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { buildQuote } from '../services/pricing.js';
-import { newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnRequestHtml } from '../services/orders.js';
+import { newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnRequestHtml, sendOrderConfirmation } from '../services/orders.js';
+import { invoiceFileName, renderInvoicePdf } from '../services/invoice.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { addressSchema } from './users.js';
 
@@ -106,7 +107,7 @@ router.post(
       await Payment.create({ order: order._id, user: req.user._id, provider: 'cod', amount: order.total, status: 'cod_pending', method: 'cod' });
       if (order.couponCode) await Coupon.updateOne({ code: order.couponCode }, { $inc: { usedCount: 1 } });
       await Cart.updateOne({ user: req.user._id }, { items: [] });
-      sendOrderMail(order.email, order, 'Order confirmed');
+      sendOrderConfirmation(order);
       return res.status(201).json({ order });
     }
 
@@ -177,6 +178,20 @@ router.post(
     await order.save();
     sendOrderMail(order.email, order, 'Order cancelled');
     res.json({ order });
+  })
+);
+
+// Customer: download the PDF invoice for one of their own confirmed orders.
+router.get(
+  '/mine/:id/invoice',
+  protect,
+  checkId(),
+  h(async (req, res) => {
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
+    if (!order) throw new ApiError(404, 'Order not found');
+    if (order.status === 'pending') throw new ApiError(400, 'The invoice is available once the order is confirmed');
+    const pdf = await renderInvoicePdf(order);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${invoiceFileName(order)}"`, 'Cache-Control': 'private, no-store' }).send(pdf);
   })
 );
 

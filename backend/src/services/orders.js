@@ -9,6 +9,7 @@ import { env } from '../config/env.js';
 import { ApiError, escapeHtml, round2 } from '../utils/http.js';
 import { sendMail, sendOrderMail } from '../utils/mailer.js';
 import { createRefundPayout, describeRefundTo, PAYOUT_FAILED, payoutsConfigured } from './payouts.js';
+import { invoiceFileName, renderInvoicePdf } from './invoice.js';
 
 let rzp = null;
 export function razorpay() {
@@ -99,6 +100,17 @@ export function pushTimeline(order, status, note = '') {
   order.timeline.push({ status, note, at: new Date() });
 }
 
+/** "Order confirmed" email with the PDF invoice attached. Never throws (sends without the PDF if it fails). */
+export async function sendOrderConfirmation(order) {
+  let attachments = [];
+  try {
+    attachments = [{ filename: invoiceFileName(order), content: await renderInvoicePdf(order) }];
+  } catch (err) {
+    console.error('[invoice] could not render', order.orderNumber, err.message);
+  }
+  return sendOrderMail(order.email, order, 'Order confirmed', attachments.length ? 'Thank you for shopping with JIVE. Your invoice is attached to this email.' : '', attachments);
+}
+
 const STATUS_MAIL = { confirmed: 'Order confirmed', processing: 'We are packing your order', shipped: 'Your order has shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered', cancelled: 'Order cancelled', returned: 'Return accepted — refund on its way' };
 
 /**
@@ -126,7 +138,8 @@ export async function applyOrderStatus(order, status, note = '') {
     }
   }
   pushTimeline(order, status, note);
-  if (STATUS_MAIL[status]) sendOrderMail(order.email, order, STATUS_MAIL[status]);
+  if (status === 'confirmed') sendOrderConfirmation(order);
+  else if (STATUS_MAIL[status]) sendOrderMail(order.email, order, STATUS_MAIL[status]);
   return true;
 }
 
@@ -241,7 +254,7 @@ export async function markOrderPaid(order, { paymentId, method = '' }) {
   await Payment.updateOne({ razorpayOrderId: order.razorpayOrderId }, { status: 'captured', razorpayPaymentId: paymentId, method });
   if (order.couponCode) await Coupon.updateOne({ code: order.couponCode }, { $inc: { usedCount: 1 } });
   await Cart.updateOne({ user: order.user }, { items: [] });
-  sendOrderMail(order.email, order, 'Order confirmed');
+  sendOrderConfirmation(order);
   return order;
 }
 

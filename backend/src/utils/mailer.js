@@ -22,11 +22,11 @@ function parseFrom(from) {
   return m ? { name: m[1] || 'JIVE', email: m[2] } : { name: 'JIVE', email: (from || '').trim() };
 }
 
-async function sendViaBrevo({ to, subject, html }) {
+async function sendViaBrevo({ to, subject, html, attachments = [] }) {
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': env.brevoApiKey, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: parseFrom(env.smtp.from), to: [{ email: to }], subject, htmlContent: html }),
+    body: JSON.stringify({ sender: parseFrom(env.smtp.from), to: [{ email: to }], subject, htmlContent: html, ...(attachments.length ? { attachment: attachments.map((a) => ({ name: a.filename, content: a.content.toString('base64') })) } : {}) }),
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`Brevo ${res.status}: ${(await res.text()).slice(0, 300)}`);
@@ -42,16 +42,17 @@ const shell = (title, body) => `
   </div>
 </div>`;
 
-export async function sendMail({ to, subject, title, html }) {
+/** attachments: [{ filename, content: Buffer }] */
+export async function sendMail({ to, subject, title, html, attachments = [] }) {
   if (!env.brevoApiKey && !transporter) {
     // Development fallback: no email provider configured.
-    console.log(`\n[mail:dev] To: ${to}\n[mail:dev] Subject: ${subject}\n[mail:dev] ${html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}\n`);
+    console.log(`\n[mail:dev] To: ${to}\n[mail:dev] Subject: ${subject}${attachments.length ? `\n[mail:dev] Attachments: ${attachments.map((a) => `${a.filename} (${a.content.length} bytes)`).join(', ')}` : ''}\n[mail:dev] ${html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}\n`);
     return;
   }
   const body = shell(title || subject, html);
   try {
-    if (env.brevoApiKey) await sendViaBrevo({ to, subject, html: body });
-    else await transporter.sendMail({ from: env.smtp.from, to, subject, html: body });
+    if (env.brevoApiKey) await sendViaBrevo({ to, subject, html: body, attachments });
+    else await transporter.sendMail({ from: env.smtp.from, to, subject, html: body, attachments });
   } catch (err) {
     console.error('[mail] send failed:', err.message);
   }
@@ -65,9 +66,10 @@ export const sendOtpMail = (to, otp, purpose) =>
     html: `<p>Your one-time code is</p><p style="font-size:32px;font-weight:700;letter-spacing:8px">${otp}</p><p>It expires in 10 minutes. If you did not request this, ignore this email.</p>`,
   });
 
-export const sendOrderMail = (to, order, heading = 'Order confirmed', message = '') =>
+export const sendOrderMail = (to, order, heading = 'Order confirmed', message = '', attachments = []) =>
   sendMail({
     to,
+    attachments,
     subject: `JIVE order ${order.orderNumber} — ${heading}`,
     title: heading,
     html: `<p>Order <strong>${escapeHtml(order.orderNumber)}</strong></p>${message ? `<p>${escapeHtml(message)}</p>` : ''}

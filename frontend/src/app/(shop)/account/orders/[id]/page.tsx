@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
 import { OrderItems, OrderProgress, OrderTotals, StatusBadge, Timeline } from '@/components/OrderBits';
 import { Spinner } from '@/components/Icons';
-import { api, errorMessage } from '@/lib/api';
+import { api, downloadFile, errorMessage } from '@/lib/api';
 import type { Order } from '@/lib/types';
 import { formatDate } from '@/lib/utils';
 
@@ -81,7 +81,13 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
           <OrderItems items={order.items} />
         </div>
         <div className="space-y-8">
-          <div className="bg-bone p-6"><OrderTotals order={order} /><p className="mt-4 text-[12px] text-ash">{order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Paid online (Razorpay)'}</p></div>
+          <div className="bg-bone p-6">
+            <OrderTotals order={order} />
+            <p className="mt-4 text-[12px] text-ash">{order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Paid online (Razorpay)'}</p>
+            {order.status !== 'pending' && (
+              <button type="button" onClick={() => downloadFile(`/orders/mine/${order._id}/invoice`, `JIVE-Invoice-${order.orderNumber}.pdf`).catch((e) => toast(errorMessage(e), 'error'))} className="link-underline mt-3 text-[12px] font-semibold uppercase tracking-label">Download invoice (PDF)</button>
+            )}
+          </div>
           <div>
             <h3 className="eyebrow mb-3">Delivery address</h3>
             <p className="text-[14px] leading-6">{a.fullName}<br />{a.line1}{a.line2 ? `, ${a.line2}` : ''}<br />{a.city}, {a.state} {a.pincode}<br />{a.phone}</p>
