@@ -37,5 +37,5 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       </section>
     );
   }
-  return <ProductListing data={data} basePath="/search" searchParams={searchParams} eyebrow="Search" />;
+  return <ProductListing data={data} basePath="/search" searchParams={searchParams} />;
 }

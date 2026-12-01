@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ProductGrid } from './ProductCard';
 import { ActiveFilters, DesktopFilters, MobileFilters, SortSelect, type Facets } from './Filters';
+import CollectionHero, { type Chip } from './CollectionHero';
 import type { Product } from '@/lib/types';
 
 export interface Listing { title: string; description: string; image: string; items: Product[]; total: number; page: number; pages: number; facets: Facets }
@@ -34,41 +35,32 @@ function Pagination({ page, pages, basePath, searchParams }: { page: number; pag
     return qs ? `${basePath}?${qs}` : basePath;
   };
   const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1);
-  const cell = 'flex h-10 min-w-10 items-center justify-center border px-3 text-[13px] font-medium transition-colors';
+  const cell = 'flex h-11 min-w-11 items-center justify-center border px-3 font-type text-[13px] uppercase tracking-[0.1em] transition-colors';
   return (
     <nav className="mt-14 flex items-center justify-center gap-2" aria-label="Pagination">
-      {page > 1 && <Link href={href(page - 1)} className={`${cell} border-fog hover:border-ink`} rel="prev">Prev</Link>}
+      {page > 1 && <Link href={href(page - 1)} className={`${cell} border-line bg-white hover:border-ink`} rel="prev">← Prev</Link>}
       {nums.map((n, i) => (
         <span key={n} className="flex items-center gap-2">
-          {i > 0 && n - nums[i - 1] > 1 && <span className="text-ash">…</span>}
-          <Link href={href(n)} aria-current={n === page ? 'page' : undefined} className={`${cell} ${n === page ? 'border-ink bg-ink text-white' : 'border-fog hover:border-ink'}`}>{n}</Link>
+          {i > 0 && n - nums[i - 1] > 1 && <span className="text-soft">…</span>}
+          <Link href={href(n)} aria-current={n === page ? 'page' : undefined} className={`${cell} ${n === page ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink'}`}>{n}</Link>
         </span>
       ))}
-      {page < pages && <Link href={href(page + 1)} className={`${cell} border-fog hover:border-ink`} rel="next">Next</Link>}
+      {page < pages && <Link href={href(page + 1)} className={`${cell} border-line bg-white hover:border-ink`} rel="next">Next →</Link>}
     </nav>
   );
 }
 
-export default function ProductListing({ data, basePath, searchParams, eyebrow = 'Collection' }: { data: Listing; basePath: string; searchParams: SearchParams; eyebrow?: string }) {
+export default function ProductListing({ data, basePath, searchParams, slug, chips }: { data: Listing; basePath: string; searchParams: SearchParams; slug?: string; chips?: Chip[] }) {
   return (
-    <>
-      <header className="border-b border-fog bg-bone">
-        <div className="container py-12 md:py-16">
-          <nav aria-label="Breadcrumb" className="mb-5 text-[11px] uppercase tracking-label text-ash">
-            <Link href="/" className="hover:text-ink">Home</Link> <span className="mx-2">/</span> <span className="text-ink">{data.title}</span>
-          </nav>
-          <p className="eyebrow mb-3">{eyebrow}</p>
-          <h1 className="display text-5xl md:text-7xl">{data.title}</h1>
-          {data.description && <p className="mt-5 max-w-xl text-[15px] leading-7 text-graphite">{data.description}</p>}
-        </div>
-      </header>
+    <div className="bg-sand">
+      <CollectionHero title={data.title} description={data.description} total={data.total} slug={slug} chips={chips} />
 
       <div className="container py-8 md:py-12">
         <Suspense fallback={<div className="h-10" />}>
-          <div className="mb-6 flex items-center justify-between gap-4">
+          <div className="mb-6 flex items-center justify-between gap-4 border-b border-line pb-4">
             <div className="flex items-center gap-4">
               <MobileFilters facets={data.facets} />
-              <p className="text-[13px] text-ash" role="status">{data.total} {data.total === 1 ? 'product' : 'products'}</p>
+              <p className="font-type text-[12px] uppercase tracking-[0.12em] text-soft" role="status">Showing {data.items.length} of {data.total}</p>
             </div>
             <SortSelect />
           </div>
@@ -81,16 +73,16 @@ export default function ProductListing({ data, basePath, searchParams, eyebrow =
             {data.items.length ? (
               <ProductGrid products={data.items} cols={3} priorityCount={3} />
             ) : (
-              <div className="flex flex-col items-center py-24 text-center">
-                <p className="font-display text-3xl uppercase">Nothing matches</p>
-                <p className="mt-3 max-w-sm text-[14px] text-ash">Try removing a filter or two, or browse everything we make.</p>
-                <Link href="/collections/all" className="btn mt-7">Shop all</Link>
+              <div className="flex flex-col items-center border border-line bg-white px-6 py-20 text-center">
+                <p className="font-studio text-[32px] font-black uppercase leading-none md:text-[44px]">Nothing matches</p>
+                <p className="mt-4 max-w-sm text-[15px] leading-6 text-soft">Try removing a filter or two, or browse everything we make.</p>
+                <Link href="/collections/all" className="mt-8 inline-flex h-[52px] items-center gap-3 border-[1.5px] border-ink bg-ink px-7 font-type text-[13px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-graphite">Shop all →</Link>
               </div>
             )}
             <Pagination page={data.page} pages={data.pages} basePath={basePath} searchParams={searchParams} />
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

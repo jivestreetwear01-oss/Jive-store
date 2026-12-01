@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { serverGet } from '@/lib/api';
 import ProductListing, { listingQuery, type Listing, type SearchParams } from '@/components/ProductListing';
+import type { SiteConfig } from '@/lib/types';
 
 type Props = { params: { slug: string }; searchParams: SearchParams };
 
@@ -18,7 +19,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CollectionPage({ params, searchParams }: Props) {
-  const data = await serverGet<Listing>(`/products?${listingQuery(searchParams, params.slug)}`);
+  const [data, config] = await Promise.all([
+    serverGet<Listing>(`/products?${listingQuery(searchParams, params.slug)}`),
+    serverGet<SiteConfig>('/storefront/config'),
+  ]);
   if (!data) notFound();
-  return <ProductListing data={data} basePath={`/collections/${params.slug}`} searchParams={searchParams} />;
+  // Quick links to the other collections shown under the hero.
+  const chips = [
+    { name: 'New arrivals', slug: 'new-arrivals' },
+    { name: 'Best sellers', slug: 'best-sellers' },
+    ...(config?.categories || []).map((c) => ({ name: c.name, slug: c.slug })),
+    ...(config?.collections || []).map((c) => ({ name: c.name, slug: c.slug })),
+    { name: 'Shop all', slug: 'all' },
+  ];
+  return <ProductListing data={data} basePath={`/collections/${params.slug}`} searchParams={searchParams} slug={params.slug} chips={chips} />;
 }
