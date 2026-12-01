@@ -41,7 +41,8 @@ const orderSchema = new mongoose.Schema(
     status: { type: String, enum: ORDER_STATUSES, default: 'pending', index: true },
     razorpayOrderId: { type: String, index: true, sparse: true },
     razorpayPaymentId: String,
-    stockDeducted: { type: Boolean, default: false },
+    stockDeducted: { type: Boolean, default: false }, // items have left the warehouse (sold)
+    stockReserved: { type: Boolean, default: false }, // COD: items held for this order until it ships
     tracking: { carrier: { type: String, default: '' }, number: { type: String, default: '' }, url: { type: String, default: '' } },
     // Courier aggregator shipment (Shiprocket). Filled by the admin "Ship with Shiprocket" action and courier updates.
     shipment: {

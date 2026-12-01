@@ -36,9 +36,11 @@ const productSchema = z.object({
 });
 
 // Guarantees exactly one variant per size × colour so stock can never be orphaned.
-function buildVariants(body) {
+// Units held for unshipped COD orders are kept from the saved product, never from the form.
+function buildVariants(body, existing = []) {
   const stock = new Map(body.variants.map((v) => [`${v.size}|${v.color}`, v]));
-  return body.sizes.flatMap((size) => body.colors.map((c) => ({ size, color: c.name, stock: stock.get(`${size}|${c.name}`)?.stock || 0, sku: stock.get(`${size}|${c.name}`)?.sku || '' })));
+  const held = new Map(existing.map((v) => [`${v.size}|${v.color}`, v.reserved || 0]));
+  return body.sizes.flatMap((size) => body.colors.map((c) => ({ size, color: c.name, stock: stock.get(`${size}|${c.name}`)?.stock || 0, reserved: held.get(`${size}|${c.name}`) || 0, sku: stock.get(`${size}|${c.name}`)?.sku || '' })));
 }
 
 async function uniqueSlug(base, excludeId) {
@@ -92,7 +94,7 @@ router.put(
     const product = await Product.findById(req.params.id);
     if (!product) throw new ApiError(404, 'Product not found');
     const body = req.body;
-    product.set({ ...body, slug: await uniqueSlug(body.slug || body.name, product._id), variants: buildVariants(body) });
+    product.set({ ...body, slug: await uniqueSlug(body.slug || body.name, product._id), variants: buildVariants(body, product.variants) });
     await product.save(); // save() (not findByIdAndUpdate) so finalPrice is recalculated
     res.json({ product });
   })

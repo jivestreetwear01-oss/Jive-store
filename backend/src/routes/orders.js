@@ -10,7 +10,7 @@ import { optionalAuth, protect } from '../middleware/auth.js';
 import { checkId, objectId, validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { buildQuote } from '../services/pricing.js';
-import { deductStock, newOrderNumber, notifyStore, pushTimeline, razorpay, restoreStock, returnRequestHtml } from '../services/orders.js';
+import { newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnRequestHtml } from '../services/orders.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { addressSchema } from './users.js';
 
@@ -98,7 +98,8 @@ router.post(
     });
 
     if (paymentMethod === 'cod') {
-      if (!(await deductStock(order))) throw new ApiError(409, 'An item just sold out. Please review your cart.', 'STOCK');
+      // Hold the items now (so they can't be sold twice); they leave stock when the order ships.
+      if (!(await reserveStock(order))) throw new ApiError(409, 'An item just sold out. Please review your cart.', 'STOCK');
       order.status = 'confirmed';
       pushTimeline(order, 'confirmed', 'Cash on Delivery order confirmed');
       await order.save();
@@ -169,7 +170,7 @@ router.post(
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
     if (!['pending', 'confirmed', 'processing'].includes(order.status)) throw new ApiError(400, 'This order has already shipped and can no longer be cancelled');
-    await restoreStock(order);
+    await returnItemsToStock(order);
     order.status = 'cancelled';
     order.cancelReason = req.body.reason;
     pushTimeline(order, 'cancelled', order.paymentStatus === 'paid' ? 'Cancelled by customer — refund will be issued to the original payment method' : 'Cancelled by customer');

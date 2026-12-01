@@ -38,6 +38,55 @@ export async function deductStock(order) {
   return true;
 }
 
+/**
+ * COD orders: hold the items when the order is placed. They come off what the website can sell
+ * (so the same piece can't be sold twice) but stay counted as in hand until the order ships.
+ */
+export async function reserveStock(order) {
+  if (order.stockDeducted || order.stockReserved) return true;
+  const done = [];
+  for (const it of order.items) {
+    const r = await Product.updateOne(
+      { _id: it.product, variants: { $elemMatch: { size: it.size, color: it.color, stock: { $gte: it.qty } } } },
+      { $inc: { 'variants.$.stock': -it.qty, 'variants.$.reserved': it.qty } }
+    );
+    if (!r.modifiedCount) {
+      for (const d of done) await Product.updateOne({ _id: d.product, variants: { $elemMatch: { size: d.size, color: d.color } } }, { $inc: { 'variants.$.stock': d.qty, 'variants.$.reserved': -d.qty } });
+      return false;
+    }
+    done.push(it);
+  }
+  order.stockReserved = true;
+  return true;
+}
+
+/** COD order shipped: the held items leave the warehouse (reserved → sold). */
+export async function commitReservedStock(order) {
+  if (!order.stockReserved) return;
+  for (const it of order.items) {
+    await Product.updateOne({ _id: it.product, variants: { $elemMatch: { size: it.size, color: it.color } } }, { $inc: { 'variants.$.reserved': -it.qty, sold: it.qty } });
+  }
+  order.stockReserved = false;
+  order.stockDeducted = true;
+}
+
+/** COD order cancelled before shipping: the held items go back on sale. */
+async function releaseReservedStock(order) {
+  if (!order.stockReserved) return;
+  for (const it of order.items) {
+    await Product.updateOne({ _id: it.product, variants: { $elemMatch: { size: it.size, color: it.color } } }, { $inc: { 'variants.$.stock': it.qty, 'variants.$.reserved': -it.qty } });
+  }
+  order.stockReserved = false;
+}
+
+/** Puts an order's items back on sale, whether they were only held (COD) or already sold. */
+export async function returnItemsToStock(order) {
+  await releaseReservedStock(order);
+  await restoreStock(order);
+}
+
+const SHIPPED_STATES = ['shipped', 'out_for_delivery', 'delivered'];
+
 export async function restoreStock(order) {
   if (!order.stockDeducted) return;
   for (const it of order.items) {
@@ -62,8 +111,11 @@ export async function applyOrderStatus(order, status, note = '') {
     return false;
   }
   if (order.status === 'cancelled' || order.status === 'returned') throw new ApiError(400, `A ${order.status} order cannot be reopened`);
-  if (status === 'cancelled' || status === 'returned') await restoreStock(order);
-  else if (!order.stockDeducted && !(await deductStock(order))) throw new ApiError(409, 'Not enough stock to fulfil this order');
+  if (status === 'cancelled' || status === 'returned') await returnItemsToStock(order);
+  else if (order.stockReserved) {
+    // COD: items leave the warehouse when the order ships.
+    if (SHIPPED_STATES.includes(status)) await commitReservedStock(order);
+  } else if (!order.stockDeducted && !(await deductStock(order))) throw new ApiError(409, 'Not enough stock to fulfil this order');
   order.status = status;
   if (status === 'delivered') {
     order.deliveredAt = new Date();

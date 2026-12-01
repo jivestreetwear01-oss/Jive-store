@@ -23,7 +23,8 @@ const productSchema = new mongoose.Schema(
         _id: false,
         size: { type: String, enum: SIZES, required: true },
         color: { type: String, required: true },
-        stock: { type: Number, default: 0, min: 0 },
+        stock: { type: Number, default: 0, min: 0 }, // available to sell on the website
+        reserved: { type: Number, default: 0, min: 0 }, // held for COD orders not shipped yet (still in hand)
         sku: { type: String, default: '' },
       },
     ],

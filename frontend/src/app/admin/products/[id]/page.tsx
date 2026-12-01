@@ -16,6 +16,7 @@ type Form = {
   videos: { url: string; publicId?: string; poster?: string }[];
   sizes: string[]; colors: { name: string; hex: string }[];
   stock: Record<string, string>; // key: size|colour
+  reserved?: Record<string, number>; // held for unshipped COD orders (read-only)
   category: string; collections: string[];
   isNewArrival: boolean; isBestSeller: boolean; isFeatured: boolean; isActive: boolean;
 };
@@ -52,6 +53,7 @@ export default function ProductFormPage({ params }: { params: { id: string } }) 
             price: String(p.price), salePrice: p.salePrice != null ? String(p.salePrice) : '',
             images: p.images || [], videos: p.videos || [], sizes: p.sizes || [], colors: p.colors || [],
             stock: Object.fromEntries((p.variants || []).map((v: any) => [`${v.size}|${v.color}`, String(v.stock)])),
+            reserved: Object.fromEntries((p.variants || []).map((v: any) => [`${v.size}|${v.color}`, v.reserved || 0])),
             category: p.category || '', collections: p.collections || [],
             isNewArrival: !!p.isNewArrival, isBestSeller: !!p.isBestSeller, isFeatured: !!p.isFeatured, isActive: !!p.isActive,
           });
@@ -226,7 +228,7 @@ export default function ProductFormPage({ params }: { params: { id: string } }) 
               {orderedSizes.length > 0 && form.colors.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[480px] text-[13px]">
-                    <caption className="mb-2 text-left text-[12px] font-medium text-neutral-700">Stock per size and colour</caption>
+                    <caption className="mb-2 text-left text-[12px] font-medium text-neutral-700">Stock available to sell, per size and colour<span className="block font-normal text-neutral-500">“+N COD held” = pieces kept aside for Cash-on-Delivery orders that haven&apos;t shipped yet. In hand = available + held; they leave stock when the order ships.</span></caption>
                     <thead><tr><th className="py-2 pr-3 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500">Colour</th>{orderedSizes.map((s) => (<th key={s} className="px-1 py-2 text-center text-[11px] font-semibold uppercase tracking-wider text-neutral-500">{s}</th>))}</tr></thead>
                     <tbody>
                       {form.colors.map((c) => (
@@ -234,7 +236,8 @@ export default function ProductFormPage({ params }: { params: { id: string } }) 
                           <th scope="row" className="whitespace-nowrap py-1.5 pr-3 text-left font-medium">{c.name}</th>
                           {orderedSizes.map((s) => {
                             const k = `${s}|${c.name}`;
-                            return <td key={s} className="px-1 py-1.5"><input type="number" min={0} inputMode="numeric" aria-label={`Stock for ${c.name} ${s}`} className={`${ainput} h-9 px-2 text-center`} value={form.stock[k] ?? ''} placeholder="0" onChange={(e) => set('stock', { ...form.stock, [k]: e.target.value })} /></td>;
+                            const held = form.reserved?.[k] || 0;
+                            return <td key={s} className="px-1 py-1.5 align-top"><input type="number" min={0} inputMode="numeric" aria-label={`Stock for ${c.name} ${s}`} className={`${ainput} h-9 px-2 text-center`} value={form.stock[k] ?? ''} placeholder="0" onChange={(e) => set('stock', { ...form.stock, [k]: e.target.value })} />{held > 0 && <span className="mt-0.5 block text-center text-[10px] leading-tight text-amber-700" title="Held for COD orders that have not shipped yet. Still in your hands; they leave stock when the order ships.">+{held} COD held</span>}</td>;
                           })}
                         </tr>
                       ))}
