@@ -6,7 +6,9 @@ import { Spinner } from '@/components/Icons';
 import { errorMessage } from '@/lib/api';
 import { aapi, abtn, abtnDanger, abtnGhost, ainput, Field, Modal, money } from './ui';
 
-export const refundableOf = (o: any) => (['paid', 'partially_refunded'].includes(o.paymentStatus) ? Math.round((o.total - (o.refundedAmount || 0)) * 100) / 100 : 0);
+const codDelivered = (o: any) => o.paymentMethod === 'cod' && o.paymentStatus === 'pending' && (!!o.deliveredAt || (o.timeline || []).some((t: any) => t.status === 'delivered'));
+/** Same rule as the server: paid orders, plus delivered COD orders whose cash was never marked as collected. */
+export const refundableOf = (o: any) => (['paid', 'partially_refunded'].includes(o.paymentStatus) || codDelivered(o) ? Math.round((o.total - (o.refundedAmount || 0)) * 100) / 100 : 0);
 
 /** Lets other admin screens (e.g. the sidebar badge) know a return was handled. */
 export const RETURNS_CHANGED = 'jive:returns-changed';
@@ -61,11 +63,12 @@ export default function ReturnActions({ order, onDone, compact = false }: { orde
     <>
       <div className={`flex flex-wrap items-center gap-2 ${compact ? 'justify-end' : ''}`}>
         <button onClick={approve} disabled={!!busy} className={abtn}>
-          {busy === 'approve' ? <Spinner className="h-4 w-4" /> : amount > 0 ? `Approve & refund ${money(amount)}` : 'Approve return'}
+          {busy === 'approve' ? <Spinner className="h-4 w-4" /> : amount > 0 ? `Approve & refund ${money(amount)}` : 'Approve return (no refund)'}
         </button>
         <button onClick={() => setRejecting(true)} disabled={!!busy} className={abtnDanger}>Reject</button>
       </div>
-      {!compact && <p className="mt-2 text-[12px] text-neutral-500">{online ? 'Approve sends the refund back through Razorpay automatically, puts the items back in stock and emails the customer.' : 'COD order: approve records the refund and restocks the items — pay the customer yourself by UPI / bank.'}</p>}
+      {amount === 0 && <p className="mt-2 text-[12px] text-amber-700">Nothing to refund: this order was never paid{order.paymentMethod === 'cod' ? ' (it was not delivered, so no cash was collected)' : ''}. Approving only puts the items back in stock.</p>}
+      {!compact && amount > 0 && <p className="mt-2 text-[12px] text-neutral-500">{online ? 'Approve sends the refund back through Razorpay automatically, puts the items back in stock and emails the customer.' : 'COD order: approve records the refund and restocks the items — pay the customer yourself by UPI / bank.'}</p>}
       {rejecting && (
         <Modal title={`Reject return — ${order.orderNumber}`} onClose={() => setRejecting(false)}>
           <form onSubmit={reject} className="space-y-4">

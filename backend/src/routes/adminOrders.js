@@ -4,7 +4,7 @@ import Payment from '../models/Payment.js';
 import Setting from '../models/Setting.js';
 import { checkId, validate, z } from '../middleware/validate.js';
 import { ApiError, escapeHtml, escapeRegex, h } from '../utils/http.js';
-import { applyOrderStatus, pushTimeline, refundableAmount, refundOrder } from '../services/orders.js';
+import { applyOrderStatus, pushTimeline, refundableAmount, refundOrder, settleDeliveredCod } from '../services/orders.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
 
@@ -130,6 +130,7 @@ router.post(
     const order = await Order.findById(req.params.id);
     if (!order) throw new ApiError(404, 'Order not found');
     if (order.status !== 'return_requested') throw new ApiError(400, 'This order has no open return request');
+    await settleDeliveredCod(order); // COD cash was collected on delivery even if it was never marked
     const amount = refundableAmount(order);
     // Refund first: if Razorpay rejects it, nothing else changes and the request stays open.
     if (amount > 0) await refundOrder(order, amount, req.body.note || 'Return approved');

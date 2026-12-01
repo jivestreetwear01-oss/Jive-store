@@ -50,7 +50,7 @@ export default function AdminReturnsPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-[15px] font-semibold tabular-nums">{money(o.total)}</p>
-                  {tab === 'returned' ? <p className="text-[12px] text-amber-700">Refunded {money(o.refundedAmount || 0)}</p> : <p className="text-[12px] text-neutral-500">Refundable {money(refundableOf(o))}</p>}
+                  {tab === 'returned' ? <p className="text-[12px] text-amber-700">Refunded {money(o.refundedAmount || 0)}</p> : <p className="text-[12px] text-neutral-500">{refundableOf(o) > 0 ? `Refundable ${money(refundableOf(o))}` : 'Not paid — nothing to refund'}</p>}
                 </div>
               </div>
 

@@ -77,6 +77,17 @@ export async function applyOrderStatus(order, status, note = '') {
   return true;
 }
 
+/** True when a COD order reached the customer, i.e. the cash was collected even if nobody marked it. */
+export const codWasDelivered = (order) => order.paymentMethod === 'cod' && (!!order.deliveredAt || (order.timeline || []).some((t) => t.status === 'delivered'));
+
+/** Marks the cash of a delivered COD order as collected (older orders were sometimes left "pending"). */
+export async function settleDeliveredCod(order) {
+  if (order.paymentStatus !== 'pending' || !codWasDelivered(order)) return;
+  order.paymentStatus = 'paid';
+  order.paidAt = order.paidAt || order.deliveredAt || new Date();
+  await Payment.updateOne({ order: order._id, provider: 'cod' }, { status: 'cod_collected' });
+}
+
 /** Amount that can still be refunded (0 if the order was never paid). */
 export const refundableAmount = (order) => (['paid', 'partially_refunded'].includes(order.paymentStatus) ? round2(order.total - order.refundedAmount) : 0);
 
