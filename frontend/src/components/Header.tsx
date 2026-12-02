@@ -8,6 +8,7 @@ import { useStore } from './StoreProvider';
 import Img from './Img';
 import { BagIcon, ChevronIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from './Icons';
 import type { SiteConfig } from '@/lib/types';
+import { WHOLESALE_GROUPS, wholesaleHref } from '@/lib/wholesale';
 
 const FEATURED = [
   { label: 'New Arrivals', href: '/collections/new-arrivals' },
@@ -40,6 +41,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const [mega, setMega] = useState(false);
+  const [wsMenu, setWsMenu] = useState(false); // Wholesale dropdown
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const [mobileOpen, setMobileOpen] = useState<string | null>('collections');
@@ -53,6 +55,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
   // Close every overlay on navigation.
   useEffect(() => {
     setMega(false);
+    setWsMenu(false);
     setDrawer(false);
     setSearch(false);
   }, [pathname]);
@@ -95,7 +98,19 @@ export default function Header({ config }: { config: SiteConfig | null }) {
           <button className={navLink} aria-expanded={mega} aria-haspopup="true" onMouseEnter={() => setMega(true)} onClick={() => setMega((m) => !m)}>
             Collections <ChevronIcon className={`ml-1 h-3.5 w-3.5 transition-transform ${mega ? 'rotate-180' : ''}`} />
           </button>
-          <Link href="/collections/wholesale-blanks" className={navLink} onMouseEnter={() => setMega(false)}>Wholesale</Link>
+          <div className="relative" onMouseEnter={() => { setMega(false); setWsMenu(true); }} onMouseLeave={() => setWsMenu(false)}>
+            <button className={navLink} aria-expanded={wsMenu} aria-haspopup="true" onClick={() => setWsMenu((o) => !o)}>
+              Wholesale <ChevronIcon className={`ml-1 h-3.5 w-3.5 transition-transform ${wsMenu ? 'rotate-180' : ''}`} />
+            </button>
+            <AnimatePresence>
+              {wsMenu && (
+                <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} className="absolute left-0 top-full z-50 w-64 border border-fog bg-white py-3 shadow-[0_24px_40px_-24px_rgba(0,0,0,0.25)]">
+                  <li><Link href={wholesaleHref()} className="block px-5 py-2 text-[14px] font-semibold hover:bg-mist">All wholesale</Link></li>
+                  {WHOLESALE_GROUPS.map((g) => (<li key={g.slug}><Link href={wholesaleHref(g.slug)} className="block px-5 py-2 text-[14px] hover:bg-mist">{g.label}</Link></li>))}
+                </motion.ul>
+              )}
+            </AnimatePresence>
+          </div>
           <Link href="/shop-by-video" className={navLink} onMouseEnter={() => setMega(false)}>Shop by Video</Link>
           <Link href="/collections/best-sellers" className={navLink} onMouseEnter={() => setMega(false)}>Best Sellers</Link>
           <Link href="/about" className={navLink} onMouseEnter={() => setMega(false)}>About</Link>
@@ -201,7 +216,17 @@ export default function Header({ config }: { config: SiteConfig | null }) {
                     )}
                   </div>
                 ))}
-                <Link href="/collections/wholesale-blanks" className="block border-b border-mist py-4 font-display text-2xl uppercase">Wholesale</Link>
+                <div className="border-b border-mist">
+                  <button onClick={() => setMobileOpen((o) => (o === 'wholesale' ? null : 'wholesale'))} aria-expanded={mobileOpen === 'wholesale'} className="flex w-full items-center justify-between py-4 font-display text-2xl uppercase">
+                    Wholesale <ChevronIcon className={`h-5 w-5 transition-transform ${mobileOpen === 'wholesale' ? 'rotate-180' : ''}`} />
+                  </button>
+                  {mobileOpen === 'wholesale' && (
+                    <ul className="space-y-3 pb-5 pl-1">
+                      {WHOLESALE_GROUPS.map((g) => (<li key={g.slug}><Link href={wholesaleHref(g.slug)} className="text-[15px] text-graphite">{g.label}</Link></li>))}
+                      <li><Link href={wholesaleHref()} className="text-[15px] font-semibold underline underline-offset-4">View all wholesale</Link></li>
+                    </ul>
+                  )}
+                </div>
                 {[['Best Sellers', '/collections/best-sellers'], ['Shop by Video', '/shop-by-video'], ['About', '/about'], ['Contact', '/contact']].map(([label, href]) => (
                   <Link key={href} href={href} className="block border-b border-mist py-4 font-display text-2xl uppercase">{label}</Link>
                 ))}

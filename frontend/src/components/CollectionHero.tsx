@@ -18,7 +18,7 @@ const MEDIA: Record<string, Media> = {
   'oversized-t-shirts': { img: 'model-man-white-stool.jpg', label: '240 GSM, boxy fit' },
   'graphic-t-shirts': { img: 'model-man-white-back.jpg', label: 'Loud on the back' },
   'oversized-hoodies': { img: 'hanger-37.jpg', pos: '50% 35%', label: 'Heavy fleece, oversized' },
-  'wholesale-blanks': { img: 'wholesale-blanks.jpg', pos: '50% 18%', label: 'Plain blanks · bulk prices' },
+  'wholesale-blanks': { img: 'wholesale-model-black.jpg', pos: '50% 18%', label: 'Plain blanks · bulk prices' },
   sweatshirts: { img: 'model-man-white-warm.jpg', label: 'Layer up' },
 };
 const DEFAULT: Media = { img: 'model-man-white-warm.jpg', label: 'JIVE collection' };
@@ -58,7 +58,6 @@ export default function CollectionHero({ title, description, total, slug, chips 
 
   return (
     <>
-    <ShopTabs active={isWholesale ? 'wholesale' : 'streetwear'} />
     <header className="grid grid-cols-1 border-b border-line bg-sand lg:min-h-[480px] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="order-2 flex min-w-0 flex-col justify-between gap-8 px-4 py-8 sm:px-10 md:py-12 lg:order-1 lg:px-14">
         <div>
@@ -100,6 +99,8 @@ export default function CollectionHero({ title, description, total, slug, chips 
         <img src={`${S}/logo-white.png`} alt="" aria-hidden className="absolute bottom-4 right-4 h-9 w-auto opacity-90 drop-shadow md:h-11" />
       </div>
     </header>
+    {/* Streetwear | Wholesale switch sits under the page header (below the sub-tabs). */}
+    <ShopTabs active={isWholesale ? 'wholesale' : 'streetwear'} />
     </>
   );
 }

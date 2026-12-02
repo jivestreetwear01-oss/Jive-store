@@ -39,3 +39,18 @@ export function unitPrice(item: CartItem, wholesaleQty: number) {
 
 export const lineMax = (item: Pick<CartItem, 'stock' | 'tiers' | 'maxQty'>) =>
   item.tiers ? Math.min(item.maxQty || WHOLESALE_MAX_QTY, item.stock || WHOLESALE_MAX_QTY) : Math.min(RETAIL_MAX_QTY, item.stock || RETAIL_MAX_QTY);
+
+/** Wholesale sub-tabs, in price-list order. Mirrors backend utils/wholesale.js WHOLESALE_GROUPS. */
+export const WHOLESALE_GROUPS = [
+  { slug: 'regular-fit', label: 'Regular fit' },
+  { slug: 'plus-size', label: 'Plus size' },
+  { slug: 'polo', label: 'Polo' },
+  { slug: 'hoodies', label: 'Hoodies & sweatshirts' },
+  { slug: 'oversized', label: 'Oversized' },
+  { slug: 'more-tees', label: 'Full sleeve & more' },
+  { slug: 'bottoms', label: 'Bottoms' },
+  { slug: 'kids', label: 'Kids' },
+  { slug: 'women', label: 'Women' },
+  { slug: 'event', label: 'Event tees' },
+];
+export const wholesaleHref = (group?: string) => `/collections/wholesale-blanks${group ? `?group=${group}` : ''}`;
