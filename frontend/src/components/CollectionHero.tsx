@@ -57,7 +57,6 @@ export default function CollectionHero({ title, description, total, slug, chips 
   const others = isWholesale ? [] : chips.filter((c) => c.slug !== slug && c.slug !== WHOLESALE_SLUG);
 
   return (
-    <>
     <header className="grid grid-cols-1 border-b border-line bg-sand lg:min-h-[480px] lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="order-2 flex min-w-0 flex-col justify-between gap-8 px-4 py-8 sm:px-10 md:py-12 lg:order-1 lg:px-14">
         <div>
@@ -99,25 +98,8 @@ export default function CollectionHero({ title, description, total, slug, chips 
         <img src={`${S}/logo-white.png`} alt="" aria-hidden className="absolute bottom-4 right-4 h-9 w-auto opacity-90 drop-shadow md:h-11" />
       </div>
     </header>
-    {/* Streetwear | Wholesale switch sits under the page header (below the sub-tabs). */}
-    <ShopTabs active={isWholesale ? 'wholesale' : 'streetwear'} />
-    </>
   );
 }
 
 const WHOLESALE_SLUG = 'wholesale-blanks';
 
-/** Streetwear | Wholesale switch shown above every collection page. */
-export function ShopTabs({ active }: { active: 'streetwear' | 'wholesale' }) {
-  const tab = (on: boolean) => `relative -mb-px flex items-baseline gap-2 border-b-2 py-3.5 ${type} ${on ? 'border-ink text-ink' : 'border-transparent text-soft hover:text-ink'}`;
-  return (
-    <nav aria-label="Shop" className="border-b border-line bg-white">
-      <div className="container flex gap-8">
-        <Link href="/collections/all" aria-current={active === 'streetwear' ? 'page' : undefined} className={tab(active === 'streetwear')}>Streetwear</Link>
-        <Link href={`/collections/${WHOLESALE_SLUG}`} aria-current={active === 'wholesale' ? 'page' : undefined} className={tab(active === 'wholesale')}>
-          Wholesale <span className="hidden normal-case tracking-normal text-[11px] text-soft sm:inline">· plain blanks, bulk prices</span>
-        </Link>
-      </div>
-    </nav>
-  );
-}
