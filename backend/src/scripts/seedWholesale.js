@@ -64,7 +64,8 @@ async function main() {
   for (const [index, p] of data.entries()) {
     const existing = await Product.findOne({ slug: p.slug });
     const images = [];
-    for (const [i, file] of p.images.entries()) {
+    // Website shows the model photo only (the colour-palette card is for WhatsApp).
+    for (const [i, file] of p.images.slice(0, 1).entries()) {
       const alt = i === 0 ? `${p.name} — ${p.colors[0].name}` : `${p.name} — available colours`;
       if (DRY) images.push({ url: `(upload ${file})`, alt });
       else images.push({ ...(await upload(file, `${p.slug}-${i + 1}`)), alt });
