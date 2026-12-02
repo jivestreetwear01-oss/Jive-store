@@ -52,17 +52,22 @@ async function uniqueSlug(base, excludeId) {
 
 router.get(
   '/products',
-  validate(z.object({ q: z.string().trim().max(80).optional(), category: objectId.optional(), page: z.coerce.number().int().min(1).optional().default(1), limit: z.coerce.number().int().min(1).max(200).optional().default(20) }), 'query'),
+  validate(z.object({ q: z.string().trim().max(80).optional(), category: objectId.optional(), type: z.enum(['retail', 'wholesale', 'all']).optional().default('all'), page: z.coerce.number().int().min(1).optional().default(1), limit: z.coerce.number().int().min(1).max(200).optional().default(20) }), 'query'),
   h(async (req, res) => {
-    const { q, category, page, limit } = req.validated;
+    const { q, category, type, page, limit } = req.validated;
     const filter = {};
     if (q) filter.name = new RegExp(escapeRegex(q), 'i');
     if (category) filter.category = category;
-    const [items, total] = await Promise.all([
-      Product.find(filter).populate('category', 'name').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
-      Product.countDocuments(filter),
+    // Admin tabs: Streetwear (regular products) / Wholesale blanks / All
+    const typeFilter = { retail: { isWholesale: { $ne: true } }, wholesale: { isWholesale: true }, all: {} };
+    const listFilter = { ...filter, ...typeFilter[type] };
+    const [items, total, retailCount, wholesaleCount] = await Promise.all([
+      Product.find(listFilter).populate('category', 'name').sort(type === 'wholesale' ? { createdAt: -1, name: 1 } : { createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+      Product.countDocuments(listFilter),
+      Product.countDocuments({ ...filter, ...typeFilter.retail }),
+      Product.countDocuments({ ...filter, ...typeFilter.wholesale }),
     ]);
-    res.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)) });
+    res.json({ items, total, page, pages: Math.max(1, Math.ceil(total / limit)), counts: { retail: retailCount, wholesale: wholesaleCount, all: retailCount + wholesaleCount } });
   })
 );
 
