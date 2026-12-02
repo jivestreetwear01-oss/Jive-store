@@ -42,6 +42,7 @@ const productSchema = new mongoose.Schema(
     // Wholesale blanks: price drops with the total wholesale quantity in the order
     // (all wholesale styles, colours and sizes combined). See utils/wholesale.js.
     isWholesale: { type: Boolean, default: false, index: true },
+    wholesaleGroup: { type: String, default: '', index: true }, // sub-tab slug, see WHOLESALE_GROUPS
     wholesaleBands: [
       {
         _id: false,

@@ -31,3 +31,17 @@ export function wholesaleUnitPrice(product, size, totalQty) {
 }
 
 export const maxQtyFor = (product) => (product.isWholesale ? WHOLESALE_MAX_QTY : RETAIL_MAX_QTY);
+
+/** Sub-tabs of the wholesale section, in price-list order (Product.wholesaleGroup = slug). */
+export const WHOLESALE_GROUPS = [
+  { slug: 'regular-fit', label: 'Regular fit' },
+  { slug: 'plus-size', label: 'Plus size' },
+  { slug: 'polo', label: 'Polo' },
+  { slug: 'hoodies', label: 'Hoodies & sweatshirts' },
+  { slug: 'oversized', label: 'Oversized' },
+  { slug: 'more-tees', label: 'Full sleeve & more' },
+  { slug: 'bottoms', label: 'Bottoms' },
+  { slug: 'kids', label: 'Kids' },
+  { slug: 'women', label: 'Women' },
+  { slug: 'event', label: 'Event tees' },
+];

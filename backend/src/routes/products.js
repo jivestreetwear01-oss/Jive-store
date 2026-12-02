@@ -8,6 +8,7 @@ import Order from '../models/Order.js';
 import { protect } from '../middleware/auth.js';
 import { checkId, validate, z } from '../middleware/validate.js';
 import { ApiError, escapeRegex, h } from '../utils/http.js';
+import { WHOLESALE_GROUPS } from '../utils/wholesale.js';
 
 const router = Router();
 
@@ -34,6 +35,7 @@ async function resolveHandle(handle) {
 const listQuery = z.object({
   handle: z.string().max(80).optional(),
   q: z.string().trim().max(80).optional(),
+  group: z.string().max(40).optional(),
   size: z.string().max(60).optional(),
   color: z.string().max(300).optional(),
   minPrice: z.coerce.number().min(0).optional(),
@@ -57,13 +59,22 @@ router.get(
   '/',
   validate(listQuery, 'query'),
   h(async (req, res) => {
-    const { handle, q, size, color, minPrice, maxPrice, inStock, sort, page, limit } = req.validated;
+    const { handle, q, group, size, color, minPrice, maxPrice, inStock, sort, page, limit } = req.validated;
     const meta = await resolveHandle(handle);
     // Wholesale blanks only show in their own category/collection (and in search), not in Shop All etc.
     const base = { isActive: true, ...(SPECIAL[handle || 'all'] && !q ? { isWholesale: { $ne: true } } : {}), ...meta.filter };
     if (q) {
       const rx = new RegExp(escapeRegex(q), 'i');
       base.$or = [{ name: rx }, { description: rx }];
+    }
+
+    // Wholesale sub-tabs: counts per group, then narrow the list (facets follow the chosen tab).
+    let groups;
+    if (handle === 'wholesale-blanks') {
+      const counts = await Product.aggregate([{ $match: base }, { $group: { _id: '$wholesaleGroup', n: { $sum: 1 } } }]);
+      const byGroup = new Map(counts.map((c) => [c._id, c.n]));
+      groups = WHOLESALE_GROUPS.map((g) => ({ ...g, count: byGroup.get(g.slug) || 0 })).filter((g) => g.count);
+      if (group && groups.some((g) => g.slug === group)) base.wholesaleGroup = group;
     }
 
     // Facets come from the unfiltered set so options do not disappear as filters are applied.
@@ -100,7 +111,7 @@ router.get(
       Product.find(filter).select(CARD_FIELDS).sort(SORTS[sort]).skip((page - 1) * limit).limit(limit),
       Product.countDocuments(filter),
     ]);
-    res.json({ title: q ? `Results for “${q}”` : meta.title, description: meta.description || '', image: meta.image || '', items, total, page, pages: Math.max(1, Math.ceil(total / limit)), facets });
+    res.json({ groups, title: q ? `Results for “${q}”` : meta.title, description: meta.description || '', image: meta.image || '', items, total, page, pages: Math.max(1, Math.ceil(total / limit)), facets });
   })
 );
 

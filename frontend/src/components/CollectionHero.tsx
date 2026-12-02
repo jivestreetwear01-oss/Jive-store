@@ -18,7 +18,7 @@ const MEDIA: Record<string, Media> = {
   'oversized-t-shirts': { img: 'model-man-white-stool.jpg', label: '240 GSM, boxy fit' },
   'graphic-t-shirts': { img: 'model-man-white-back.jpg', label: 'Loud on the back' },
   'oversized-hoodies': { img: 'hanger-37.jpg', pos: '50% 35%', label: 'Heavy fleece, oversized' },
-  'wholesale-blanks': { img: 'wholesale-blanks.jpg', pos: '50% 30%', label: 'Plain blanks · bulk prices' },
+  'wholesale-blanks': { img: 'wholesale-blanks.jpg', pos: '50% 18%', label: 'Plain blanks · bulk prices' },
   sweatshirts: { img: 'model-man-white-warm.jpg', label: 'Layer up' },
 };
 const DEFAULT: Media = { img: 'model-man-white-warm.jpg', label: 'JIVE collection' };
@@ -27,7 +27,7 @@ const type = 'font-type text-[11px] uppercase tracking-[0.14em] md:text-[12px]';
 
 export type Chip = { name: string; slug: string };
 
-export default function CollectionHero({ title, description, total, slug, chips = [] }: { title: string; description?: string; total: number; slug?: string; chips?: Chip[] }) {
+export default function CollectionHero({ title, description, total, slug, chips = [], groups = [], group = '' }: { title: string; description?: string; total: number; slug?: string; chips?: Chip[]; groups?: { slug: string; label: string; count: number }[]; group?: string }) {
   const crumbs = (
     <nav aria-label="Breadcrumb" className={`${type} text-soft`}>
       <Link href="/" className="hover:text-ink">Home</Link><span className="mx-2">/</span>
@@ -68,6 +68,19 @@ export default function CollectionHero({ title, description, total, slug, chips 
           {description && <p className="mt-5 max-w-[46ch] text-[15px] leading-7 text-soft md:text-[16px]">{description}</p>}
           <div className="mt-5">{count}</div>
         </div>
+        {isWholesale && groups.length > 0 && (
+          <nav aria-label="Wholesale categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+            {[{ slug: '', label: 'All', count: groups.reduce((n, g) => n + g.count, 0) }, ...groups].map((g) => {
+              const on = (group || '') === g.slug;
+              return (
+                <Link key={g.slug || 'all'} href={g.slug ? `/collections/${WHOLESALE_SLUG}?group=${g.slug}` : `/collections/${WHOLESALE_SLUG}`} aria-current={on ? 'page' : undefined} scroll={false}
+                  className={`shrink-0 border px-3.5 py-2 font-type text-[11px] uppercase tracking-[0.12em] transition-colors md:text-[12px] ${on ? 'border-ink bg-ink text-white' : 'border-ink/20 bg-white hover:border-ink'}`}>
+                  {g.label} <span className={on ? 'text-white/60' : 'text-soft'}>{g.count}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        )}
         {others.length > 0 && (
           <nav aria-label="Other collections" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
             {others.map((c) => (

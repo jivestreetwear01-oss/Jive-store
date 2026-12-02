@@ -5,11 +5,11 @@ import { ActiveFilters, DesktopFilters, MobileFilters, SortSelect, type Facets }
 import CollectionHero, { type Chip } from './CollectionHero';
 import type { Product } from '@/lib/types';
 
-export interface Listing { title: string; description: string; image: string; items: Product[]; total: number; page: number; pages: number; facets: Facets }
+export interface Listing { title: string; description: string; image: string; items: Product[]; total: number; page: number; pages: number; facets: Facets; groups?: { slug: string; label: string; count: number }[] }
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
-const KEYS = ['q', 'size', 'color', 'minPrice', 'maxPrice', 'inStock', 'sort', 'page'];
+const KEYS = ['q', 'group', 'size', 'color', 'minPrice', 'maxPrice', 'inStock', 'sort', 'page'];
 
 /** Builds the API query string from the page URL (only known keys are forwarded). */
 export function listingQuery(searchParams: SearchParams, handle?: string) {
@@ -53,7 +53,7 @@ function Pagination({ page, pages, basePath, searchParams }: { page: number; pag
 export default function ProductListing({ data, basePath, searchParams, slug, chips }: { data: Listing; basePath: string; searchParams: SearchParams; slug?: string; chips?: Chip[] }) {
   return (
     <div className="bg-sand">
-      <CollectionHero title={data.title} description={data.description} total={data.total} slug={slug} chips={chips} />
+      <CollectionHero title={data.title} description={data.description} total={data.total} slug={slug} chips={chips} groups={data.groups} group={typeof searchParams.group === 'string' ? searchParams.group : ''} />
 
       <div className="container py-8 md:py-12">
         <Suspense fallback={<div className="h-10" />}>

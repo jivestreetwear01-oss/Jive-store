@@ -77,7 +77,7 @@ async function main() {
       name: p.name, slug: p.slug, description: p.description, fabric: p.fabric, fit: p.fit, care: p.care,
       price: lowest, salePrice: null, images, sizes: p.sizes, colors: p.colors, variants,
       category: category?._id,
-      isWholesale: true, wholesaleBands: p.bands, isActive: true,
+      isWholesale: true, wholesaleBands: p.bands, wholesaleGroup: p.subtab || '', isActive: true,
     };
     if (DRY) {
       console.log(`${existing ? 'update' : 'create'} ${p.code} ${p.slug} — ${variants.length} variants, from ₹${lowest}`);
