@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { api, TOKEN_KEY } from '@/lib/api';
 import type { CartItem, User } from '@/lib/types';
 import { itemKey } from '@/lib/utils';
+import { lineMax, unitPrice, wholesaleQtyOf } from '@/lib/wholesale';
 
 const CART_KEY = 'jive_cart';
 const WISH_KEY = 'jive_wishlist';
@@ -20,6 +21,7 @@ interface Store {
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
+  wholesaleQty: number;
   addToCart: (item: CartItem) => void;
   updateQty: (key: string, qty: number) => void;
   removeItem: (key: string) => void;
@@ -156,7 +158,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
       setCartState((prev) => {
         const key = itemKey(item);
         const existing = prev.find((i) => itemKey(i) === key);
-        const max = Math.min(10, item.stock || 10);
+        const max = lineMax(item);
         if (existing) return prev.map((i) => (itemKey(i) === key ? { ...i, ...item, qty: Math.min(max, i.qty + item.qty) } : i));
         return [...prev, { ...item, qty: Math.min(max, item.qty) }];
       });
@@ -166,7 +168,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
   );
 
   const updateQty = useCallback((key: string, qty: number) => {
-    setCartState((prev) => prev.map((i) => (itemKey(i) === key ? { ...i, qty: Math.max(1, Math.min(qty, Math.min(10, i.stock || 10))) } : i)));
+    setCartState((prev) => prev.map((i) => (itemKey(i) === key ? { ...i, qty: Math.max(1, Math.min(qty, lineMax(i))) } : i)));
   }, []);
 
   const removeItem = useCallback((key: string) => setCartState((prev) => prev.filter((i) => itemKey(i) !== key)), []);
@@ -190,7 +192,9 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
       setUser: setUserState,
       cart,
       cartCount: cart.reduce((n, i) => n + i.qty, 0),
-      cartSubtotal: cart.reduce((n, i) => n + i.price * i.qty, 0),
+      // Wholesale lines are priced on the cart's combined wholesale quantity (bulk tiers).
+      cartSubtotal: cart.reduce((n, i) => n + unitPrice(i, wholesaleQtyOf(cart)) * i.qty, 0),
+      wholesaleQty: wholesaleQtyOf(cart),
       addToCart,
       updateQty,
       removeItem,

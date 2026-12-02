@@ -3,6 +3,7 @@ import Coupon from '../models/Coupon.js';
 import Order from '../models/Order.js';
 import Setting from '../models/Setting.js';
 import { ApiError, round2 } from '../utils/http.js';
+import { bandPrices, maxQtyFor, tierIndex, wholesaleUnitPrice, BULK_LABELS } from '../utils/wholesale.js';
 
 export async function evaluateCoupon(code, subtotal, userId) {
   const coupon = await Coupon.findOne({ code: String(code).toUpperCase().trim() });
@@ -31,14 +32,20 @@ export async function buildQuote({ items, couponCode, paymentMethod = 'razorpay'
   const products = await Product.find({ _id: { $in: items.map((i) => i.productId) }, isActive: true });
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
+  // Wholesale blanks are priced on the combined quantity of every wholesale line.
+  const wholesaleQty = items.reduce((n, it) => n + (byId.get(String(it.productId))?.isWholesale ? Number(it.qty) || 0 : 0), 0);
+
   const lines = [];
   for (const it of items) {
     const p = byId.get(String(it.productId));
     if (!p) throw new ApiError(409, 'An item in your cart is no longer available. Please remove it and try again.', 'UNAVAILABLE');
     const v = p.variants.find((x) => x.size === it.size && x.color === it.color);
     if (!v) throw new ApiError(409, `${p.name} is not available in ${it.size} / ${it.color}`, 'UNAVAILABLE');
+    if (it.qty > maxQtyFor(p)) throw new ApiError(400, `You can order up to ${maxQtyFor(p)} of ${p.name} (${it.size} / ${it.color}) at a time`, 'QTY');
     if (v.stock < it.qty) throw new ApiError(409, v.stock ? `Only ${v.stock} left of ${p.name} (${it.size} / ${it.color})` : `${p.name} (${it.size} / ${it.color}) is sold out`, 'STOCK');
-    lines.push({ product: p._id, name: p.name, slug: p.slug, image: p.images[0]?.url || '', size: it.size, color: it.color, qty: it.qty, price: p.finalPrice, mrp: p.price });
+    const price = p.isWholesale ? wholesaleUnitPrice(p, it.size, wholesaleQty) : p.finalPrice;
+    const mrp = p.isWholesale ? bandPrices(p, it.size)?.[0] ?? p.price : p.price; // bulk saving shows as "savings"
+    lines.push({ product: p._id, name: p.name, slug: p.slug, image: p.images[0]?.url || '', size: it.size, color: it.color, qty: it.qty, price, mrp, wholesale: !!p.isWholesale });
   }
 
   const subtotal = round2(lines.reduce((n, l) => n + l.price * l.qty, 0));
@@ -59,7 +66,8 @@ export async function buildQuote({ items, couponCode, paymentMethod = 'razorpay'
   }
 
   const pay = settings.payment;
-  const methods = { razorpay: pay.razorpayEnabled, cod: pay.codEnabled && (!pay.codMaxOrder || subtotal - couponDiscount <= pay.codMaxOrder) };
+  // Wholesale blanks are prepaid only: no Cash on Delivery if the cart has any wholesale item.
+  const methods = { razorpay: pay.razorpayEnabled, cod: !wholesaleQty && pay.codEnabled && (!pay.codMaxOrder || subtotal - couponDiscount <= pay.codMaxOrder) };
 
   const afterCoupon = subtotal - couponDiscount;
   const prepaidDiscount = paymentMethod === 'razorpay' && pay.prepaidDiscountPercent ? round2((afterCoupon * pay.prepaidDiscountPercent) / 100) : 0;
@@ -79,6 +87,8 @@ export async function buildQuote({ items, couponCode, paymentMethod = 'razorpay'
     subtotal,
     mrpTotal,
     savings: round2(mrpTotal - subtotal),
+    wholesaleQty,
+    wholesaleTier: wholesaleQty ? BULK_LABELS[tierIndex(wholesaleQty)] : '',
     couponCode: appliedCoupon,
     couponDiscount,
     couponError,

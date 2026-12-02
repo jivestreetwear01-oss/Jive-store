@@ -143,7 +143,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
               {order.items.map((i: any, n: number) => (
                 <li key={n} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
                   <span className="relative block h-16 w-12 shrink-0 overflow-hidden rounded bg-neutral-100"><Img src={i.image} alt="" sizes="48px" /></span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{i.name}</span><span className="text-[12px] text-neutral-500">{i.size} / {i.color} · {money(i.price)} × {i.qty}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{i.name}{i.wholesale && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-900">Wholesale · no return</span>}</span><span className="text-[12px] text-neutral-500">{i.size} / {i.color} · {money(i.price)} × {i.qty}</span></span>
                   <span className="text-[14px] font-medium tabular-nums">{money(i.price * i.qty)}</span>
                 </li>
               ))}

@@ -1,0 +1,3710 @@
+[
+ {
+  "code": "JIVE-01",
+  "name": "Basics 160 Unisex Round Neck T-Shirt",
+  "slug": "wholesale-basics-160-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Basics 160 Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 1–49 pcs ₹263 · 50-149 pcs ₹234 · 150-299 pcs ₹231 · 300-599 pcs ₹231 · 600+ pcs ₹228.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel",
+  "fit": "Sizes: XS 36\" | S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Cardinal Htr",
+    "hex": "#c65560"
+   },
+   {
+    "name": "Navy Htr",
+    "hex": "#4a485e"
+   },
+   {
+    "name": "Black Htr",
+    "hex": "#2e2e31"
+   },
+   {
+    "name": "Dark Grey Htr",
+    "hex": "#5a5a5e"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "White Htr",
+    "hex": "#ecece8"
+   },
+   {
+    "name": "Petrol Blue",
+    "hex": "#23607c"
+   },
+   {
+    "name": "Mauve",
+    "hex": "#8b616f"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Teal",
+    "hex": "#059991"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Kiwi Green",
+    "hex": "#b7d4a1"
+   },
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Dark Navy Blue",
+    "hex": "#0f294b"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   },
+   {
+    "name": "Pale Yellow",
+    "hex": "#fcf7bc"
+   },
+   {
+    "name": "Mint",
+    "hex": "#b0d7c1"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Sunset",
+    "hex": "#eb9181"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Royal Blue",
+    "hex": "#3f79b5"
+   },
+   {
+    "name": "Ocean Blue",
+    "hex": "#82bade"
+   },
+   {
+    "name": "Asphalt",
+    "hex": "#434448"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     263,
+     234,
+     231,
+     231,
+     228
+    ]
+   }
+  ],
+  "images": [
+   "01-basics160-rn-1.jpg",
+   "01-basics160-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-02",
+  "name": "Platinum Unisex Round Neck T-Shirt",
+  "slug": "wholesale-platinum-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Platinum Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 180 GSM | Extra soft long-staple cotton, super delicate long fibre, anti-microbial treated.\n\nBulk price per piece, GST included — 1–49 pcs ₹294 · 50-149 pcs ₹263 · 150-299 pcs ₹259 · 300-599 pcs ₹258 · 600+ pcs ₹255.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 180 GSM | Extra soft long-staple cotton, super delicate long fibre, anti-microbial treated",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Bottle Green",
+    "hex": "#1d5c39"
+   },
+   {
+    "name": "Kiwi Green",
+    "hex": "#b7d4a1"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Royal Blue",
+    "hex": "#3f79b5"
+   },
+   {
+    "name": "Asphalt",
+    "hex": "#434448"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Tangerine",
+    "hex": "#e68027"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     294,
+     263,
+     259,
+     258,
+     255
+    ]
+   }
+  ],
+  "images": [
+   "02-platinum-rn-1.jpg",
+   "02-platinum-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-03",
+  "name": "Venus Bio-Wash Unisex Round Neck T-Shirt",
+  "slug": "wholesale-venus-bio-wash-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Venus Bio-Wash Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Combed Cotton | Bio wash | 180 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 1–49 pcs ₹255 · 50-149 pcs ₹228 · 150-299 pcs ₹225 · 300-599 pcs ₹224 · 600+ pcs ₹222.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Combed Cotton | Bio wash | 180 GSM | Soft hand feel",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Dark Navy Blue",
+    "hex": "#0f294b"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     255,
+     228,
+     225,
+     224,
+     222
+    ]
+   }
+  ],
+  "images": [
+   "03-venus-rn-1.jpg",
+   "03-venus-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-04",
+  "name": "Organic GOTS Unisex Round Neck T-Shirt",
+  "slug": "wholesale-organic-gots-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Organic GOTS Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Combed Cotton | 180 GSM | Super soft, GOTS certified organic.\n\nBulk price per piece, GST included — 1–49 pcs ₹332 · 50-149 pcs ₹296 · 150-299 pcs ₹293 · 300-599 pcs ₹291 · 600+ pcs ₹288.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Combed Cotton | 180 GSM | Super soft, GOTS certified organic",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     332,
+     296,
+     293,
+     291,
+     288
+    ]
+   }
+  ],
+  "images": [
+   "04-organic-rn-1.jpg",
+   "04-organic-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-05",
+  "name": "Supima Cotton Unisex Round Neck T-Shirt",
+  "slug": "wholesale-supima-cotton-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Supima Cotton Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Supima Cotton | 180 GSM | 2x softer, 2x durable.\n\nBulk price per piece, GST included — 1–49 pcs ₹473 · 50-149 pcs ₹421 · 150-299 pcs ₹417 · 300-599 pcs ₹415 · 600+ pcs ₹411.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Supima Cotton | 180 GSM | 2x softer, 2x durable",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     473,
+     421,
+     417,
+     415,
+     411
+    ]
+   }
+  ],
+  "images": [
+   "05-supima-rn-1.jpg",
+   "05-supima-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-06",
+  "name": "Heavy Duty 220 GSM Unisex Round Neck T-Shirt",
+  "slug": "wholesale-heavy-duty-220-gsm-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Heavy Duty 220 GSM Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 220 GSM | Durable & strong.\n\nBulk price per piece, GST included — S-2XL: 1–49 pcs ₹315 · 50-149 pcs ₹281 · 150-299 pcs ₹278 · 300-599 pcs ₹276 · 600+ pcs ₹273 | 3XL: 1–49 pcs ₹333 · 50-149 pcs ₹297 · 150-299 pcs ₹294 · 300-599 pcs ₹292 · 600+ pcs ₹289.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 220 GSM | Durable & strong",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Taupe",
+    "hex": "#b49f90"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Off-White",
+    "hex": "#f6f4e6"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "prices": [
+     315,
+     281,
+     278,
+     276,
+     273
+    ]
+   },
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     333,
+     297,
+     294,
+     292,
+     289
+    ]
+   }
+  ],
+  "images": [
+   "06-heavyduty-rn-1.jpg",
+   "06-heavyduty-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-07",
+  "name": "Breezo Dry-Fit Unisex Round Neck T-Shirt",
+  "slug": "wholesale-breezo-dry-fit-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Breezo Dry-Fit Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Micro Polyester | Dot knit 150-160 GSM | Moisture wicking.\n\nBulk price per piece, GST included — 1–49 pcs ₹235 · 50-149 pcs ₹210 · 150-299 pcs ₹208 · 300-599 pcs ₹207 · 600+ pcs ₹204.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Micro Polyester | Dot knit 150-160 GSM | Moisture wicking",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Dark Grey",
+    "hex": "#454447"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     235,
+     210,
+     208,
+     207,
+     204
+    ]
+   }
+  ],
+  "images": [
+   "07-breezo-rn-1.jpg",
+   "07-breezo-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-08",
+  "name": "Inkready Print-Ready Unisex Round Neck T-Shirt",
+  "slug": "wholesale-inkready-print-ready-unisex-round-neck-t-shirt",
+  "group": "Round neck",
+  "description": "Inkready Print-Ready Unisex Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Combed Cotton | Bio wash | 180 GSM | Ideal for screen print, DTF & heat transfer.\n\nBulk price per piece, GST included — 1–49 pcs ₹228 · 50-149 pcs ₹204 · 150-299 pcs ₹201 · 300-599 pcs ₹201 · 600+ pcs ₹197.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Combed Cotton | Bio wash | 180 GSM | Ideal for screen print, DTF & heat transfer",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     228,
+     204,
+     201,
+     201,
+     197
+    ]
+   }
+  ],
+  "images": [
+   "08-inkready-rn-1.jpg",
+   "08-inkready-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-09",
+  "name": "Plus Size Round Neck T-Shirt (3XL-7XL)",
+  "slug": "wholesale-plus-size-round-neck-t-shirt-3xl-7xl",
+  "group": "Plus size",
+  "description": "Plus Size Round Neck T-Shirt (3XL-7XL) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 3XL: 1–49 pcs ₹290 · 50-149 pcs ₹258 · 150-299 pcs ₹255 · 300-599 pcs ₹254 · 600+ pcs ₹252 | 4XL: 1–49 pcs ₹309 · 50-149 pcs ₹275 · 150-299 pcs ₹272 · 300-599 pcs ₹271 · 600+ pcs ₹268 | 5XL: 1–49 pcs ₹327 · 50-149 pcs ₹291 · 150-299 pcs ₹288 · 300-599 pcs ₹287 · 600+ pcs ₹284 | 6XL: 1–49 pcs ₹344 · 50-149 pcs ₹308 · 150-299 pcs ₹303 · 300-599 pcs ₹302 · 600+ pcs ₹299 | 7XL: 1–49 pcs ₹362 · 50-149 pcs ₹323 · 150-299 pcs ₹319 · 300-599 pcs ₹318 · 600+ pcs ₹314.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel",
+  "fit": "Sizes: 3XL 48\" | 4XL 50\" | 5XL 52\" | 6XL 54\" | 7XL 56\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "3XL",
+   "4XL",
+   "5XL",
+   "6XL",
+   "7XL"
+  ],
+  "colors": [
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     290,
+     258,
+     255,
+     254,
+     252
+    ]
+   },
+   {
+    "sizes": [
+     "4XL"
+    ],
+    "prices": [
+     309,
+     275,
+     272,
+     271,
+     268
+    ]
+   },
+   {
+    "sizes": [
+     "5XL"
+    ],
+    "prices": [
+     327,
+     291,
+     288,
+     287,
+     284
+    ]
+   },
+   {
+    "sizes": [
+     "6XL"
+    ],
+    "prices": [
+     344,
+     308,
+     303,
+     302,
+     299
+    ]
+   },
+   {
+    "sizes": [
+     "7XL"
+    ],
+    "prices": [
+     362,
+     323,
+     319,
+     318,
+     314
+    ]
+   }
+  ],
+  "images": [
+   "09-plus-tee-1.jpg",
+   "09-plus-tee-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-10",
+  "name": "Platinum Plus Size Round Neck T-Shirt (3XL-5XL)",
+  "slug": "wholesale-platinum-plus-size-round-neck-t-shirt-3xl-5xl",
+  "group": "Plus size",
+  "description": "Platinum Plus Size Round Neck T-Shirt (3XL-5XL) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 180 GSM | Extra soft long-staple cotton, anti-microbial treated.\n\nBulk price per piece, GST included — 3XL: 1–49 pcs ₹329 · 50-149 pcs ₹293 · 150-299 pcs ₹290 · 300-599 pcs ₹289 · 600+ pcs ₹286 | 4XL: 1–49 pcs ₹353 · 50-149 pcs ₹315 · 150-299 pcs ₹311 · 300-599 pcs ₹310 · 600+ pcs ₹307 | 5XL: 1–49 pcs ₹376 · 50-149 pcs ₹335 · 150-299 pcs ₹332 · 300-599 pcs ₹330 · 600+ pcs ₹327.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 180 GSM | Extra soft long-staple cotton, anti-microbial treated",
+  "fit": "Sizes: 3XL 48\" | 4XL 50\" | 5XL 52\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Midnight Blue",
+    "hex": "#0e2a4b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     329,
+     293,
+     290,
+     289,
+     286
+    ]
+   },
+   {
+    "sizes": [
+     "4XL"
+    ],
+    "prices": [
+     353,
+     315,
+     311,
+     310,
+     307
+    ]
+   },
+   {
+    "sizes": [
+     "5XL"
+    ],
+    "prices": [
+     376,
+     335,
+     332,
+     330,
+     327
+    ]
+   }
+  ],
+  "images": [
+   "10-platinum-plus-1.jpg",
+   "10-platinum-plus-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-11",
+  "name": "Plus Size Polo T-Shirt (3XL-5XL)",
+  "slug": "wholesale-plus-size-polo-t-shirt-3xl-5xl",
+  "group": "Plus size",
+  "description": "Plus Size Polo T-Shirt (3XL-5XL) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit.\n\nBulk price per piece, GST included — 3XL: 1–49 pcs ₹494 · 50-149 pcs ₹440 · 150-299 pcs ₹436 · 300-599 pcs ₹434 · 600+ pcs ₹428 | 4XL: 1–49 pcs ₹517 · 50-149 pcs ₹461 · 150-299 pcs ₹456 · 300-599 pcs ₹454 · 600+ pcs ₹448 | 5XL: 1–49 pcs ₹541 · 50-149 pcs ₹482 · 150-299 pcs ₹477 · 300-599 pcs ₹475 · 600+ pcs ₹469.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit",
+  "fit": "Sizes: 3XL 48\" | 4XL 50\" | 5XL 52\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Petrol Blue",
+    "hex": "#23607c"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   },
+   {
+    "name": "Sunset",
+    "hex": "#eb9181"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Marlin Blue",
+    "hex": "#515e82"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     494,
+     440,
+     436,
+     434,
+     428
+    ]
+   },
+   {
+    "sizes": [
+     "4XL"
+    ],
+    "prices": [
+     517,
+     461,
+     456,
+     454,
+     448
+    ]
+   },
+   {
+    "sizes": [
+     "5XL"
+    ],
+    "prices": [
+     541,
+     482,
+     477,
+     475,
+     469
+    ]
+   }
+  ],
+  "images": [
+   "11-plus-polo-1.jpg",
+   "11-plus-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-12",
+  "name": "Ultralock Glide Cotton Plus Size Polo (48-52)",
+  "slug": "wholesale-ultralock-glide-cotton-plus-size-polo-48-52",
+  "group": "Plus size",
+  "description": "Ultralock Glide Cotton Plus Size Polo (48-52) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Glide Cotton | 220 GSM | Interlock knit, natural stretch, lustrous finish. Extremely soft, more premium.\n\nOnly samples available right now.\n\nBulk price per piece, GST included — 1–49 pcs ₹992 · 50-149 pcs ₹885 · 150-299 pcs ₹875 · 300-599 pcs ₹872 · 600+ pcs ₹861.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Glide Cotton | 220 GSM | Interlock knit, natural stretch, lustrous finish. Extremely soft, more premium",
+  "fit": "Sizes: 48\" | 50\" | 52\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "48",
+   "50",
+   "52"
+  ],
+  "colors": [
+   {
+    "name": "True Navy",
+    "hex": "#42415b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Off-White",
+    "hex": "#f6f4e6"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     992,
+     885,
+     875,
+     872,
+     861
+    ]
+   }
+  ],
+  "images": [
+   "12-ultralock-plus-1.jpg",
+   "12-ultralock-plus-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-13",
+  "name": "Executive Polo T-Shirt",
+  "slug": "wholesale-executive-polo-t-shirt",
+  "group": "Polo",
+  "description": "Executive Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit | Soft hand feel.\n\nBulk price per piece, GST included — 1–49 pcs ₹452 · 50-149 pcs ₹403 · 150-299 pcs ₹398 · 300-599 pcs ₹397 · 600+ pcs ₹392.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit | Soft hand feel",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   },
+   {
+    "name": "Sunset",
+    "hex": "#eb9181"
+   },
+   {
+    "name": "Ocean Blue",
+    "hex": "#82bade"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Dark Navy Blue",
+    "hex": "#0f294b"
+   },
+   {
+    "name": "Marlin Blue",
+    "hex": "#515e82"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Petrol Blue",
+    "hex": "#23607c"
+   },
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "Umber",
+    "hex": "#a77752"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Moss Green",
+    "hex": "#97ab7c"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Old Navy",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Royal Blue",
+    "hex": "#3f79b5"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     452,
+     403,
+     398,
+     397,
+     392
+    ]
+   }
+  ],
+  "images": [
+   "13-executive-polo-1.jpg",
+   "13-executive-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-14",
+  "name": "Executive Pocket Polo T-Shirt",
+  "slug": "wholesale-executive-pocket-polo-t-shirt",
+  "group": "Polo",
+  "description": "Executive Pocket Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit | Chest pocket.\n\nBulk price per piece, GST included — 1–49 pcs ₹458 · 50-149 pcs ₹408 · 150-299 pcs ₹404 · 300-599 pcs ₹402 · 600+ pcs ₹397.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit | Chest pocket",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Umber",
+    "hex": "#a77752"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   },
+   {
+    "name": "Dark Navy Blue",
+    "hex": "#0f294b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     458,
+     408,
+     404,
+     402,
+     397
+    ]
+   }
+  ],
+  "images": [
+   "14-executive-pocket-polo-1.jpg",
+   "14-executive-pocket-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-15",
+  "name": "CVC Wash & Wear Polo T-Shirt",
+  "slug": "wholesale-cvc-wash-wear-polo-t-shirt",
+  "group": "Polo",
+  "description": "CVC Wash & Wear Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n60% Cotton 40% Polyester | Wash and wear | 240 GSM.\n\nBulk price per piece, GST included — S-2XL: 1–49 pcs ₹490 · 50-149 pcs ₹438 · 150-299 pcs ₹433 · 300-599 pcs ₹431 · 600+ pcs ₹425 | 3XL: 1–49 pcs ₹503 · 50-149 pcs ₹448 · 150-299 pcs ₹443 · 300-599 pcs ₹442 · 600+ pcs ₹437.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "60% Cotton 40% Polyester | Wash and wear | 240 GSM",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Dark Navy Blue",
+    "hex": "#0f294b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "prices": [
+     490,
+     438,
+     433,
+     431,
+     425
+    ]
+   },
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     503,
+     448,
+     443,
+     442,
+     437
+    ]
+   }
+  ],
+  "images": [
+   "15-cvc-polo-1.jpg",
+   "15-cvc-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-16",
+  "name": "Smart Tech Dry-Fit Polo T-Shirt",
+  "slug": "wholesale-smart-tech-dry-fit-polo-t-shirt",
+  "group": "Polo",
+  "description": "Smart Tech Dry-Fit Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Micro Polyester | 200 GSM | Anti-microbial finish, UV protection, moisture wicking.\n\nBulk price per piece, GST included — S-2XL: 1–49 pcs ₹360 · 50-149 pcs ₹321 · 150-299 pcs ₹318 · 300-599 pcs ₹316 · 600+ pcs ₹313 | 3XL: 1–49 pcs ₹332 · 50-149 pcs ₹296 · 150-299 pcs ₹294 · 300-599 pcs ₹293 · 600+ pcs ₹291.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Micro Polyester | 200 GSM | Anti-microbial finish, UV protection, moisture wicking",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Yellow (Red Placket)",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "White (Red Placket)",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black (Red Placket)",
+    "hex": "#010101"
+   },
+   {
+    "name": "Petrol Blue (White Placket)",
+    "hex": "#23607c"
+   },
+   {
+    "name": "Red (White Placket)",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "prices": [
+     360,
+     321,
+     318,
+     316,
+     313
+    ]
+   },
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     332,
+     296,
+     294,
+     293,
+     291
+    ]
+   }
+  ],
+  "images": [
+   "16-smart-tech-polo-1.jpg",
+   "16-smart-tech-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-17",
+  "name": "Fusion Uniform Polo T-Shirt",
+  "slug": "wholesale-fusion-uniform-polo-t-shirt",
+  "group": "Polo",
+  "description": "Fusion Uniform Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n52% Cotton 48% Polyester | 220 GSM | Ideal for staff uniforms & events.\n\nMore colours made to order (cut & stitch): Maroon, Sky Blue, Pink, Yellow, Orange, Off White, Parrot Green, Olive Green, Royal Blue.\n\nBulk price per piece, GST included — S-2XL: 1–49 pcs ₹392 · 50-149 pcs ₹350 · 150-299 pcs ₹345 · 300-599 pcs ₹343 · 600+ pcs ₹340 | 3XL: 1–49 pcs ₹415 · 50-149 pcs ₹370 · 150-299 pcs ₹365 · 300-599 pcs ₹364 · 600+ pcs ₹360.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "52% Cotton 48% Polyester | 220 GSM | Ideal for staff uniforms & events",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Bottle Green",
+    "hex": "#1d5c39"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Dark Navy Blue",
+    "hex": "#0f294b"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "prices": [
+     392,
+     350,
+     345,
+     343,
+     340
+    ]
+   },
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     415,
+     370,
+     365,
+     364,
+     360
+    ]
+   }
+  ],
+  "images": [
+   "17-fusion-polo-1.jpg",
+   "17-fusion-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-18",
+  "name": "Breezo Dry-Fit Polo T-Shirt",
+  "slug": "wholesale-breezo-dry-fit-polo-t-shirt",
+  "group": "Polo",
+  "description": "Breezo Dry-Fit Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Micro Polyester | Dot knit 150-160 GSM | Moisture wicking. Ideal for performance events and merchandise uniforms.\n\nBulk price per piece, GST included — 1–49 pcs ₹298 · 50-149 pcs ₹266 · 150-299 pcs ₹263 · 300-599 pcs ₹261 · 600+ pcs ₹259.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Micro Polyester | Dot knit 150-160 GSM | Moisture wicking. Ideal for performance events and merchandise uniforms",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     298,
+     266,
+     263,
+     261,
+     259
+    ]
+   }
+  ],
+  "images": [
+   "18-breezo-polo-1.jpg",
+   "18-breezo-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-19",
+  "name": "Titan Heavy 280 GSM Polo T-Shirt",
+  "slug": "wholesale-titan-heavy-280-gsm-polo-t-shirt",
+  "group": "Polo",
+  "description": "Titan Heavy 280 GSM Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Heavy Combed Cotton | Single pique knit | 280 GSM | Durable & strong.\n\nBulk price per piece, GST included — S-2XL: 1–49 pcs ₹523 · 50-149 pcs ₹466 · 150-299 pcs ₹461 · 300-599 pcs ₹459 · 600+ pcs ₹454 | 3XL: 1–49 pcs ₹470 · 50-149 pcs ₹420 · 150-299 pcs ₹418 · 300-599 pcs ₹417 · 600+ pcs ₹415.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Heavy Combed Cotton | Single pique knit | 280 GSM | Durable & strong",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "prices": [
+     523,
+     466,
+     461,
+     459,
+     454
+    ]
+   },
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     470,
+     420,
+     418,
+     417,
+     415
+    ]
+   }
+  ],
+  "images": [
+   "19-titan-polo-1.jpg",
+   "19-titan-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-20",
+  "name": "Ultralock Glide Cotton Polo T-Shirt",
+  "slug": "wholesale-ultralock-glide-cotton-polo-t-shirt",
+  "group": "Polo",
+  "description": "Ultralock Glide Cotton Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Glide Cotton | 220 GSM | Interlock knit, natural stretch, lustrous finish. Extremely soft, more premium.\n\nOnly samples available right now.\n\nBulk price per piece, GST included — 1–49 pcs ₹885 · 50-149 pcs ₹790 · 150-299 pcs ₹781 · 300-599 pcs ₹777 · 600+ pcs ₹769.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Glide Cotton | 220 GSM | Interlock knit, natural stretch, lustrous finish. Extremely soft, more premium",
+  "fit": "Sizes: 38\" | 40\" | 42\" | 44\" | 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "38",
+   "40",
+   "42",
+   "44",
+   "46"
+  ],
+  "colors": [
+   {
+    "name": "Off-White",
+    "hex": "#f6f4e6"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "True Navy",
+    "hex": "#42415b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     885,
+     790,
+     781,
+     777,
+     769
+    ]
+   }
+  ],
+  "images": [
+   "20-ultralock-polo-1.jpg",
+   "20-ultralock-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-21",
+  "name": "Ecosoft Combed Cotton Polo T-Shirt",
+  "slug": "wholesale-ecosoft-combed-cotton-polo-t-shirt",
+  "group": "Polo",
+  "description": "Ecosoft Combed Cotton Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Combed Cotton | 200 GSM | Single pique knit | Soft hand feel.\n\nAlso made to order (cut & stitch): True Navy, Grey Htr.\n\nBulk price per piece, GST included — 1–49 pcs ₹378 · 50-149 pcs ₹337 · 150-299 pcs ₹334 · 300-599 pcs ₹332 · 600+ pcs ₹328.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Combed Cotton | 200 GSM | Single pique knit | Soft hand feel",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     378,
+     337,
+     334,
+     332,
+     328
+    ]
+   }
+  ],
+  "images": [
+   "21-ecosoft-polo-1.jpg",
+   "21-ecosoft-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-22",
+  "name": "Super Combed 240 GSM Polo T-Shirt",
+  "slug": "wholesale-super-combed-240-gsm-polo-t-shirt",
+  "group": "Polo",
+  "description": "Super Combed 240 GSM Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Super Combed Cotton | Single pique knit | 240 GSM | Enhanced fabric stability.\n\nAlso made to order (cut & stitch): Grey Htr, Maroon, True Navy, Red.\n\nBulk price per piece, GST included — 1–49 pcs ₹404 · 50-149 pcs ₹360 · 150-299 pcs ₹357 · 300-599 pcs ₹355 · 600+ pcs ₹351.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Super Combed Cotton | Single pique knit | 240 GSM | Enhanced fabric stability",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Royal Blue",
+    "hex": "#3f79b5"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     404,
+     360,
+     357,
+     355,
+     351
+    ]
+   }
+  ],
+  "images": [
+   "22-super-combed-polo-1.jpg",
+   "22-super-combed-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-23",
+  "name": "Revive Recycled Polo T-Shirt",
+  "slug": "wholesale-revive-recycled-polo-t-shirt",
+  "group": "Polo",
+  "description": "Revive Recycled Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\nRecycled Poly Cotton | 240 GSM | Crafted from recycled PET bottles. Eco-friendly, sustainable choice.\n\nAlso made to order (cut & stitch): Grey Htr, Dark Grey Htr, Black Htr, Navy Blue, Yellow, Sky Blue, Beige, Red, Maroon, Bottle Green.\n\nBulk price per piece, GST included — 1–49 pcs ₹357 · 50-149 pcs ₹318 · 150-299 pcs ₹315 · 300-599 pcs ₹314 · 600+ pcs ₹310.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "Recycled Poly Cotton | 240 GSM | Crafted from recycled PET bottles. Eco-friendly, sustainable choice",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     357,
+     318,
+     315,
+     314,
+     310
+    ]
+   }
+  ],
+  "images": [
+   "23-revive-polo-1.jpg",
+   "23-revive-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-24",
+  "name": "Evercool Workwear Polo T-Shirt",
+  "slug": "wholesale-evercool-workwear-polo-t-shirt",
+  "group": "Polo",
+  "description": "Evercool Workwear Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n70% Cotton 30% Polyester | 220 GSM | Dual blend: cotton inside, polyester outside. Workwear & uniform expert.\n\nBulk price per piece, GST included — 1–49 pcs ₹505 · 50-149 pcs ₹450 · 150-299 pcs ₹445 · 300-599 pcs ₹443 · 600+ pcs ₹439.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "70% Cotton 30% Polyester | 220 GSM | Dual blend: cotton inside, polyester outside. Workwear & uniform expert",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "True Navy Blue",
+    "hex": "#302f4b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     505,
+     450,
+     445,
+     443,
+     439
+    ]
+   }
+  ],
+  "images": [
+   "24-evercool-polo-1.jpg",
+   "24-evercool-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-25",
+  "name": "Tiptop Tipping Polo T-Shirt",
+  "slug": "wholesale-tiptop-tipping-polo-t-shirt",
+  "group": "Polo",
+  "description": "Tiptop Tipping Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit | Contrast tipping on collar & sleeves.\n\nBulk price per piece, GST included — S-2XL: 1–49 pcs ₹470 · 50-149 pcs ₹420 · 150-299 pcs ₹415 · 300-599 pcs ₹413 · 600+ pcs ₹408 | 3XL: 1–49 pcs ₹500 · 50-149 pcs ₹452 · 150-299 pcs ₹449 · 300-599 pcs ₹448 · 600+ pcs ₹446.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Cotton | Premium corporate fashion | 240 GSM | Single pique knit | Contrast tipping on collar & sleeves",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\" | 3XL.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Umber (White Tipping)",
+    "hex": "#a77752"
+   },
+   {
+    "name": "Petrol Blue (Yellow Tipping)",
+    "hex": "#23607c"
+   },
+   {
+    "name": "Olive Green (White Tipping)",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Black (White Tipping)",
+    "hex": "#010101"
+   },
+   {
+    "name": "Grey Htr (Black Tipping)",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Royal Blue (White Tipping)",
+    "hex": "#3f79b5"
+   },
+   {
+    "name": "Old Navy (White Tipping)",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "White (Royal Blue Tipping)",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "prices": [
+     470,
+     420,
+     415,
+     413,
+     408
+    ]
+   },
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     500,
+     452,
+     449,
+     448,
+     446
+    ]
+   }
+  ],
+  "images": [
+   "25-tiptop-polo-1.jpg",
+   "25-tiptop-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-26",
+  "name": "Snowsoft Fleece Pullover Hoodie",
+  "slug": "wholesale-snowsoft-fleece-pullover-hoodie",
+  "group": "Winterwear",
+  "description": "Snowsoft Fleece Pullover Hoodie — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm.\n\nWinter season: ready stock only from September to January.\n\nBulk price per piece, GST included — 1–49 pcs ₹698 · 50-149 pcs ₹623 · 150-299 pcs ₹616 · 300-599 pcs ₹613 · 600+ pcs ₹606.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm",
+  "fit": "Sizes: S 40\" | M 42\" | L 44\" | XL 46\" | 2XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Cafe",
+    "hex": "#a47b5b"
+   },
+   {
+    "name": "Baby Blue",
+    "hex": "#88c1e5"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     698,
+     623,
+     616,
+     613,
+     606
+    ]
+   }
+  ],
+  "images": [
+   "26-snowsoft-hoodie-1.jpg",
+   "26-snowsoft-hoodie-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-27",
+  "name": "Purechill 350 GSM Pullover Hoodie",
+  "slug": "wholesale-purechill-350-gsm-pullover-hoodie",
+  "group": "Winterwear",
+  "description": "Purechill 350 GSM Pullover Hoodie — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n60% Cotton 40% Polyester | 350 GSM | 3-thread crossed loop knit terry. Superior warmth with smooth inner surface.\n\nOnly samples available right now. Off-White, Navy Blue and Olive Green made to order (MOQ 400 pcs for special shades).\n\nBulk price per piece, GST included — S-2XL: 1–49 pcs ₹853 · 50-149 pcs ₹760 · 150-299 pcs ₹752 · 300-599 pcs ₹749 · 600+ pcs ₹740 | 3XL: 1–49 pcs ₹887 · 50-149 pcs ₹792 · 150-299 pcs ₹782 · 300-599 pcs ₹779 · 600+ pcs ₹770.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "60% Cotton 40% Polyester | 350 GSM | 3-thread crossed loop knit terry. Superior warmth with smooth inner surface",
+  "fit": "Sizes: S 40\" | M 42\" | L 44\" | XL 46\" | 2XL 48\" | 3XL 50\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL",
+   "3XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "S",
+     "M",
+     "L",
+     "XL",
+     "XXL"
+    ],
+    "prices": [
+     853,
+     760,
+     752,
+     749,
+     740
+    ]
+   },
+   {
+    "sizes": [
+     "3XL"
+    ],
+    "prices": [
+     887,
+     792,
+     782,
+     779,
+     770
+    ]
+   }
+  ],
+  "images": [
+   "27-purechill-hoodie-1.jpg",
+   "27-purechill-hoodie-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-28",
+  "name": "Snowsoft Fleece Crewneck Sweatshirt",
+  "slug": "wholesale-snowsoft-fleece-crewneck-sweatshirt",
+  "group": "Winterwear",
+  "description": "Snowsoft Fleece Crewneck Sweatshirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm.\n\nBulk price per piece, GST included — 1–49 pcs ₹575 · 50-149 pcs ₹513 · 150-299 pcs ₹507 · 300-599 pcs ₹505 · 600+ pcs ₹500.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm",
+  "fit": "Sizes: S 40\" | M 42\" | L 44\" | XL 46\" | 2XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     575,
+     513,
+     507,
+     505,
+     500
+    ]
+   }
+  ],
+  "images": [
+   "28-snowsoft-sweatshirt-1.jpg",
+   "28-snowsoft-sweatshirt-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-29",
+  "name": "Snowsoft Fleece Full Zip Hoodie",
+  "slug": "wholesale-snowsoft-fleece-full-zip-hoodie",
+  "group": "Winterwear",
+  "description": "Snowsoft Fleece Full Zip Hoodie — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm.\n\nAlso made to order (cut & stitch): White, Cafe, Baby Blue, Yellow, Olive Green, Maroon, Red.\n\nBulk price per piece, GST included — 1–49 pcs ₹752 · 50-149 pcs ₹671 · 150-299 pcs ₹664 · 300-599 pcs ₹660 · 600+ pcs ₹652.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm",
+  "fit": "Sizes: S 40\" | M 42\" | L 44\" | XL 46\" | 2XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     752,
+     671,
+     664,
+     660,
+     652
+    ]
+   }
+  ],
+  "images": [
+   "29-snowsoft-zip-hoodie-1.jpg",
+   "29-snowsoft-zip-hoodie-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-30",
+  "name": "Terrysoft French Terry Full Zip Jacket",
+  "slug": "wholesale-terrysoft-french-terry-full-zip-jacket",
+  "group": "Winterwear",
+  "description": "Terrysoft French Terry Full Zip Jacket — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Enhanced fabric stability.\n\nBulk price per piece, GST included — 1–49 pcs ₹699 · 50-149 pcs ₹624 · 150-299 pcs ₹616 · 300-599 pcs ₹614 · 600+ pcs ₹607.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Enhanced fabric stability",
+  "fit": "Sizes: S 40\" | M 42\" | L 44\" | XL 46\" | 2XL 48\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "True Navy",
+    "hex": "#42415b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     699,
+     624,
+     616,
+     614,
+     607
+    ]
+   }
+  ],
+  "images": [
+   "30-terrysoft-zip-jacket-1.jpg",
+   "30-terrysoft-zip-jacket-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-31",
+  "name": "Basics 180 Oversized T-Shirt",
+  "slug": "wholesale-basics-180-oversized-t-shirt",
+  "group": "Oversized",
+  "description": "Basics 180 Oversized T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Combed Cotton | Bio wash | 180 GSM | Soft hand feel | Relaxed oversized fit.\n\nBulk price per piece, GST included — 1–49 pcs ₹301 · 50-149 pcs ₹269 · 150-299 pcs ₹266 · 300-599 pcs ₹265 · 600+ pcs ₹261.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Combed Cotton | Bio wash | 180 GSM | Soft hand feel | Relaxed oversized fit",
+  "fit": "Sizes: S 42\" | M 44\" | L 46\" | XL 48\" | 2XL 50\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Taupe",
+    "hex": "#b49f90"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     301,
+     269,
+     266,
+     265,
+     261
+    ]
+   }
+  ],
+  "images": [
+   "31-basics180-oversized-1.jpg",
+   "31-basics180-oversized-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-32",
+  "name": "Heavy Duty 220 GSM Oversized T-Shirt",
+  "slug": "wholesale-heavy-duty-220-gsm-oversized-t-shirt",
+  "group": "Oversized",
+  "description": "Heavy Duty 220 GSM Oversized T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 220 GSM | Durable & strong | Relaxed oversized fit.\n\nBulk price per piece, GST included — 1–49 pcs ₹344 · 50-149 pcs ₹308 · 150-299 pcs ₹303 · 300-599 pcs ₹302 · 600+ pcs ₹299.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 220 GSM | Durable & strong | Relaxed oversized fit",
+  "fit": "Sizes: S 42\" | M 44\" | L 46\" | XL 48\" | 2XL 50\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Midnight Blue",
+    "hex": "#0e2a4b"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Taupe",
+    "hex": "#b49f90"
+   },
+   {
+    "name": "Off-White",
+    "hex": "#f6f4e6"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Cyan",
+    "hex": "#6fc4d3"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     344,
+     308,
+     303,
+     302,
+     299
+    ]
+   }
+  ],
+  "images": [
+   "32-heavyduty-oversized-1.jpg",
+   "32-heavyduty-oversized-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-33",
+  "name": "Streetees 240 GSM Oversized T-Shirt",
+  "slug": "wholesale-streetees-240-gsm-oversized-t-shirt",
+  "group": "Oversized",
+  "description": "Streetees 240 GSM Oversized T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 240 GSM | Freedom fit | Relaxed oversized fit.\n\nBulk price per piece, GST included — 1–49 pcs ₹403 · 50-149 pcs ₹360 · 150-299 pcs ₹356 · 300-599 pcs ₹354 · 600+ pcs ₹350.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 240 GSM | Freedom fit | Relaxed oversized fit",
+  "fit": "Sizes: S 42\" | M 44\" | L 46\" | XL 48\" | 2XL 50\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Off-White",
+    "hex": "#f6f4e6"
+   },
+   {
+    "name": "Cool Grey",
+    "hex": "#63676b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     403,
+     360,
+     356,
+     354,
+     350
+    ]
+   }
+  ],
+  "images": [
+   "33-streetees-oversized-1.jpg",
+   "33-streetees-oversized-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-34",
+  "name": "Terrysoft French Terry Oversized T-Shirt",
+  "slug": "wholesale-terrysoft-french-terry-oversized-t-shirt",
+  "group": "Oversized",
+  "description": "Terrysoft French Terry Oversized T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Enhanced fabric stability.\n\nBulk price per piece, GST included — 1–49 pcs ₹387 · 50-149 pcs ₹345 · 150-299 pcs ₹341 · 300-599 pcs ₹340 · 600+ pcs ₹336.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Enhanced fabric stability",
+  "fit": "Sizes: S 42\" | M 44\" | L 46\" | XL 48\" | 2XL 50\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Pumpkin",
+    "hex": "#e47a52"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Dessert",
+    "hex": "#c7b596"
+   },
+   {
+    "name": "Air Blue",
+    "hex": "#91b4d3"
+   },
+   {
+    "name": "Vivid Orange",
+    "hex": "#de5325"
+   },
+   {
+    "name": "Georgia Peach",
+    "hex": "#e56a6a"
+   },
+   {
+    "name": "Peacock Blue",
+    "hex": "#458992"
+   },
+   {
+    "name": "Lagoon Blue",
+    "hex": "#62b4ab"
+   },
+   {
+    "name": "Rose Mist",
+    "hex": "#c580a5"
+   },
+   {
+    "name": "Green",
+    "hex": "#686d57"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     387,
+     345,
+     341,
+     340,
+     336
+    ]
+   }
+  ],
+  "images": [
+   "34-terrysoft-oversized-1.jpg",
+   "34-terrysoft-oversized-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-35",
+  "name": "Optiq Garment Dyed Acid Wash Oversized T-Shirt",
+  "slug": "wholesale-optiq-garment-dyed-acid-wash-oversized-t-shirt",
+  "group": "Oversized",
+  "description": "Optiq Garment Dyed Acid Wash Oversized T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 240 GSM | Single jersey knit | Garment washed, pre-shrunk, shrink resistant.\n\nBulk price per piece, GST included — 1–49 pcs ₹486 · 50-149 pcs ₹434 · 150-299 pcs ₹428 · 300-599 pcs ₹427 · 600+ pcs ₹422.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 240 GSM | Single jersey knit | Garment washed, pre-shrunk, shrink resistant",
+  "fit": "Sizes: S 42\" | M 44\" | L 46\" | XL 48\" | 2XL 50\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Sky Blue",
+    "hex": "#9fd3e8"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     486,
+     434,
+     428,
+     427,
+     422
+    ]
+   }
+  ],
+  "images": [
+   "35-optiq-garment-dyed-1.jpg",
+   "35-optiq-garment-dyed-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-36",
+  "name": "Basics 160 Men's V-Neck T-Shirt",
+  "slug": "wholesale-basics-160-men-s-v-neck-t-shirt",
+  "group": "V-Neck",
+  "description": "Basics 160 Men's V-Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 1–49 pcs ₹280 · 50-149 pcs ₹250 · 150-299 pcs ₹247 · 300-599 pcs ₹246 · 600+ pcs ₹244.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     280,
+     250,
+     247,
+     246,
+     244
+    ]
+   }
+  ],
+  "images": [
+   "36-basics160-vneck-1.jpg",
+   "36-basics160-vneck-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-37",
+  "name": "Platinum 180 Men's Full Sleeve T-Shirt",
+  "slug": "wholesale-platinum-180-men-s-full-sleeve-t-shirt",
+  "group": "Full Sleeve",
+  "description": "Platinum 180 Men's Full Sleeve T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 180 GSM | Extra soft long-staple cotton, anti-microbial treated.\n\nBulk price per piece, GST included — 1–49 pcs ₹337 · 50-149 pcs ₹300 · 150-299 pcs ₹297 · 300-599 pcs ₹296 · 600+ pcs ₹293.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 180 GSM | Extra soft long-staple cotton, anti-microbial treated",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Maroon",
+    "hex": "#5d2734"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Royal Blue",
+    "hex": "#3f79b5"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     337,
+     300,
+     297,
+     296,
+     293
+    ]
+   }
+  ],
+  "images": [
+   "37-platinum-full-sleeve-1.jpg",
+   "37-platinum-full-sleeve-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-38",
+  "name": "Basics 160 Raglan Half Sleeve T-Shirt",
+  "slug": "wholesale-basics-160-raglan-half-sleeve-t-shirt",
+  "group": "Raglan",
+  "description": "Basics 160 Raglan Half Sleeve T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel | Two-tone raglan sleeves.\n\nBulk price per piece, GST included — 1–49 pcs ₹286 · 50-149 pcs ₹255 · 150-299 pcs ₹252 · 300-599 pcs ₹251 · 600+ pcs ₹248.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel | Two-tone raglan sleeves",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "White / Cardinal Htr",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Grey / Black",
+    "hex": "#c9cacb"
+   },
+   {
+    "name": "White / Black",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Grey / Navy Htr",
+    "hex": "#c9cacb"
+   },
+   {
+    "name": "Yellow / Navy Htr",
+    "hex": "#fdd700"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     286,
+     255,
+     252,
+     251,
+     248
+    ]
+   }
+  ],
+  "images": [
+   "38-raglan-half-1.jpg",
+   "38-raglan-half-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-39",
+  "name": "Basics 180 Raglan Full Sleeve T-Shirt",
+  "slug": "wholesale-basics-180-raglan-full-sleeve-t-shirt",
+  "group": "Raglan",
+  "description": "Basics 180 Raglan Full Sleeve T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Combed Cotton | Bio wash | 180 GSM | Soft hand feel | Two-tone raglan sleeves.\n\nBulk price per piece, GST included — 1–49 pcs ₹344 · 50-149 pcs ₹308 · 150-299 pcs ₹303 · 300-599 pcs ₹302 · 600+ pcs ₹299.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Combed Cotton | Bio wash | 180 GSM | Soft hand feel | Two-tone raglan sleeves",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Grey / Black",
+    "hex": "#c9cacb"
+   },
+   {
+    "name": "White / Black",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     344,
+     308,
+     303,
+     302,
+     299
+    ]
+   }
+  ],
+  "images": [
+   "39-raglan-full-1.jpg",
+   "39-raglan-full-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-40",
+  "name": "Element Men's Henley Half Sleeve T-Shirt",
+  "slug": "wholesale-element-men-s-henley-half-sleeve-t-shirt",
+  "group": "Henley",
+  "description": "Element Men's Henley Half Sleeve T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 240 GSM | Shrink resistant.\n\nBulk price per piece, GST included — 1–49 pcs ₹404 · 50-149 pcs ₹360 · 150-299 pcs ₹357 · 300-599 pcs ₹355 · 600+ pcs ₹351.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 240 GSM | Shrink resistant",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     404,
+     360,
+     357,
+     355,
+     351
+    ]
+   }
+  ],
+  "images": [
+   "40-element-henley-1.jpg",
+   "40-element-henley-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-41",
+  "name": "Terrysoft Men's Sweat Shorts",
+  "slug": "wholesale-terrysoft-men-s-sweat-shorts",
+  "group": "Bottoms",
+  "description": "Terrysoft Men's Sweat Shorts — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 250 GSM | French terry | One side zipper pocket, one side open pocket.\n\nBulk price per piece, GST included — 1–49 pcs ₹392 · 50-149 pcs ₹350 · 150-299 pcs ₹345 · 300-599 pcs ₹343 · 600+ pcs ₹340.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 250 GSM | French terry | One side zipper pocket, one side open pocket",
+  "fit": "Sizes: Waist S 30\" | M 32\" | L 34\" | XL 36\" | 2XL 38\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Sage Green",
+    "hex": "#68c5af"
+   },
+   {
+    "name": "Green",
+    "hex": "#686d57"
+   },
+   {
+    "name": "Smoky Blue",
+    "hex": "#3d6185"
+   },
+   {
+    "name": "Dessert",
+    "hex": "#c7b596"
+   },
+   {
+    "name": "Air Blue",
+    "hex": "#91b4d3"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     392,
+     350,
+     345,
+     343,
+     340
+    ]
+   }
+  ],
+  "images": [
+   "41-terrysoft-shorts-1.jpg",
+   "41-terrysoft-shorts-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-42",
+  "name": "Terrysoft Men's Sweat Joggers",
+  "slug": "wholesale-terrysoft-men-s-sweat-joggers",
+  "group": "Bottoms",
+  "description": "Terrysoft Men's Sweat Joggers — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 250 GSM | French terry, rib cuff | One side zipper pocket, one side open pocket, back pocket.\n\nBulk price per piece, GST included — 1–49 pcs ₹590 · 50-149 pcs ₹526 · 150-299 pcs ₹521 · 300-599 pcs ₹518 · 600+ pcs ₹512.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 250 GSM | French terry, rib cuff | One side zipper pocket, one side open pocket, back pocket",
+  "fit": "Sizes: Waist S 30\" | M 32\" | L 34\" | XL 36\" | 2XL 38\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Sage Green",
+    "hex": "#68c5af"
+   },
+   {
+    "name": "Pear Sorbet",
+    "hex": "#f0e7bf"
+   },
+   {
+    "name": "Cafe",
+    "hex": "#a47b5b"
+   },
+   {
+    "name": "Green",
+    "hex": "#686d57"
+   },
+   {
+    "name": "Smoky Blue",
+    "hex": "#3d6185"
+   },
+   {
+    "name": "Dessert",
+    "hex": "#c7b596"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     590,
+     526,
+     521,
+     518,
+     512
+    ]
+   }
+  ],
+  "images": [
+   "42-terrysoft-joggers-1.jpg",
+   "42-terrysoft-joggers-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-43",
+  "name": "Terrysoft Men's Straight Fit Sweatpants",
+  "slug": "wholesale-terrysoft-men-s-straight-fit-sweatpants",
+  "group": "Bottoms",
+  "description": "Terrysoft Men's Straight Fit Sweatpants — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Open hem bottom, straight fit.\n\nBulk price per piece, GST included — 1–49 pcs ₹590 · 50-149 pcs ₹526 · 150-299 pcs ₹521 · 300-599 pcs ₹518 · 600+ pcs ₹512.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Open hem bottom, straight fit",
+  "fit": "Sizes: Waist S 30\" | M 32\" | L 34\" | XL 36\" | 2XL 38\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Dessert",
+    "hex": "#c7b596"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     590,
+     526,
+     521,
+     518,
+     512
+    ]
+   }
+  ],
+  "images": [
+   "43-terrysoft-sweatpants-1.jpg",
+   "43-terrysoft-sweatpants-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-44",
+  "name": "Basics 160 Infant T-Shirt (0-12 Months)",
+  "slug": "wholesale-basics-160-infant-t-shirt-0-12-months",
+  "group": "Kids",
+  "description": "Basics 160 Infant T-Shirt (0-12 Months) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Breathable | Snap buttons on shoulders.\n\nBulk price per piece, GST included — 1–49 pcs ₹168 · 50-149 pcs ₹150 · 150-299 pcs ₹148 · 300-599 pcs ₹147 · 600+ pcs ₹146.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Breathable | Snap buttons on shoulders",
+  "fit": "Sizes: 0-5 Months | 6-12 Months.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "0-5M",
+   "6-12M"
+  ],
+  "colors": [
+   {
+    "name": "Mint",
+    "hex": "#b0d7c1"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Teal",
+    "hex": "#059991"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   },
+   {
+    "name": "Sky Blue",
+    "hex": "#9fd3e8"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     168,
+     150,
+     148,
+     147,
+     146
+    ]
+   }
+  ],
+  "images": [
+   "44-infant-tee-1.jpg",
+   "44-infant-tee-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-45",
+  "name": "Basics 160 Toddler T-Shirt (1-6 Years)",
+  "slug": "wholesale-basics-160-toddler-t-shirt-1-6-years",
+  "group": "Kids",
+  "description": "Basics 160 Toddler T-Shirt (1-6 Years) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 1–49 pcs ₹180 · 50-149 pcs ₹161 · 150-299 pcs ₹159 · 300-599 pcs ₹158 · 600+ pcs ₹155.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel",
+  "fit": "Sizes: 1-2Y 22\" | 3-4Y 24\" | 5-6Y 26\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "1-2Y",
+   "3-4Y",
+   "5-6Y"
+  ],
+  "colors": [
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Teal",
+    "hex": "#059991"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   },
+   {
+    "name": "Mint",
+    "hex": "#b0d7c1"
+   },
+   {
+    "name": "Sky Blue",
+    "hex": "#9fd3e8"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Royal Blue",
+    "hex": "#3f79b5"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     180,
+     161,
+     159,
+     158,
+     155
+    ]
+   }
+  ],
+  "images": [
+   "45-toddler-tee-1.jpg",
+   "45-toddler-tee-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-46",
+  "name": "Basics 160 Kids T-Shirt (7-14 Years)",
+  "slug": "wholesale-basics-160-kids-t-shirt-7-14-years",
+  "group": "Kids",
+  "description": "Basics 160 Kids T-Shirt (7-14 Years) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Lightweight.\n\nBulk price per piece, GST included — 1–49 pcs ₹206 · 50-149 pcs ₹184 · 150-299 pcs ₹182 · 300-599 pcs ₹181 · 600+ pcs ₹179.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Lightweight",
+  "fit": "Sizes: 7-8Y 28\" | 9-10Y 30\" | 11-12Y 32\" | 13-14Y 34\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "7-8Y",
+   "9-10Y",
+   "11-12Y",
+   "13-14Y"
+  ],
+  "colors": [
+   {
+    "name": "Royal Blue",
+    "hex": "#3f79b5"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Teal",
+    "hex": "#059991"
+   },
+   {
+    "name": "Soft Pink",
+    "hex": "#f2cede"
+   },
+   {
+    "name": "Mint",
+    "hex": "#b0d7c1"
+   },
+   {
+    "name": "Sky Blue",
+    "hex": "#9fd3e8"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     206,
+     184,
+     182,
+     181,
+     179
+    ]
+   }
+  ],
+  "images": [
+   "46-kids-tee-1.jpg",
+   "46-kids-tee-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-47",
+  "name": "Basics 180 Kids Full Sleeve T-Shirt",
+  "slug": "wholesale-basics-180-kids-full-sleeve-t-shirt",
+  "group": "Kids",
+  "description": "Basics 180 Kids Full Sleeve T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 180 GSM | Breathable.\n\nBulk price per piece, GST included — 1–49 pcs ₹223 · 50-149 pcs ₹198 · 150-299 pcs ₹196 · 300-599 pcs ₹195 · 600+ pcs ₹193.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 180 GSM | Breathable",
+  "fit": "Sizes: 1-2Y | 3-4Y | 5-6Y | 7-8Y | 9-10Y | 11-12Y.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "1-2Y",
+   "3-4Y",
+   "5-6Y",
+   "7-8Y",
+   "9-10Y",
+   "11-12Y"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Kiwi Green",
+    "hex": "#b7d4a1"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     223,
+     198,
+     196,
+     195,
+     193
+    ]
+   }
+  ],
+  "images": [
+   "47-kids-full-sleeve-1.jpg",
+   "47-kids-full-sleeve-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-48",
+  "name": "Basics 160 Kids Tank Top",
+  "slug": "wholesale-basics-160-kids-tank-top",
+  "group": "Kids",
+  "description": "Basics 160 Kids Tank Top — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Breathable.\n\nBulk price per piece, GST included — 1–49 pcs ₹176 · 50-149 pcs ₹158 · 150-299 pcs ₹155 · 300-599 pcs ₹155 · 600+ pcs ₹153.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Breathable",
+  "fit": "Sizes: 3-4Y | 5-6Y | 7-8Y | 9-10Y | 11-12Y | 13-14Y.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "3-4Y",
+   "5-6Y",
+   "7-8Y",
+   "9-10Y",
+   "11-12Y",
+   "13-14Y"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Teal",
+    "hex": "#059991"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     176,
+     158,
+     155,
+     155,
+     153
+    ]
+   }
+  ],
+  "images": [
+   "48-kids-tank-top-1.jpg",
+   "48-kids-tank-top-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-49",
+  "name": "Basics 180 Kids Cord Set (Top + Shorts)",
+  "slug": "wholesale-basics-180-kids-cord-set-top-shorts",
+  "group": "Kids",
+  "description": "Basics 180 Kids Cord Set (Top + Shorts) — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 180 GSM | Breathable | Matching top and bottom.\n\nBulk price per piece, GST included — 1–49 pcs ₹344 · 50-149 pcs ₹308 · 150-299 pcs ₹303 · 300-599 pcs ₹302 · 600+ pcs ₹299.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 180 GSM | Breathable | Matching top and bottom",
+  "fit": "Sizes: 1-2Y | 3-4Y | 5-6Y | 7-8Y | 9-10Y | 11-12Y | 13-14Y.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "1-2Y",
+   "3-4Y",
+   "5-6Y",
+   "7-8Y",
+   "9-10Y",
+   "11-12Y",
+   "13-14Y"
+  ],
+  "colors": [
+   {
+    "name": "Kiwi Green",
+    "hex": "#b7d4a1"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Tangerine",
+    "hex": "#e68027"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     344,
+     308,
+     303,
+     302,
+     299
+    ]
+   }
+  ],
+  "images": [
+   "49-kids-cord-set-1.jpg",
+   "49-kids-cord-set-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-50",
+  "name": "Kids Polo T-Shirt",
+  "slug": "wholesale-kids-polo-t-shirt",
+  "group": "Kids",
+  "description": "Kids Polo T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 240 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 1-6 Yrs: 1–49 pcs ₹294 · 50-149 pcs ₹263 · 150-299 pcs ₹259 · 300-599 pcs ₹258 · 600+ pcs ₹255 | 7-14 Yrs: 1–49 pcs ₹331 · 50-149 pcs ₹295 · 150-299 pcs ₹292 · 300-599 pcs ₹291 · 600+ pcs ₹287.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 240 GSM | Soft hand feel",
+  "fit": "Sizes: 1-2Y | 3-4Y | 5-6Y | 7-8Y | 9-10Y | 11-12Y | 13-14Y.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "1-2Y",
+   "3-4Y",
+   "5-6Y",
+   "7-8Y",
+   "9-10Y",
+   "11-12Y",
+   "13-14Y"
+  ],
+  "colors": [
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Ocean Blue",
+    "hex": "#82bade"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [
+     "1-2Y",
+     "3-4Y",
+     "5-6Y"
+    ],
+    "prices": [
+     294,
+     263,
+     259,
+     258,
+     255
+    ]
+   },
+   {
+    "sizes": [
+     "7-8Y",
+     "9-10Y",
+     "11-12Y",
+     "13-14Y"
+    ],
+    "prices": [
+     331,
+     295,
+     292,
+     291,
+     287
+    ]
+   }
+  ],
+  "images": [
+   "50-kids-polo-1.jpg",
+   "50-kids-polo-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-51",
+  "name": "Snowsoft Kids Fleece Hoodie",
+  "slug": "wholesale-snowsoft-kids-fleece-hoodie",
+  "group": "Kids",
+  "description": "Snowsoft Kids Fleece Hoodie — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm.\n\nWinter season: ready stock only from September to January.\n\nBulk price per piece, GST included — 1–49 pcs ₹492 · 50-149 pcs ₹439 · 150-299 pcs ₹435 · 300-599 pcs ₹433 · 600+ pcs ₹427.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm",
+  "fit": "Sizes: 1-2Y | 3-4Y | 5-6Y | 7-8Y | 9-10Y | 11-12Y | 13-14Y.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "1-2Y",
+   "3-4Y",
+   "5-6Y",
+   "7-8Y",
+   "9-10Y",
+   "11-12Y",
+   "13-14Y"
+  ],
+  "colors": [
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     492,
+     439,
+     435,
+     433,
+     427
+    ]
+   }
+  ],
+  "images": [
+   "51-kids-hoodie-1.jpg",
+   "51-kids-hoodie-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-52",
+  "name": "Snowsoft Kids Fleece Zipper Hoodie",
+  "slug": "wholesale-snowsoft-kids-fleece-zipper-hoodie",
+  "group": "Kids",
+  "description": "Snowsoft Kids Fleece Zipper Hoodie — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm.\n\nWinter season: ready stock only from September to January.\n\nBulk price per piece, GST included — 1–49 pcs ₹559 · 50-149 pcs ₹499 · 150-299 pcs ₹492 · 300-599 pcs ₹490 · 600+ pcs ₹485.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 280-300 GSM | Loop knit fleece, brushed inside | Keeps you warm",
+  "fit": "Sizes: 1-2Y | 3-4Y | 5-6Y | 7-8Y | 9-10Y | 11-12Y | 13-14Y.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "1-2Y",
+   "3-4Y",
+   "5-6Y",
+   "7-8Y",
+   "9-10Y",
+   "11-12Y",
+   "13-14Y"
+  ],
+  "colors": [
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     559,
+     499,
+     492,
+     490,
+     485
+    ]
+   }
+  ],
+  "images": [
+   "52-kids-zip-hoodie-1.jpg",
+   "52-kids-zip-hoodie-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-53",
+  "name": "Terrysoft Kids Joggers",
+  "slug": "wholesale-terrysoft-kids-joggers",
+  "group": "Kids",
+  "description": "Terrysoft Kids Joggers — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Two side open pockets.\n\nBulk price per piece, GST included — 1–49 pcs ₹357 · 50-149 pcs ₹318 · 150-299 pcs ₹315 · 300-599 pcs ₹314 · 600+ pcs ₹310.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 250 GSM | French terry | Two side open pockets",
+  "fit": "Sizes: 1-2Y | 3-4Y | 5-6Y | 7-8Y | 9-10Y | 11-12Y | 13-14Y.",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "1-2Y",
+   "3-4Y",
+   "5-6Y",
+   "7-8Y",
+   "9-10Y",
+   "11-12Y",
+   "13-14Y"
+  ],
+  "colors": [
+   {
+    "name": "Sage Green",
+    "hex": "#68c5af"
+   },
+   {
+    "name": "Pear Sorbet",
+    "hex": "#f0e7bf"
+   },
+   {
+    "name": "Cafe",
+    "hex": "#a47b5b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     357,
+     318,
+     315,
+     314,
+     310
+    ]
+   }
+  ],
+  "images": [
+   "53-kids-joggers-1.jpg",
+   "53-kids-joggers-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-54",
+  "name": "Basics 160 Women's Round Neck T-Shirt",
+  "slug": "wholesale-basics-160-women-s-round-neck-t-shirt",
+  "group": "Women",
+  "description": "Basics 160 Women's Round Neck T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 1–49 pcs ₹277 · 50-149 pcs ₹247 · 150-299 pcs ₹245 · 300-599 pcs ₹244 · 600+ pcs ₹240.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel",
+  "fit": "Sizes: XS 33\" | S 35\" | M 37\" | L 39\" | XL 41\" | 2XL 43\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Pink",
+    "hex": "#e87ca2"
+   },
+   {
+    "name": "Purple",
+    "hex": "#5d4789"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Mint",
+    "hex": "#b0d7c1"
+   },
+   {
+    "name": "Ocean Blue",
+    "hex": "#82bade"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     277,
+     247,
+     245,
+     244,
+     240
+    ]
+   }
+  ],
+  "images": [
+   "54-womens-rn-1.jpg",
+   "54-womens-rn-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-55",
+  "name": "Basics 160 Women's Crop Top",
+  "slug": "wholesale-basics-160-women-s-crop-top",
+  "group": "Women",
+  "description": "Basics 160 Women's Crop Top — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel.\n\nBulk price per piece, GST included — 1–49 pcs ₹236 · 50-149 pcs ₹211 · 150-299 pcs ₹208 · 300-599 pcs ₹208 · 600+ pcs ₹205.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 160 GSM | Soft hand feel",
+  "fit": "Sizes: XS 32\" | S 34\" | M 36\" | L 38\" | XL 40\" | 2XL 42\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Grey Htr",
+    "hex": "#b4b5b7"
+   },
+   {
+    "name": "Mint",
+    "hex": "#b0d7c1"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Lilac",
+    "hex": "#dcb3cb"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     236,
+     211,
+     208,
+     208,
+     205
+    ]
+   }
+  ],
+  "images": [
+   "55-womens-crop-top-1.jpg",
+   "55-womens-crop-top-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-56",
+  "name": "Snowsoft Women's Crop Hoodie",
+  "slug": "wholesale-snowsoft-women-s-crop-hoodie",
+  "group": "Women",
+  "description": "Snowsoft Women's Crop Hoodie — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Ring Spun Super Combed Cotton | 300 GSM | Loop knit fleece, brushed inside | Keeps you warm.\n\nWinter season: ready stock only from September to January.\n\nBulk price per piece, GST included — 1–49 pcs ₹539 · 50-149 pcs ₹481 · 150-299 pcs ₹475 · 300-599 pcs ₹473 · 600+ pcs ₹467.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Ring Spun Super Combed Cotton | 300 GSM | Loop knit fleece, brushed inside | Keeps you warm",
+  "fit": "Sizes: XS 32\" | S 34\" | M 36\" | L 38\" | XL 40\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#010101"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     539,
+     481,
+     475,
+     473,
+     467
+    ]
+   }
+  ],
+  "images": [
+   "56-womens-crop-hoodie-1.jpg",
+   "56-womens-crop-hoodie-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-57",
+  "name": "Promo Dry 140 Budget Event T-Shirt",
+  "slug": "wholesale-promo-dry-140-budget-event-t-shirt",
+  "group": "Event Essentials",
+  "description": "Promo Dry 140 Budget Event T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\nPolyester | 140 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement.\n\nSpecial shades available with MOQ.\n\nBulk price per piece, GST included — 1–49 pcs ₹137 · 50-149 pcs ₹122 · 150-299 pcs ₹121 · 300-599 pcs ₹120 · 600+ pcs ₹119.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "Polyester | 140 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Orange",
+    "hex": "#f89823"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     137,
+     122,
+     121,
+     120,
+     119
+    ]
+   }
+  ],
+  "images": [
+   "57-promo-dry-140-1.jpg",
+   "57-promo-dry-140-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-58",
+  "name": "Promo Dry 180 Budget Event T-Shirt",
+  "slug": "wholesale-promo-dry-180-budget-event-t-shirt",
+  "group": "Event Essentials",
+  "description": "Promo Dry 180 Budget Event T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\nPolyester | 180 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement.\n\nSpecial shades available with MOQ.\n\nBulk price per piece, GST included — 1–49 pcs ₹182 · 50-149 pcs ₹162 · 150-299 pcs ₹161 · 300-599 pcs ₹160 · 600+ pcs ₹158.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "Polyester | 180 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Orange",
+    "hex": "#f89823"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     182,
+     162,
+     161,
+     160,
+     158
+    ]
+   }
+  ],
+  "images": [
+   "58-promo-dry-180-1.jpg",
+   "58-promo-dry-180-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-59",
+  "name": "Promo Soft 160 Budget Event T-Shirt",
+  "slug": "wholesale-promo-soft-160-budget-event-t-shirt",
+  "group": "Event Essentials",
+  "description": "Promo Soft 160 Budget Event T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\n100% Cotton | 160 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement.\n\nSpecial shades available with MOQ.\n\nBulk price per piece, GST included — 1–49 pcs ₹193 · 50-149 pcs ₹172 · 150-299 pcs ₹170 · 300-599 pcs ₹170 · 600+ pcs ₹168.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "100% Cotton | 160 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Orange",
+    "hex": "#f89823"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     193,
+     172,
+     170,
+     170,
+     168
+    ]
+   }
+  ],
+  "images": [
+   "59-promo-soft-160-1.jpg",
+   "59-promo-soft-160-2.jpg"
+  ]
+ },
+ {
+  "code": "JIVE-60",
+  "name": "Promo Soft 180 Budget Event T-Shirt",
+  "slug": "wholesale-promo-soft-180-budget-event-t-shirt",
+  "group": "Event Essentials",
+  "description": "Promo Soft 180 Budget Event T-Shirt — a plain blank (no print), made for printing, embroidery and private-label brands.\n\nPoly Cotton | 180 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement.\n\nSpecial shades available with MOQ.\n\nBulk price per piece, GST included — 1–49 pcs ₹210 · 50-149 pcs ₹187 · 150-299 pcs ₹185 · 300-599 pcs ₹185 · 600+ pcs ₹183.\n\nMix styles, colours and sizes: the bulk price is set by your total wholesale quantity in the cart.\n\nWholesale items are online payment only (no Cash on Delivery), non-returnable and non-refundable. Please check sizes and colours before ordering.",
+  "fabric": "Poly Cotton | 180 GSM | Lightweight and breathable. Cost-effective for large promotions and one-time events; suits basic branding, printing and logo placement",
+  "fit": "Sizes: S 38\" | M 40\" | L 42\" | XL 44\" | 2XL 46\".",
+  "care": "Machine wash cold, inside out, with similar colours. Do not bleach. Dry in shade.",
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "colors": [
+   {
+    "name": "White",
+    "hex": "#ffffff"
+   },
+   {
+    "name": "Black",
+    "hex": "#010101"
+   },
+   {
+    "name": "Red",
+    "hex": "#d02329"
+   },
+   {
+    "name": "Olive Green",
+    "hex": "#504b33"
+   },
+   {
+    "name": "Yellow",
+    "hex": "#fdd700"
+   },
+   {
+    "name": "Navy Blue",
+    "hex": "#2f2f4b"
+   },
+   {
+    "name": "Orange",
+    "hex": "#f89823"
+   }
+  ],
+  "bands": [
+   {
+    "sizes": [],
+    "prices": [
+     210,
+     187,
+     185,
+     185,
+     183
+    ]
+   }
+  ],
+  "images": [
+   "60-promo-soft-180-1.jpg",
+   "60-promo-soft-180-2.jpg"
+  ]
+ }
+]

@@ -1,27 +1,44 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useStore } from './StoreProvider';
 import Img from './Img';
 import { CloseIcon, MinusIcon, PlusIcon } from './Icons';
 import { inr, itemKey } from '@/lib/utils';
+import { BULK_LABELS, lineMax, nextTier, tierIndex, unitPrice } from '@/lib/wholesale';
 
 export function QtyStepper({ qty, max, onChange, small = false }: { qty: number; max: number; onChange: (n: number) => void; small?: boolean }) {
   const size = small ? 'h-8 w-8' : 'h-12 w-12';
+  const typeable = max > 10; // wholesale quantities: let people type 150 instead of tapping +
+  const [draft, setDraft] = useState(String(qty));
+  useEffect(() => setDraft(String(qty)), [qty]);
+  const commit = () => {
+    const n = Math.max(1, Math.min(max, Math.floor(Number(draft)) || 1));
+    setDraft(String(n));
+    if (n !== qty) onChange(n);
+  };
   return (
     <div className="inline-flex items-center border border-fog">
       <button type="button" onClick={() => onChange(qty - 1)} disabled={qty <= 1} aria-label="Decrease quantity" className={`${size} flex items-center justify-center disabled:opacity-30`}><MinusIcon className="h-3.5 w-3.5" /></button>
-      <span className={`${small ? 'w-7 text-[13px]' : 'w-10 text-[15px]'} text-center font-medium tabular-nums`} aria-live="polite">{qty}</span>
+      {typeable ? (
+        <input
+          type="number" inputMode="numeric" min={1} max={max} value={draft} aria-label="Quantity"
+          onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()}
+          className={`${small ? 'w-12 text-[13px]' : 'w-16 text-[15px]'} appearance-none bg-transparent text-center font-medium tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none`}
+        />
+      ) : (
+        <span className={`${small ? 'w-7 text-[13px]' : 'w-10 text-[15px]'} text-center font-medium tabular-nums`} aria-live="polite">{qty}</span>
+      )}
       <button type="button" onClick={() => onChange(qty + 1)} disabled={qty >= max} aria-label="Increase quantity" className={`${size} flex items-center justify-center disabled:opacity-30`}><PlusIcon className="h-3.5 w-3.5" /></button>
     </div>
   );
 }
 
 export default function CartDrawer({ freeShippingAbove = 0 }: { freeShippingAbove?: number }) {
-  const { cart, cartOpen, setCartOpen, cartSubtotal, cartCount, updateQty, removeItem } = useStore();
+  const { cart, cartOpen, setCartOpen, cartSubtotal, cartCount, wholesaleQty, updateQty, removeItem } = useStore();
   const pathname = usePathname();
 
   useEffect(() => setCartOpen(false), [pathname, setCartOpen]);
@@ -75,9 +92,10 @@ export default function CartDrawer({ freeShippingAbove = 0 }: { freeShippingAbov
                           <p className="mt-1 text-[12px] uppercase tracking-wider text-ash">{item.size} / {item.color}</p>
                           {item.stock === 0 && <p className="mt-1 text-[12px] font-medium text-red-700">Sold out — remove to continue</p>}
                           <div className="mt-auto flex items-end justify-between pt-3">
-                            <QtyStepper small qty={item.qty} max={Math.min(10, item.stock || 10)} onChange={(n) => updateQty(key, n)} />
+                            <QtyStepper small qty={item.qty} max={lineMax(item)} onChange={(n) => updateQty(key, n)} />
                             <div className="text-right">
-                              <p className="text-[14px] font-semibold tabular-nums">{inr(item.price * item.qty)}</p>
+                              <p className="text-[14px] font-semibold tabular-nums">{inr(unitPrice(item, wholesaleQty) * item.qty)}</p>
+                              {item.tiers && <p className="text-[11px] tabular-nums text-ash">{inr(unitPrice(item, wholesaleQty))} / pc</p>}
                               <button onClick={() => removeItem(key)} className="mt-1 text-[11px] uppercase tracking-wider text-ash underline underline-offset-4 hover:text-ink">Remove</button>
                             </div>
                           </div>
@@ -87,6 +105,7 @@ export default function CartDrawer({ freeShippingAbove = 0 }: { freeShippingAbov
                   })}
                 </ul>
                 <div className="shrink-0 border-t border-fog p-5">
+                  {wholesaleQty > 0 && <WholesaleNote qty={wholesaleQty} />}
                   <div className="mb-1 flex justify-between text-[15px] font-semibold"><span>Subtotal</span><span className="tabular-nums">{inr(cartSubtotal)}</span></div>
                   <p className="mb-4 text-[12px] text-ash">Shipping, discounts and taxes are calculated at checkout.</p>
                   <Link href="/checkout" className="btn w-full">Checkout</Link>
@@ -98,5 +117,17 @@ export default function CartDrawer({ freeShippingAbove = 0 }: { freeShippingAbov
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/** "You have 120 wholesale pcs — 150–299 pcs price at 30 more." */
+export function WholesaleNote({ qty }: { qty: number }) {
+  const next = nextTier(qty);
+  return (
+    <div className="mb-4 bg-mist px-3 py-2.5 text-[12px] leading-relaxed">
+      <p className="font-semibold">Wholesale: {qty} pcs · {BULK_LABELS[tierIndex(qty)]} price applied</p>
+      <p className="text-ash">{next ? `Add ${next.need} more wholesale pcs (any style, colour or size) for the ${next.label} price.` : 'You are on the best bulk price.'}</p>
+      <p className="mt-1 font-semibold">Wholesale items: online payment only (no COD), non-returnable and non-refundable.</p>
+    </div>
   );
 }

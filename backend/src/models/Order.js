@@ -23,6 +23,7 @@ const orderSchema = new mongoose.Schema(
         qty: { type: Number, required: true, min: 1 },
         price: { type: Number, required: true }, // unit price charged
         mrp: { type: Number, required: true },
+        wholesale: { type: Boolean, default: false }, // wholesale blank: no returns, no refunds
       },
     ],
     shippingAddress: { type: new mongoose.Schema(addressFields, { _id: false }), required: true },

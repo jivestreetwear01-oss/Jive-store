@@ -97,6 +97,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
           </button>
           <Link href="/shop-by-video" className={navLink} onMouseEnter={() => setMega(false)}>Shop by Video</Link>
           <Link href="/collections/best-sellers" className={navLink} onMouseEnter={() => setMega(false)}>Best Sellers</Link>
+          <Link href="/collections/wholesale-blanks" className={navLink} onMouseEnter={() => setMega(false)}>Wholesale</Link>
           <Link href="/about" className={navLink} onMouseEnter={() => setMega(false)}>About</Link>
           <Link href="/contact" className={navLink} onMouseEnter={() => setMega(false)}>Contact</Link>
         </nav>
@@ -200,7 +201,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
                     )}
                   </div>
                 ))}
-                {[['Best Sellers', '/collections/best-sellers'], ['Shop by Video', '/shop-by-video'], ['About', '/about'], ['Contact', '/contact']].map(([label, href]) => (
+                {[['Best Sellers', '/collections/best-sellers'], ['Wholesale', '/collections/wholesale-blanks'], ['Shop by Video', '/shop-by-video'], ['About', '/about'], ['Contact', '/contact']].map(([label, href]) => (
                   <Link key={href} href={href} className="block border-b border-mist py-4 font-display text-2xl uppercase">{label}</Link>
                 ))}
               </nav>

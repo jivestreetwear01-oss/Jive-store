@@ -18,6 +18,7 @@ const MEDIA: Record<string, Media> = {
   'oversized-t-shirts': { img: 'model-man-white-stool.jpg', label: '240 GSM, boxy fit' },
   'graphic-t-shirts': { img: 'model-man-white-back.jpg', label: 'Loud on the back' },
   'oversized-hoodies': { img: 'hanger-37.jpg', pos: '50% 35%', label: 'Heavy fleece, oversized' },
+  'wholesale-blanks': { img: 'wholesale-blanks.jpg', pos: '50% 30%', label: 'Plain blanks · bulk prices' },
   sweatshirts: { img: 'model-man-white-warm.jpg', label: 'Layer up' },
 };
 const DEFAULT: Media = { img: 'model-man-white-warm.jpg', label: 'JIVE collection' };

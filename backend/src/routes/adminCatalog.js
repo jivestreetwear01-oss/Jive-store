@@ -26,7 +26,7 @@ const productSchema = z.object({
   videos: z.array(z.object({ url: media, publicId: z.string().max(300).optional().default(''), poster: z.string().max(600).optional().default('') })).max(4).optional().default([]),
   sizes: z.array(z.enum(SIZES)).min(1, 'Select at least one size'),
   colors: z.array(z.object({ name: z.string().trim().min(1).max(40), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Colour must be a hex value like #111111') })).min(1, 'Add at least one colour'),
-  variants: z.array(z.object({ size: z.enum(SIZES), color: z.string().trim().min(1).max(40), stock: z.coerce.number().int().min(0), sku: z.string().max(60).optional().default('') })).max(120),
+  variants: z.array(z.object({ size: z.enum(SIZES), color: z.string().trim().min(1).max(40), stock: z.coerce.number().int().min(0), sku: z.string().max(60).optional().default('') })).max(400), // wholesale blanks: up to 26 colours x 6 sizes
   category: objectId,
   collections: z.array(objectId).max(10).optional().default([]),
   isNewArrival: z.boolean().optional().default(false),

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
-import Product from '../models/Product.js';
+import Product, { SIZES } from '../models/Product.js';
 import Category from '../models/Category.js';
 import Collection from '../models/Collection.js';
 import Review from '../models/Review.js';
@@ -11,7 +11,7 @@ import { ApiError, escapeRegex, h } from '../utils/http.js';
 
 const router = Router();
 
-export const CARD_FIELDS = 'name slug price salePrice finalPrice images colors sizes variants isNewArrival isBestSeller ratingAvg ratingCount category createdAt';
+export const CARD_FIELDS = 'name slug price salePrice finalPrice images colors sizes variants isNewArrival isBestSeller ratingAvg ratingCount category createdAt isWholesale';
 
 const SPECIAL = {
   all: { title: 'Shop All', description: 'Every JIVE piece in one place.', filter: {} },
@@ -59,7 +59,8 @@ router.get(
   h(async (req, res) => {
     const { handle, q, size, color, minPrice, maxPrice, inStock, sort, page, limit } = req.validated;
     const meta = await resolveHandle(handle);
-    const base = { isActive: true, ...meta.filter };
+    // Wholesale blanks only show in their own category/collection (and in search), not in Shop All etc.
+    const base = { isActive: true, ...(SPECIAL[handle || 'all'] && !q ? { isWholesale: { $ne: true } } : {}), ...meta.filter };
     if (q) {
       const rx = new RegExp(escapeRegex(q), 'i');
       base.$or = [{ name: rx }, { description: rx }];
@@ -77,7 +78,7 @@ router.get(
       lo = Math.min(lo, d.finalPrice);
       hi = Math.max(hi, d.finalPrice);
     }
-    const order = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
+    const order = SIZES;
     const facets = {
       sizes: order.filter((s) => sizeSet.has(s)),
       colors: [...colorMap].map(([name, hex]) => ({ name, hex })),

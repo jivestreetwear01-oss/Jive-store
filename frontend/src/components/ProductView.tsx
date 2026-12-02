@@ -13,6 +13,7 @@ import { ChevronIcon, CloseIcon, HeartIcon, PlayIcon, Spinner, Stars } from './I
 import { api, errorMessage } from '@/lib/api';
 import type { Product, Ref, Review } from '@/lib/types';
 import { formatDate, inr } from '@/lib/utils';
+import { BULK_LABELS, bandPrices, lineMax, WHOLESALE_MAX_QTY } from '@/lib/wholesale';
 
 const RECENT_KEY = 'jive_recent';
 
@@ -204,6 +205,7 @@ export default function ProductView({ product, related, reviews, shipping }: { p
   const stock = size ? stockOf(size) : 0;
   const colorStock = product.sizes.reduce((n, s) => n + stockOf(s), 0);
   const soldOut = product.totalStock <= 0;
+  const shownPrice = (product.isWholesale && bandPrices(product, size)?.[0]) || product.finalPrice;
   const wished = wishlist.includes(product._id);
 
   // Remember this product for the "Recently viewed" rail.
@@ -231,7 +233,12 @@ export default function ProductView({ product, related, reviews, shipping }: { p
       return null;
     }
     const image = product.images.find((m) => (m.alt || '').toLowerCase().includes(color.toLowerCase()))?.url || product.images[0]?.url || '';
-    return { productId: product._id, slug: product.slug, name: product.name, image, size, color, qty, price: product.finalPrice, mrp: product.price, stock };
+    const tiers = product.isWholesale ? bandPrices(product, size) : null;
+    return {
+      productId: product._id, slug: product.slug, name: product.name, image, size, color, qty, stock,
+      price: tiers ? tiers[0] : product.finalPrice, mrp: tiers ? tiers[0] : product.price,
+      ...(tiers && { tiers, maxQty: WHOLESALE_MAX_QTY }),
+    };
   };
 
   const add = () => {
@@ -273,7 +280,7 @@ export default function ProductView({ product, related, reviews, shipping }: { p
             )}
 
             <div className="mt-5 flex flex-wrap items-baseline gap-3">
-              <span className="text-2xl font-semibold tabular-nums">{inr(product.finalPrice)}</span>
+              <span className="text-2xl font-semibold tabular-nums">{inr(shownPrice)}</span>
               {product.discountPercent > 0 && (
                 <>
                   <s className="text-[16px] tabular-nums text-ash">{inr(product.price)}</s>
@@ -281,7 +288,8 @@ export default function ProductView({ product, related, reviews, shipping }: { p
                 </>
               )}
             </div>
-            <p className="mt-1 text-[12px] text-ash">MRP inclusive of all taxes</p>
+            <p className="mt-1 text-[12px] text-ash">{product.isWholesale ? 'Per piece for 1–49 pcs, inclusive of 5% GST' : 'MRP inclusive of all taxes'}</p>
+            {product.isWholesale && <BulkTable product={product} size={size} />}
 
             {/* Colour */}
             <fieldset className="mt-8">
@@ -316,7 +324,7 @@ export default function ProductView({ product, related, reviews, shipping }: { p
 
             {/* Actions */}
             <div className="mt-6 flex gap-3">
-              <QtyStepper qty={qty} max={Math.max(1, Math.min(10, stock || 10))} onChange={setQty} />
+              <QtyStepper qty={qty} max={Math.max(1, lineMax({ stock, tiers: product.isWholesale ? [0] : undefined }))} onChange={setQty} />
               <button onClick={add} disabled={soldOut || (!!size && stock <= 0)} className="btn-outline flex-1">{soldOut ? 'Sold out' : 'Add to cart'}</button>
               <button onClick={() => toggleWishlist(product._id)} aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wished} className="flex h-12 w-12 shrink-0 items-center justify-center border border-fog transition-colors hover:border-ink"><HeartIcon filled={wished} /></button>
             </div>
@@ -326,8 +334,8 @@ export default function ProductView({ product, related, reviews, shipping }: { p
               {[
                 shipping?.freeAbove ? `Free shipping above ${inr(shipping.freeAbove)}` : 'Fast shipping across India',
                 `Delivery in ${shipping?.estimatedDays || '4–7 business days'}`,
-                'Easy 7-day returns & exchanges',
-                'UPI, cards, net banking & COD',
+                product.isWholesale ? 'No returns or refunds (wholesale)' : 'Easy 7-day returns & exchanges',
+                product.isWholesale ? 'Online payment only — no COD' : 'UPI, cards, net banking & COD',
               ].map((t) => (<li key={t} className="bg-white px-4 py-3.5 text-graphite">{t}</li>))}
             </ul>
 
@@ -373,11 +381,34 @@ export default function ProductView({ product, related, reviews, shipping }: { p
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-fog bg-white p-3 lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] font-medium uppercase">{product.name}</p>
-            <p className="text-[13px] font-semibold tabular-nums">{inr(product.finalPrice)}{size && <span className="ml-2 font-normal text-ash">{size} / {color}</span>}</p>
+            <p className="text-[13px] font-semibold tabular-nums">{inr(shownPrice)}{size && <span className="ml-2 font-normal text-ash">{size} / {color}</span>}</p>
           </div>
           <button onClick={add} className="btn h-11 shrink-0 px-6">Add to cart</button>
         </div>
       )}
     </>
+  );
+}
+
+/** Bulk price table for wholesale blanks. Quantities add up across every wholesale style in the cart. */
+function BulkTable({ product, size }: { product: Product; size: string }) {
+  const bands = product.wholesaleBands || [];
+  const prices = bandPrices(product, size);
+  if (!prices) return null;
+  const sizeNote = bands.length > 1 ? (size ? ` (size ${size})` : ` (${bands[0].sizes.join(', ') || 'all sizes'}; pick a size for its price)`) : '';
+  return (
+    <div className="mt-6 border border-fog">
+      <p className="border-b border-fog bg-mist px-4 py-2.5 text-[11px] font-semibold uppercase tracking-label">Wholesale price per piece{sizeNote}</p>
+      <div className="grid grid-cols-5 divide-x divide-fog text-center">
+        {prices.map((p, i) => (
+          <div key={i} className="px-1 py-3">
+            <p className="text-[10px] uppercase tracking-wider text-ash">{BULK_LABELS[i]}</p>
+            <p className="mt-1 text-[14px] font-semibold tabular-nums">{inr(p)}</p>
+          </div>
+        ))}
+      </div>
+      <p className="border-t border-fog px-4 py-2.5 text-[12px] text-ash">Mix styles, colours and sizes: the price is based on your total wholesale quantity in the cart. Plain blanks, no print.</p>
+      <p className="border-t border-fog px-4 py-2.5 text-[12px] font-semibold">Wholesale items are online payment only (no COD), non-returnable and non-refundable. Please check sizes and colours before ordering.</p>
+    </div>
   );
 }

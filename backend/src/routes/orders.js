@@ -10,14 +10,15 @@ import { optionalAuth, protect } from '../middleware/auth.js';
 import { checkId, objectId, validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { buildQuote } from '../services/pricing.js';
-import { newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnQuote, returnRequestHtml, sendOrderConfirmation } from '../services/orders.js';
+import { WHOLESALE_MAX_QTY } from '../utils/wholesale.js';
+import { hasWholesale, isWholesaleOnly, WHOLESALE_NO_RETURN, newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnQuote, returnRequestHtml, sendOrderConfirmation } from '../services/orders.js';
 import { invoiceFileName, renderInvoicePdf } from '../services/invoice.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { addressSchema } from './users.js';
 
 const router = Router();
 
-const lineItems = z.array(z.object({ productId: objectId, size: z.string().max(5), color: z.string().max(40), qty: z.coerce.number().int().min(1).max(10) })).min(1, 'Your cart is empty').max(50);
+const lineItems = z.array(z.object({ productId: objectId, size: z.string().max(12), color: z.string().max(40), qty: z.coerce.number().int().min(1).max(WHOLESALE_MAX_QTY) })).min(1, 'Your cart is empty').max(50);
 const method = z.enum(['razorpay', 'cod']);
 
 // Turn Razorpay API errors into a readable message instead of a generic 500.
@@ -74,7 +75,7 @@ router.post(
 
     const quote = await buildQuote({ items, couponCode, paymentMethod, userId: req.user._id });
     if (couponCode && quote.couponError) throw new ApiError(400, quote.couponError, 'COUPON');
-    if (!quote.methods[paymentMethod]) throw new ApiError(400, paymentMethod === 'cod' ? 'Cash on Delivery is not available for this order' : 'Online payment is currently unavailable');
+    if (!quote.methods[paymentMethod]) throw new ApiError(400, paymentMethod === 'cod' ? (quote.wholesaleQty ? 'Cash on Delivery is not available for wholesale items. Please pay online.' : 'Cash on Delivery is not available for this order') : 'Online payment is currently unavailable');
     // Razorpay rejects orders under ₹1 (100 paise).
     if (paymentMethod === 'razorpay' && quote.total < 1) throw new ApiError(400, 'Online payment needs an order total of at least ₹1. Please remove the coupon or choose Cash on Delivery.');
 
@@ -171,6 +172,7 @@ router.post(
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
     if (!['pending', 'confirmed', 'processing'].includes(order.status)) throw new ApiError(400, 'This order has already shipped and can no longer be cancelled');
+    if (hasWholesale(order)) throw new ApiError(400, `${WHOLESALE_NO_RETURN} Orders with wholesale items can't be cancelled online — please contact us.`);
     await returnItemsToStock(order);
     order.status = 'cancelled';
     order.cancelReason = req.body.reason;
@@ -217,6 +219,7 @@ router.post(
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
     if (order.status !== 'delivered') throw new ApiError(400, 'Only delivered orders can be returned');
+    if (isWholesaleOnly(order)) throw new ApiError(400, `${WHOLESALE_NO_RETURN} This order can't be returned.`);
     if (order.deliveredAt && Date.now() - order.deliveredAt.getTime() > 7 * 24 * 3600 * 1000) throw new ApiError(400, 'The 7-day return window for this order has closed');
     order.status = 'return_requested';
     order.cancelReason = req.body.reason;

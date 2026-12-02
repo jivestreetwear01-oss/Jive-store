@@ -25,7 +25,8 @@ const COLUMNS = ['id', 'item_group_id', 'title', 'description', 'availability', 
 const SIZE_ORDER = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
 
 export async function metaCatalogRows() {
-  const products = await Product.find({ isActive: true }).populate('category', 'name').sort({ isNewArrival: -1, createdAt: -1 });
+  // Wholesale blanks are kept out: they were added to the WhatsApp catalogue by hand.
+  const products = await Product.find({ isActive: true, isWholesale: { $ne: true } }).populate('category', 'name').sort({ isNewArrival: -1, createdAt: -1 });
   const rows = [];
   for (const p of products) {
     const images = (p.images || []).map((i) => abs(i.url)).filter(Boolean);

@@ -4,17 +4,18 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
 import Img from '@/components/Img';
-import { QtyStepper } from '@/components/CartDrawer';
+import { QtyStepper, WholesaleNote } from '@/components/CartDrawer';
 import { RecentlyViewed } from '@/components/ProductView';
 import { Spinner, TrashIcon } from '@/components/Icons';
 import { api, errorMessage } from '@/lib/api';
 import type { Quote } from '@/lib/types';
 import { inr, itemKey } from '@/lib/utils';
+import { lineMax, unitPrice } from '@/lib/wholesale';
 
 const COUPON_KEY = 'jive_coupon';
 
 export default function CartPage() {
-  const { cart, updateQty, removeItem, setCart, cartSubtotal, authReady } = useStore();
+  const { cart, updateQty, removeItem, setCart, cartSubtotal, authReady, wholesaleQty } = useStore();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -111,15 +112,15 @@ export default function CartPage() {
                     <div className="min-w-0">
                       <Link href={`/products/${item.slug}`} className="text-[15px] font-medium hover:underline hover:underline-offset-4">{item.name}</Link>
                       <p className="mt-1 text-[12px] uppercase tracking-wider text-ash">{item.size} / {item.color}</p>
-                      <p className="mt-2 text-[14px] tabular-nums">{inr(item.price)} {item.mrp > item.price && <s className="ml-1 text-[12px] text-ash">{inr(item.mrp)}</s>}</p>
+                      <p className="mt-2 text-[14px] tabular-nums">{inr(unitPrice(item, wholesaleQty))}{item.tiers && ' / pc'} {item.mrp > unitPrice(item, wholesaleQty) && <s className="ml-1 text-[12px] text-ash">{inr(item.mrp)}</s>}</p>
                       {item.stock === 0 && <p className="mt-2 text-[12px] font-medium text-red-700">Sold out — please remove</p>}
                     </div>
                   </div>
                   <div className="col-span-7 flex items-center gap-3 md:col-span-3 md:justify-center">
-                    <QtyStepper small qty={item.qty} max={Math.min(10, item.stock || 10)} onChange={(n) => updateQty(key, n)} />
+                    <QtyStepper small qty={item.qty} max={lineMax(item)} onChange={(n) => updateQty(key, n)} />
                     <button onClick={() => removeItem(key)} aria-label={`Remove ${item.name}`} className="p-2 text-ash hover:text-ink"><TrashIcon /></button>
                   </div>
-                  <p className="col-span-5 text-right text-[15px] font-semibold tabular-nums md:col-span-3">{inr(item.price * item.qty)}</p>
+                  <p className="col-span-5 text-right text-[15px] font-semibold tabular-nums md:col-span-3">{inr(unitPrice(item, wholesaleQty) * item.qty)}</p>
                 </li>
               );
             })}
@@ -130,6 +131,7 @@ export default function CartPage() {
         <aside className="lg:col-span-4" aria-label="Order summary">
           <div className="sticky top-24 bg-bone p-6 md:p-8">
             <h2 className="text-[12px] font-semibold uppercase tracking-label">Order summary</h2>
+            {wholesaleQty > 0 && <div className="mt-4"><WholesaleNote qty={wholesaleQty} /></div>}
 
             <form onSubmit={applyCoupon} className="mt-6 flex gap-2">
               <label htmlFor="coupon" className="sr-only">Coupon code</label>

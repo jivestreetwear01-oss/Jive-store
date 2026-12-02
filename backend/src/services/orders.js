@@ -159,13 +159,23 @@ export async function settleDeliveredCod(order) {
  * What a customer gets back for a return: only the price paid for the items (after discounts) —
  * the original shipping charge and COD fee are kept — minus the return pickup fee (Settings → Shipping).
  */
+/** Wholesale blanks can never be returned or refunded. */
+export const hasWholesale = (order) => (order.items || []).some((i) => i.wholesale);
+export const isWholesaleOnly = (order) => !!order.items?.length && order.items.every((i) => i.wholesale);
+export const WHOLESALE_NO_RETURN = 'Wholesale blanks are non-returnable and non-refundable.';
+
 export function computeReturnQuote(order, returnFee = 0) {
   const kept = round2((order.shipping || 0) + (order.codFee || 0));
-  const itemsPaid = round2(Math.max(0, order.total - kept));
+  // Only regular items are refundable: take out the wholesale items' share of what was paid
+  // (discounts are spread across the order in proportion to item value).
+  const lineTotal = (order.items || []).reduce((n, i) => n + i.price * i.qty, 0);
+  const wholesaleTotal = (order.items || []).reduce((n, i) => n + (i.wholesale ? i.price * i.qty : 0), 0);
+  const refundableShare = lineTotal ? 1 - wholesaleTotal / lineTotal : 1;
+  const itemsPaid = round2(Math.max(0, order.total - kept) * refundableShare);
   const paid = ['paid', 'partially_refunded'].includes(order.paymentStatus) || (order.paymentStatus === 'pending' && codWasDelivered(order));
   const fee = round2(Math.min(Math.max(0, Number(returnFee) || 0), itemsPaid));
   const stillRefundable = paid ? round2(order.total - (order.refundedAmount || 0)) : 0;
-  return { itemsPaid, shippingKept: kept, returnFee: fee, refund: round2(Math.max(0, Math.min(itemsPaid - fee, stillRefundable))), paid };
+  return { itemsPaid, shippingKept: kept, returnFee: fee, refund: round2(Math.max(0, Math.min(itemsPaid - fee, stillRefundable))), paid, wholesaleExcluded: round2(wholesaleTotal) };
 }
 
 export async function returnQuote(order) {

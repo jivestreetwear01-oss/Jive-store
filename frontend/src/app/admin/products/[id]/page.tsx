@@ -7,7 +7,7 @@ import Img, { posterOf } from '@/components/Img';
 import { aapi, abtn, abtnGhost, ainput, BackLink, Card, ErrorNote, Field, Loading, PageHeader, Toggle, uploadFiles } from '@/components/admin/ui';
 import { CloseIcon, Spinner } from '@/components/Icons';
 import { errorMessage } from '@/lib/api';
-import { SIZES } from '@/lib/types';
+import { RETAIL_SIZES, SIZES } from '@/lib/types';
 
 type Form = {
   name: string; slug: string; description: string; fabric: string; fit: string; care: string;
@@ -23,7 +23,7 @@ type Form = {
 
 const EMPTY: Form = {
   name: '', slug: '', description: '', fabric: '', fit: '', care: '', price: '', salePrice: '', images: [], videos: [],
-  sizes: [...SIZES], colors: [{ name: 'Black', hex: '#0b0b0b' }], stock: {}, category: '', collections: [],
+  sizes: [...RETAIL_SIZES], colors: [{ name: 'Black', hex: '#0b0b0b' }], stock: {}, category: '', collections: [],
   isNewArrival: false, isBestSeller: false, isFeatured: false, isActive: true,
 };
 

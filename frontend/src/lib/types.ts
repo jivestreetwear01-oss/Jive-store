@@ -1,5 +1,11 @@
-export type Size = 'S' | 'M' | 'L' | 'XL' | 'XXL' | '3XL';
-export const SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
+export type Size = string;
+// Same order as backend/src/models/Product.js SIZES.
+export const SIZES: Size[] = [
+  'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL', '7XL',
+  '38', '40', '42', '44', '46', '48', '50', '52',
+  '0-5M', '6-12M', '1-2Y', '3-4Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y',
+];
+export const RETAIL_SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL', '3XL']; // default for a new product
 
 export interface Media { url: string; publicId?: string; alt?: string; poster?: string }
 export interface Color { name: string; hex: string }
@@ -33,11 +39,13 @@ export interface Product {
   ratingAvg: number;
   ratingCount: number;
   sold?: number;
+  isWholesale?: boolean;
+  wholesaleBands?: { sizes: string[]; prices: number[] }[];
 }
 
 export interface Review { _id: string; name: string; rating: number; title?: string; comment: string; verifiedPurchase?: boolean; createdAt: string }
 
-export interface CartItem { productId: string; slug: string; name: string; image: string; size: string; color: string; qty: number; price: number; mrp: number; stock: number }
+export interface CartItem { productId: string; slug: string; name: string; image: string; size: string; color: string; qty: number; price: number; mrp: number; stock: number; tiers?: number[]; maxQty?: number }
 
 export interface User { id: string; name: string; email: string; phone?: string; avatar?: string; isVerified?: boolean }
 
@@ -48,6 +56,8 @@ export interface Quote {
   subtotal: number;
   mrpTotal: number;
   savings: number;
+  wholesaleQty?: number;
+  wholesaleTier?: string;
   couponCode: string;
   couponDiscount: number;
   couponError: string;
@@ -68,7 +78,7 @@ export interface Order {
   _id: string;
   orderNumber: string;
   email: string;
-  items: { product: string; name: string; slug?: string; image?: string; size: string; color: string; qty: number; price: number; mrp: number }[];
+  items: { product: string; name: string; slug?: string; image?: string; size: string; color: string; qty: number; price: number; mrp: number; wholesale?: boolean }[];
   shippingAddress: Address;
   subtotal: number;
   couponCode: string;

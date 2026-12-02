@@ -1,6 +1,11 @@
 import mongoose from 'mongoose';
 
-export const SIZES = ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
+// Display order matters: listing filters show sizes in this order.
+export const SIZES = [
+  'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL', '7XL',
+  '38', '40', '42', '44', '46', '48', '50', '52', // chest-inch sizes (Ultralock)
+  '0-5M', '6-12M', '1-2Y', '3-4Y', '5-6Y', '7-8Y', '9-10Y', '11-12Y', '13-14Y', // infant / kids
+];
 const { ObjectId } = mongoose.Schema.Types;
 
 const productSchema = new mongoose.Schema(
@@ -34,6 +39,16 @@ const productSchema = new mongoose.Schema(
     isBestSeller: { type: Boolean, default: false, index: true },
     isFeatured: { type: Boolean, default: false, index: true },
     isActive: { type: Boolean, default: true, index: true },
+    // Wholesale blanks: price drops with the total wholesale quantity in the order
+    // (all wholesale styles, colours and sizes combined). See utils/wholesale.js.
+    isWholesale: { type: Boolean, default: false, index: true },
+    wholesaleBands: [
+      {
+        _id: false,
+        sizes: [{ type: String }], // empty = every size of the product
+        prices: [{ type: Number, min: 0 }], // one per BULK_BREAKS tier, GST included
+      },
+    ],
     ratingAvg: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
     sold: { type: Number, default: 0 },

@@ -41,7 +41,7 @@ router.get(
   '/home',
   h(async (_req, res) => {
     const settings = await Setting.getSite();
-    const cards = (filter, sort = { createdAt: -1 }, limit = 8) => Product.find({ isActive: true, ...filter }).select(CARD_FIELDS).sort(sort).limit(limit);
+    const cards = (filter, sort = { createdAt: -1 }, limit = 8) => Product.find({ isActive: true, isWholesale: { $ne: true }, ...filter }).select(CARD_FIELDS).sort(sort).limit(limit);
     const [[categories, collections], banners, videos] = await Promise.all([
       nav(),
       Banner.find({ isActive: true }).sort({ sortOrder: 1, createdAt: -1 }),

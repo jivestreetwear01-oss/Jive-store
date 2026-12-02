@@ -51,7 +51,7 @@ export default function ProductCard({ product, priority = false }: { product: Pr
           <HeartIcon className="h-4 w-4" filled={wished} />
         </button>
 
-        {!soldOut && (
+        {!soldOut && !product.isWholesale && (
           <div className="absolute inset-x-2.5 bottom-2.5 translate-y-2 opacity-0 transition-all duration-300 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 max-lg:hidden">
             {quick ? (
               <div className="grid grid-cols-6 gap-px bg-fog" role="group" aria-label="Choose a size">
@@ -70,7 +70,9 @@ export default function ProductCard({ product, priority = false }: { product: Pr
         <h3 className="truncate text-[13px] font-medium uppercase tracking-wide"><Link href={`/products/${product.slug}`}>{product.name}</Link></h3>
         <div className="mt-1 flex items-center justify-between gap-2">
           <p className="flex items-baseline gap-2 text-[14px] tabular-nums">
+            {product.isWholesale && <span className="text-[11px] text-ash">from</span>}
             <span className="font-semibold">{inr(product.finalPrice)}</span>
+            {product.isWholesale && <span className="text-[11px] text-ash">· bulk pricing</span>}
             {product.discountPercent > 0 && <s className="text-[12px] text-ash">{inr(product.price)}</s>}
           </p>
           {product.colors.length > 1 && (

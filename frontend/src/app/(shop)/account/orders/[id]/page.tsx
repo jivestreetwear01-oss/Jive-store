@@ -45,8 +45,11 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
   if (!order) return <div className="skeleton h-96" />;
 
   const a = order.shippingAddress;
-  const canCancel = ['pending', 'confirmed', 'processing'].includes(order.status);
-  const canReturn = order.status === 'delivered' && (!order.deliveredAt || Date.now() - new Date(order.deliveredAt).getTime() < 7 * 24 * 3600 * 1000);
+  // Wholesale blanks are non-returnable and non-refundable (the server enforces this too).
+  const wholesaleItems = order.items.filter((i) => i.wholesale).length;
+  const allWholesale = wholesaleItems > 0 && wholesaleItems === order.items.length;
+  const canCancel = ['pending', 'confirmed', 'processing'].includes(order.status) && !wholesaleItems;
+  const canReturn = order.status === 'delivered' && !allWholesale && (!order.deliveredAt || Date.now() - new Date(order.deliveredAt).getTime() < 7 * 24 * 3600 * 1000);
   const unpaid = order.paymentMethod === 'razorpay' && order.paymentStatus !== 'paid' && !['refunded', 'partially_refunded'].includes(order.paymentStatus) && order.status === 'pending';
 
   return (
@@ -101,6 +104,12 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
         <Timeline timeline={order.timeline} />
       </div>
 
+      {wholesaleItems > 0 && (
+        <p className="border border-fog bg-bone px-4 py-3 text-[13px]">
+          {allWholesale ? 'This order has wholesale blanks, which are non-returnable and non-refundable.' : 'Wholesale blanks in this order are non-returnable and non-refundable; other items follow our 7-day return policy.'} Need help? <Link href="/contact" className="underline underline-offset-4">Contact us</Link>.
+        </p>
+      )}
+
       {(canCancel || canReturn) && !action && (
         <div className="flex flex-wrap gap-3 border-t border-fog pt-8">
           {canCancel && <button onClick={() => setAction('cancel')} className="btn-outline">Cancel order</button>}
@@ -116,7 +125,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
           {action === 'return' && quote && (
             <div className="bg-bone p-4 text-[13px]">
               <p className="eyebrow mb-2">Your refund</p>
-              <div className="flex justify-between"><span>Items (price paid)</span><span>{inr(quote.itemsPaid)}</span></div>
+              <div className="flex justify-between"><span>Items (price paid){wholesaleItems > 0 && ', excluding wholesale blanks'}</span><span>{inr(quote.itemsPaid)}</span></div>
               {quote.returnFee > 0 && <div className="flex justify-between"><span>Return pickup fee</span><span>− {inr(quote.returnFee)}</span></div>}
               <div className="mt-1 flex justify-between border-t border-fog pt-1 font-semibold"><span>You get back</span><span>{inr(quote.refund)}</span></div>
               {quote.shippingKept > 0 && <p className="mt-2 text-[12px] text-ash">Shipping{order.codFee ? ' and COD' : ''} charges ({inr(quote.shippingKept)}) are not refundable. A courier collects the items from your address once the return is approved; your refund is credited within 2 working days after the pickup.</p>}

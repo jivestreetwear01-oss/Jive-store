@@ -9,7 +9,7 @@ const cartSchema = new mongoose.Schema(
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
         size: { type: String, required: true },
         color: { type: String, required: true },
-        qty: { type: Number, required: true, min: 1, max: 10 },
+        qty: { type: Number, required: true, min: 1, max: 5000 }, // wholesale lines go up to 5000; retail is capped at 10 in pricing
       },
     ],
   },

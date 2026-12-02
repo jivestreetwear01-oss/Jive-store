@@ -11,12 +11,13 @@ import { api, errorMessage } from '@/lib/api';
 import { payWithRazorpay } from '@/lib/razorpay';
 import type { Address, Quote } from '@/lib/types';
 import { inr, itemKey } from '@/lib/utils';
+import { unitPrice } from '@/lib/wholesale';
 
 const COUPON_KEY = 'jive_coupon';
 type Method = 'razorpay' | 'cod';
 
 export default function CheckoutPage() {
-  const { user, authReady, cart, clearCart, toast } = useStore();
+  const { user, authReady, cart, clearCart, toast, wholesaleQty } = useStore();
   const router = useRouter();
   const [addresses, setAddresses] = useState<Address[] | null>(null);
   const [selected, setSelected] = useState<string>('new');
@@ -194,7 +195,7 @@ export default function CheckoutPage() {
                 <input type="radio" name="pay" checked={method === 'cod'} disabled={!!quote && !quote.methods.cod} onChange={() => setMethod('cod')} className="mt-1 h-4 w-4 accent-black" />
                 <span className="flex-1 text-[14px]">
                   <strong>Cash on Delivery</strong>
-                  <span className="mt-1 block text-[13px] text-graphite">{quote && !quote.methods.cod ? 'Not available for this order' : 'Pay in cash or UPI when your order arrives. A small handling fee applies.'}</span>
+                  <span className="mt-1 block text-[13px] text-graphite">{quote && !quote.methods.cod ? (quote.wholesaleQty ? 'Not available for wholesale items: online payment only' : 'Not available for this order') : 'Pay in cash or UPI when your order arrives. A small handling fee applies.'}</span>
                 </span>
               </label>
             </div>
@@ -216,7 +217,7 @@ export default function CheckoutPage() {
                     <span className="text-[12px] text-ash">{i.size} / {i.color} × {i.qty}</span>
                     {i.stock === 0 && <span className="block text-[12px] font-medium text-red-700">Sold out</span>}
                   </span>
-                  <span className="text-[13px] font-medium tabular-nums">{inr(i.price * i.qty)}</span>
+                  <span className="text-[13px] font-medium tabular-nums">{inr(unitPrice(i, wholesaleQty) * i.qty)}</span>
                 </li>
               ))}
             </ul>
@@ -232,6 +233,8 @@ export default function CheckoutPage() {
             {quote ? (
               <>
                 <dl className="mt-6 space-y-3 text-[14px]">
+                  {!!quote.wholesaleQty && <div className="flex justify-between text-[12px] text-ash"><dt>Wholesale qty</dt><dd className="tabular-nums">{quote.wholesaleQty} pcs · {quote.wholesaleTier} price</dd></div>}
+                  {!!quote.wholesaleQty && <div className="border border-ink px-3 py-2 text-[12px] font-semibold"><dt>Wholesale items are online payment only (no COD), non-returnable and non-refundable, and orders with them can't be cancelled online.</dt></div>}
                   <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{inr(quote.subtotal)}</dd></div>
                   {!!quote.couponDiscount && <div className="flex justify-between text-emerald-800"><dt>Coupon ({quote.couponCode})</dt><dd className="tabular-nums">− {inr(quote.couponDiscount)}</dd></div>}
                   {!!quote.prepaidDiscount && <div className="flex justify-between text-emerald-800"><dt>Prepaid discount ({quote.prepaidDiscountPercent}%)</dt><dd className="tabular-nums">− {inr(quote.prepaidDiscount)}</dd></div>}
