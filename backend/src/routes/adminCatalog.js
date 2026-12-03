@@ -22,7 +22,8 @@ const productSchema = z.object({
   care: z.string().max(2000).optional().default(''),
   price: z.coerce.number().min(1, 'Regular price is required'),
   salePrice: z.union([z.coerce.number().min(0), z.null(), z.literal('')]).optional().transform((v) => (v === '' || v == null || v === 0 ? null : v)),
-  images: z.array(z.object({ url: media, publicId: z.string().max(300).optional().default(''), alt: z.string().max(200).optional().default('') })).max(12).optional().default([]),
+  // color: the colour option a photo shows (one photo per colour for wholesale blanks), so up to 60 photos.
+  images: z.array(z.object({ url: media, publicId: z.string().max(300).optional().default(''), alt: z.string().max(200).optional().default(''), color: z.string().max(40).optional().default('') })).max(60).optional().default([]),
   videos: z.array(z.object({ url: media, publicId: z.string().max(300).optional().default(''), poster: z.string().max(600).optional().default('') })).max(4).optional().default([]),
   sizes: z.array(z.enum(SIZES)).min(1, 'Select at least one size'),
   colors: z.array(z.object({ name: z.string().trim().min(1).max(40), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Colour must be a hex value like #111111') })).min(1, 'Add at least one colour'),

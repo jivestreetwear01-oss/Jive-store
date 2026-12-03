@@ -12,7 +12,7 @@ import { RETAIL_SIZES, SIZES } from '@/lib/types';
 type Form = {
   name: string; slug: string; description: string; fabric: string; fit: string; care: string;
   price: string; salePrice: string;
-  images: { url: string; publicId?: string; alt?: string }[];
+  images: { url: string; publicId?: string; alt?: string; color?: string }[];
   videos: { url: string; publicId?: string; poster?: string }[];
   sizes: string[]; colors: { name: string; hex: string }[];
   stock: Record<string, string>; // key: size|colour
@@ -118,7 +118,7 @@ export default function ProductFormPage({ params }: { params: { id: string } }) 
     const body = {
       name: form.name.trim(), slug: form.slug.trim(), description: form.description, fabric: form.fabric, fit: form.fit, care: form.care,
       price, salePrice: sale || null,
-      images: form.images.map((m) => ({ url: m.url, publicId: m.publicId || '', alt: m.alt || '' })),
+      images: form.images.map((m) => ({ url: m.url, publicId: m.publicId || '', alt: m.alt || '', color: m.color || '' })),
       videos: form.videos.map((m) => ({ url: m.url, publicId: m.publicId || '', poster: m.poster || '' })),
       sizes: orderedSizes, colors: form.colors,
       variants: orderedSizes.flatMap((s) => form.colors.map((c) => ({ size: s, color: c.name, stock: Number(form.stock[`${s}|${c.name}`]) || 0 }))),
@@ -181,6 +181,12 @@ export default function ProductFormPage({ params }: { params: { id: string } }) 
                       </div>
                     </div>
                     <input className={`${ainput} mt-2 h-8 !text-[12px]`} placeholder="Alt text, e.g. Black — back" aria-label={`Alt text for image ${i + 1}`} value={m.alt || ''} onChange={(e) => set('images', form.images.map((x, k) => (k === i ? { ...x, alt: e.target.value } : x)))} />
+                    {form.colors.length > 1 && (
+                      <select className={`${ainput} mt-1.5 h-8 !text-[12px]`} aria-label={`Colour shown in image ${i + 1}`} value={m.color || ''} onChange={(e) => set('images', form.images.map((x, k) => (k === i ? { ...x, color: e.target.value } : x)))}>
+                        <option value="">All colours</option>
+                        {form.colors.map((c) => (<option key={c.name} value={c.name}>{c.name}</option>))}
+                      </select>
+                    )}
                   </li>
                 ))}
               </ul>

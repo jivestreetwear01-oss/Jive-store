@@ -19,7 +19,7 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: [true, 'Regular price is required'], min: 0 },
     salePrice: { type: Number, min: 0, default: null },
     finalPrice: { type: Number, index: true }, // what the customer pays; kept in sync below
-    images: [{ _id: false, url: { type: String, required: true }, publicId: String, alt: String }],
+    images: [{ _id: false, url: { type: String, required: true }, publicId: String, alt: String, color: String }], // color = photo shows that colour option
     videos: [{ _id: false, url: { type: String, required: true }, publicId: String, poster: String }],
     sizes: [{ type: String, enum: SIZES }],
     colors: [{ _id: false, name: { type: String, required: true, trim: true }, hex: { type: String, default: '#111111' } }],

@@ -7,7 +7,7 @@ export const SIZES: Size[] = [
 ];
 export const RETAIL_SIZES: Size[] = ['S', 'M', 'L', 'XL', 'XXL', '3XL']; // default for a new product
 
-export interface Media { url: string; publicId?: string; alt?: string; poster?: string }
+export interface Media { url: string; publicId?: string; alt?: string; poster?: string; color?: string } // color: photo of that colour option
 export interface Color { name: string; hex: string }
 export interface Variant { size: Size; color: string; stock: number; sku?: string }
 export interface Ref { _id: string; name: string; slug: string; image?: string; description?: string; isFeatured?: boolean }

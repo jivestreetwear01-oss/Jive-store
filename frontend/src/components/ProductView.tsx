@@ -218,10 +218,18 @@ export default function ProductView({ product, related, reviews, shipping }: { p
     }
   }, [product._id]);
 
+  // Products with a photo per colour show only the picked colour's photos (plus any without a colour).
+  const perColour = product.images.some((m) => m.color);
+  const shown = useMemo(
+    () => (perColour ? { ...product, images: product.images.filter((m) => !m.color || m.color === color) } : product),
+    [product, perColour, color]
+  );
+
   const pickColor = (name: string) => {
     setColor(name);
     setQty(1);
     if (size && !stockOf(size, name)) setSize('');
+    if (perColour) return setActive(0);
     const idx = product.images.findIndex((m) => (m.alt || '').toLowerCase().includes(name.toLowerCase()));
     if (idx >= 0) setActive(idx);
   };
@@ -232,7 +240,7 @@ export default function ProductView({ product, related, reviews, shipping }: { p
       document.getElementById('size-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return null;
     }
-    const image = product.images.find((m) => (m.alt || '').toLowerCase().includes(color.toLowerCase()))?.url || product.images[0]?.url || '';
+    const image = product.images.find((m) => m.color === color)?.url || product.images.find((m) => (m.alt || '').toLowerCase().includes(color.toLowerCase()))?.url || product.images[0]?.url || '';
     const tiers = product.isWholesale ? bandPrices(product, size) : null;
     return {
       productId: product._id, slug: product.slug, name: product.name, image, size, color, qty, stock,
@@ -267,7 +275,7 @@ export default function ProductView({ product, related, reviews, shipping }: { p
         </nav>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
-          <Gallery product={product} active={active} setActive={setActive} />
+          <Gallery product={shown} active={active} setActive={setActive} />
 
           <div>
             <div className="flex flex-wrap gap-2">
