@@ -218,12 +218,16 @@ export default function ProductView({ product, related, reviews, shipping }: { p
     }
   }, [product._id]);
 
-  // Products with a photo per colour show only the picked colour's photos (plus any without a colour).
+  // Products with a photo per colour show only the picked colour's photos; a colour without its own photo
+  // shows the photos without a colour (the original model photo) and a note with its swatch.
   const perColour = product.images.some((m) => m.color);
-  const shown = useMemo(
-    () => (perColour ? { ...product, images: product.images.filter((m) => !m.color || m.color === color) } : product),
-    [product, perColour, color]
-  );
+  const ownPhoto = !perColour || product.images.some((m) => m.color === color);
+  const shown = useMemo(() => {
+    if (!perColour) return product;
+    const own = product.images.filter((m) => m.color === color);
+    return { ...product, images: own.length ? own : product.images.filter((m) => !m.color) };
+  }, [product, perColour, color]);
+  const colorHex = product.colors.find((c) => c.name === color)?.hex;
 
   const pickColor = (name: string) => {
     setColor(name);
@@ -240,7 +244,7 @@ export default function ProductView({ product, related, reviews, shipping }: { p
       document.getElementById('size-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return null;
     }
-    const image = product.images.find((m) => m.color === color)?.url || product.images.find((m) => (m.alt || '').toLowerCase().includes(color.toLowerCase()))?.url || product.images[0]?.url || '';
+    const image = product.images.find((m) => m.color === color)?.url || (perColour && product.images.find((m) => !m.color)?.url) || product.images.find((m) => (m.alt || '').toLowerCase().includes(color.toLowerCase()))?.url || product.images[0]?.url || '';
     const tiers = product.isWholesale ? bandPrices(product, size) : null;
     return {
       productId: product._id, slug: product.slug, name: product.name, image, size, color, qty, stock,
@@ -307,6 +311,12 @@ export default function ProductView({ product, related, reviews, shipping }: { p
                   <button key={c.name} type="button" onClick={() => pickColor(c.name)} aria-label={c.name} aria-pressed={color === c.name} title={c.name} className={`h-9 w-9 rounded-full border transition-shadow ${color === c.name ? 'border-ink ring-1 ring-ink ring-offset-2' : 'border-fog hover:ring-1 hover:ring-fog hover:ring-offset-2'}`} style={{ backgroundColor: c.hex }} />
                 ))}
               </div>
+              {!ownPhoto && colorHex && (
+                <p className="mt-3 flex items-center gap-2.5 text-[12px] text-ash">
+                  <span className="h-5 w-5 shrink-0 rounded-full border border-fog" style={{ backgroundColor: colorHex }} aria-hidden />
+                  Photo shows this style in another colour. Your {color} looks like the swatch.
+                </p>
+              )}
             </fieldset>
 
             {/* Size */}

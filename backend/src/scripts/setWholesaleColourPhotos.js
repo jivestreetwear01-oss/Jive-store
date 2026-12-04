@@ -67,11 +67,17 @@ async function main() {
       if (!known.has(p.color)) console.warn(`! ${slug}: colour "${p.color}" is not on the product, skipped`);
       return known.has(p.color);
     });
-    const images = await pool(list, 4, async (p) => ({
+    // The untouched supplier photo comes first (no colour tag): product cards use it, and colours without a
+    // recoloured photo of their own show it next to their swatch.
+    const images = [];
+    if (entry.original) {
+      images.push({ ...(await upload(path.join(SRC_IMAGES, entry.original), `${slug}-original`)), alt: product.name, color: '' });
+    }
+    images.push(...(await pool(list, 4, async (p) => ({
       ...(await upload(path.join(DIR, p.file), `${slug}-${slugify(p.color)}`)),
       alt: `${product.name} — ${p.color}`,
       color: p.color,
-    }));
+    }))));
     for (const extra of entry.extra || []) {
       images.push({ ...(await upload(path.join(SRC_IMAGES, extra), `${slug}-pack`)), alt: `${product.name} — colour pack`, color: '' });
     }
