@@ -22,10 +22,12 @@ router.post(
       throw new ApiError(400, 'Payment verification failed', 'PAYMENT_INVALID');
     }
     let payMethod = '';
+    let payFee = null;
     try {
       // Confirm amount and state with Razorpay rather than assuming.
       const p = await razorpay().payments.fetch(paymentId);
       payMethod = p.method || '';
+      payFee = p.fee ?? null;
       if (p.order_id !== orderId || Number(p.amount) !== Math.round(order.total * 100)) throw new ApiError(400, 'Payment amount mismatch', 'PAYMENT_INVALID');
       if (p.status === 'authorized') await razorpay().payments.capture(paymentId, p.amount, 'INR');
       else if (p.status !== 'captured') throw new ApiError(400, 'Payment was not completed', 'PAYMENT_INVALID');
@@ -33,7 +35,7 @@ router.post(
       if (err instanceof ApiError) throw err;
       throw new ApiError(502, 'Could not confirm the payment with Razorpay. If money was debited, it will be confirmed automatically shortly.');
     }
-    await markOrderPaid(order, { paymentId, method: payMethod });
+    await markOrderPaid(order, { paymentId, method: payMethod, fee: payFee });
     res.json({ order });
   })
 );
@@ -76,7 +78,7 @@ export const webhookHandler = h(async (req, res) => {
     const order = await Order.findOne({ razorpayOrderId: entity.order_id });
     if (order) {
       if (event.event === 'payment.captured' && Number(entity.amount) === Math.round(order.total * 100)) {
-        await markOrderPaid(order, { paymentId: entity.id, method: entity.method });
+        await markOrderPaid(order, { paymentId: entity.id, method: entity.method, fee: entity.fee ?? null });
       } else if (event.event === 'payment.failed' && order.paymentStatus === 'pending') {
         order.paymentStatus = 'failed';
         await order.save();

@@ -141,8 +141,10 @@ router.get(
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
     // Refund still pending? Ask Razorpay (at most once a minute) in case its webhook has not arrived.
-    if (await syncRefunds(order, { minAgeMs: 60_000 })) await order.save();
-    res.json({ order, returnQuote: await returnQuote(order) });
+    const synced = await syncRefunds(order, { minAgeMs: 60_000 });
+    const quote = await returnQuote(order); // also fills in the Razorpay fee on older orders
+    if (synced || order.isModified('gatewayFee')) await order.save();
+    res.json({ order, returnQuote: quote });
   })
 );
 

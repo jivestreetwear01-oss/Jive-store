@@ -110,6 +110,7 @@ export function OrderTotals({ order }: { order: Order }) {
       <div className={`${row} border-t border-fog pt-3 text-[16px] font-semibold`}><dt>Total</dt><dd className="tabular-nums">{inr(order.total)}</dd></div>
       {order.taxInclusive && <p className="text-right text-[12px] text-ash">Includes {inr(order.tax)} GST</p>}
       {!!order.refundedAmount && <div className={`${row} text-amber-800`}><dt>Refunded</dt><dd className="tabular-nums">{inr(order.refundedAmount)}</dd></div>}
+      {!!order.refundedAmount && !!order.gatewayFee && order.paymentMethod === 'razorpay' && <p className="text-right text-[12px] text-ash">Payment gateway fee of {inr(order.gatewayFee)} is non-refundable</p>}
     </dl>
   );
 }

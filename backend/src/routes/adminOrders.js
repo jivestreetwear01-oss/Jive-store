@@ -53,9 +53,11 @@ router.get(
   h(async (req, res) => {
     const order = await Order.findById(req.params.id).populate('user', 'name email phone');
     if (!order) throw new ApiError(404, 'Order not found');
-    if (await syncRefunds(order, { minAgeMs: 60_000 })) await order.save();
+    const synced = await syncRefunds(order, { minAgeMs: 60_000 });
+    const quote = await returnQuote(order); // also fills in the Razorpay fee on older orders
+    if (synced || order.isModified('gatewayFee')) await order.save();
     const payments = await Payment.find({ order: order._id }).sort({ createdAt: -1 });
-    res.json({ order: { ...order.toJSON(), returnQuote: await returnQuote(order) }, payments });
+    res.json({ order: { ...order.toJSON(), returnQuote: quote }, payments });
   })
 );
 

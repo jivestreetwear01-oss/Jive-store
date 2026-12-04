@@ -136,7 +136,8 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
 
   const a = order.shippingAddress;
   const closed = ['cancelled', 'returned'].includes(order.status);
-  const refundable = ['paid', 'partially_refunded'].includes(order.paymentStatus) ? Math.round((order.total - order.refundedAmount) * 100) / 100 : 0;
+  const gatewayFee = order.paymentMethod === 'razorpay' ? Number(order.gatewayFee) || 0 : 0; // Razorpay fee, never refunded
+  const refundable = ['paid', 'partially_refunded'].includes(order.paymentStatus) ? Math.max(0, Math.round((order.total - gatewayFee - order.refundedAmount) * 100) / 100) : 0;
   const nextStep = ['return_requested', 'return_approved'].includes(order.status) ? undefined : order.status === 'pending' || FLOW.includes(order.status) ? FLOW[FLOW.indexOf(order.status) + 1] : undefined;
   const row = 'flex justify-between py-1';
 
@@ -168,6 +169,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
               {!!order.codFee && <div className={row}><dt>COD fee</dt><dd className="tabular-nums">{money(order.codFee)}</dd></div>}
               <div className={row}><dt>GST {order.taxRate}% {order.taxInclusive ? '(included)' : ''}</dt><dd className="tabular-nums">{money(order.tax)}</dd></div>
               <div className={`${row} mt-1 border-t border-neutral-200 pt-2 text-[15px] font-semibold`}><dt>Total</dt><dd className="tabular-nums">{money(order.total)}</dd></div>
+              {!!gatewayFee && <div className={`${row} text-neutral-500`}><dt>Razorpay fee (kept, not refunded)</dt><dd className="tabular-nums">{money(gatewayFee)}</dd></div>}
               {!!order.refundedAmount && <div className={`${row} text-amber-700`}><dt>Refunded</dt><dd className="tabular-nums">− {money(order.refundedAmount)}</dd></div>}
             </dl>
           </Card>
@@ -321,7 +323,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
       {refund && (
         <Modal title="Process refund" onClose={() => setRefund(null)}>
           <form onSubmit={submitRefund} className="space-y-4">
-            <p className="text-[13px] text-neutral-600">{order.paymentMethod === 'razorpay' ? 'The amount is sent back to the customer’s original payment method through Razorpay. This cannot be undone.' : 'This is a COD order: the refund is only recorded here. Transfer the money to the customer yourself (UPI / bank).'}</p>
+            <p className="text-[13px] text-neutral-600">{order.paymentMethod === 'razorpay' ? `The amount is sent back to the customer’s original payment method through Razorpay. The Razorpay fee${gatewayFee ? ` (${money(gatewayFee)})` : ''} is not refunded. This cannot be undone.` : 'This is a COD order: the refund is only recorded here. Transfer the money to the customer yourself (UPI / bank).'}</p>
             <Field label={`Amount (max ${money(refundable)})`}><input type="number" required min={1} max={refundable} step="0.01" className={ainput} value={refund.amount} onChange={(e) => setRefund({ ...refund, amount: e.target.value })} /></Field>
             <Field label="Reason / note"><input className={ainput} maxLength={300} value={refund.note} onChange={(e) => setRefund({ ...refund, note: e.target.value })} /></Field>
             <div className="flex justify-end gap-2">

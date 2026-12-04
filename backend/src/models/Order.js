@@ -42,6 +42,9 @@ const orderSchema = new mongoose.Schema(
     status: { type: String, enum: ORDER_STATUSES, default: 'pending', index: true },
     razorpayOrderId: { type: String, index: true, sparse: true },
     razorpayPaymentId: String,
+    // Razorpay's fee + GST on the payment (₹). Kept by the store: every refund is the amount paid minus this.
+    // null = not read from Razorpay yet (older orders); it is fetched before the first refund.
+    gatewayFee: { type: Number, default: null },
     stockDeducted: { type: Boolean, default: false }, // items have left the warehouse (sold)
     stockReserved: { type: Boolean, default: false }, // COD: items held for this order until it ships
     tracking: { carrier: { type: String, default: '' }, number: { type: String, default: '' }, url: { type: String, default: '' } },

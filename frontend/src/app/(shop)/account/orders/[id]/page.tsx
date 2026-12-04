@@ -12,7 +12,7 @@ import { formatDate, inr } from '@/lib/utils';
 export default function OrderDetailPage({ params }: { params: { id: string } }) {
   const { toast } = useStore();
   const [order, setOrder] = useState<Order | null>(null);
-  const [quote, setQuote] = useState<{ itemsPaid: number; shippingKept: number; returnFee: number; refund: number } | null>(null);
+  const [quote, setQuote] = useState<{ itemsPaid: number; shippingKept: number; returnFee: number; gatewayFee?: number; refund: number } | null>(null);
   const [error, setError] = useState('');
   const [action, setAction] = useState<'cancel' | 'return' | null>(null);
   const [reason, setReason] = useState('');
@@ -129,6 +129,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
               <p className="eyebrow mb-2">Your refund</p>
               <div className="flex justify-between"><span>Items (price paid){wholesaleItems > 0 && ', excluding wholesale blanks'}</span><span>{inr(quote.itemsPaid)}</span></div>
               {quote.returnFee > 0 && <div className="flex justify-between"><span>Return pickup fee</span><span>− {inr(quote.returnFee)}</span></div>}
+              {!!quote.gatewayFee && <div className="flex justify-between"><span>Payment gateway fee (non-refundable)</span><span>− {inr(quote.gatewayFee)}</span></div>}
               <div className="mt-1 flex justify-between border-t border-fog pt-1 font-semibold"><span>You get back</span><span>{inr(quote.refund)}</span></div>
               {quote.shippingKept > 0 && <p className="mt-2 text-[12px] text-ash">Shipping{order.codFee ? ' and COD' : ''} charges ({inr(quote.shippingKept)}) are not refundable. A courier collects the items from your address once the return is approved; your refund is credited within 2 working days after the pickup.</p>}
             </div>
@@ -164,7 +165,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
               )}
             </fieldset>
           )}
-          {action === 'cancel' && order.paymentMethod === 'razorpay' && order.paymentStatus === 'paid' && <p className="text-[13px] text-graphite">Your payment of {inr(order.total - (order.refundedAmount || 0))} is refunded automatically to your original payment method as soon as you cancel. It usually reaches your account in 5–7 working days.</p>}
+          {action === 'cancel' && order.paymentMethod === 'razorpay' && order.paymentStatus === 'paid' && <p className="text-[13px] text-graphite">Your payment {order.gatewayFee ? <>of {inr(order.total - order.gatewayFee - (order.refundedAmount || 0))} ({inr(order.total)} paid, less the {inr(order.gatewayFee)} payment gateway fee, which is non-refundable)</> : '(less the non-refundable payment gateway fee)'} is refunded automatically to your original payment method as soon as you cancel. It usually reaches your account in 5–7 working days.</p>}
           <div className="flex gap-3">
             <button type="submit" disabled={busy} className="btn">{busy ? <Spinner /> : action === 'cancel' ? 'Confirm cancellation' : 'Submit request'}</button>
             <button type="button" onClick={() => setAction(null)} className="btn-outline">Go back</button>
