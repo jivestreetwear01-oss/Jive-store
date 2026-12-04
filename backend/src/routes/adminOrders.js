@@ -119,11 +119,12 @@ router.post(
 router.post(
   '/:id/refund',
   checkId(),
-  validate(z.object({ amount: z.coerce.number().positive(), note: z.string().trim().max(300).optional().default('') })),
+  validate(z.object({ amount: z.coerce.number().positive(), note: z.string().trim().max(300).optional().default(''), speed: z.enum(['instant', 'normal']).optional().default('instant') })),
   h(async (req, res) => {
     const order = await Order.findById(req.params.id);
     if (!order) throw new ApiError(404, 'Order not found');
-    await refundOrder(order, req.body.amount, req.body.note, { instant: true });
+    // instant: minutes, the instant refund charge is deducted; normal: 5–7 working days, no charge.
+    await refundOrder(order, req.body.amount, req.body.note, { instant: req.body.speed === 'instant' });
     await order.save();
     res.json({ order });
   })
