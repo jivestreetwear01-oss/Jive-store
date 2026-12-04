@@ -225,7 +225,10 @@ export async function refundOrder(order, amount, note = '', { instant = false, r
       r ||= await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), ...(instant ? { speed: 'optimum' } : {}), ...(receipt ? { receipt } : {}), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
     } catch (err) {
       if (err instanceof ApiError) throw err;
-      throw new ApiError(502, `Razorpay refund failed: ${err?.error?.description || err.message || 'unknown error'}`);
+      // 4xx so the admin sees Razorpay's reason (5xx messages are hidden in production).
+      const reason = err?.error?.description || err?.message || 'unknown error';
+      console.error('[refund] Razorpay refused', order.orderNumber, order.razorpayPaymentId, JSON.stringify(err?.error || err?.message || err));
+      throw new ApiError(400, `Razorpay refused the refund: ${reason}`, 'REFUND_FAILED');
     }
     refundId = r.id;
     amount = round2(Number(r.amount) / 100);
