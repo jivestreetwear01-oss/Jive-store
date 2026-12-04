@@ -35,6 +35,8 @@ export const env = {
     webhookToken: e.SHIPROCKET_WEBHOOK_TOKEN,
   },
   googleClientId: e.GOOGLE_CLIENT_ID,
+  // Razorpay's charge per instant refund (₹). Store policy: held back from the customer's refund.
+  instantRefundFee: e.INSTANT_REFUND_FEE != null && e.INSTANT_REFUND_FEE !== '' ? Number(e.INSTANT_REFUND_FEE) : 3,
 };
 
 export function assertEnv() {

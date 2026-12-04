@@ -165,6 +165,9 @@ export const hasWholesale = (order) => (order.items || []).some((i) => i.wholesa
 export const isWholesaleOnly = (order) => !!order.items?.length && order.items.every((i) => i.wholesale);
 export const WHOLESALE_NO_RETURN = 'Wholesale blanks are non-returnable and non-refundable.';
 
+/** Razorpay's charge for one instant refund (₹), held back from that refund. Online payments only. */
+export const instantRefundFeeOf = (order) => (order.paymentMethod === 'razorpay' ? Math.max(0, Number(env.instantRefundFee) || 0) : 0);
+
 /** Razorpay's fee (incl. GST) on an online payment, in ₹. Store policy: it is deducted from every refund. */
 export const gatewayFeeOf = (order) => (order.paymentMethod === 'razorpay' ? Number(order.gatewayFee) || 0 : 0);
 
@@ -200,7 +203,10 @@ export function computeReturnQuote(order, returnFee = 0) {
   // Razorpay's payment fee is not refunded (see gatewayFeeOf).
   const gatewayFee = round2(Math.min(gatewayFeeOf(order), Math.max(0, itemsPaid - fee)));
   const stillRefundable = paid ? refundableAmount(order) : 0;
-  return { itemsPaid, shippingKept: kept, returnFee: fee, gatewayFee, refund: round2(Math.max(0, Math.min(itemsPaid - fee - gatewayFee, stillRefundable))), paid, wholesaleExcluded: round2(wholesaleTotal) };
+  // refundBase: what comes off the order; the customer receives it minus the instant-refund charge.
+  const refundBase = round2(Math.max(0, Math.min(itemsPaid - fee - gatewayFee, stillRefundable)));
+  const instantFee = round2(Math.min(instantRefundFeeOf(order), refundBase));
+  return { itemsPaid, shippingKept: kept, returnFee: fee, gatewayFee, instantFee, refundBase, refund: round2(refundBase - instantFee), paid, wholesaleExcluded: round2(wholesaleTotal) };
 }
 
 export async function returnQuote(order) {
@@ -211,7 +217,7 @@ export async function returnQuote(order) {
 }
 
 /** Amount that can still be refunded (0 if the order was never paid). */
-export const refundableAmount = (order) => (['paid', 'partially_refunded'].includes(order.paymentStatus) ? round2(Math.max(0, order.total - gatewayFeeOf(order) - (order.refundedAmount || 0))) : 0);
+export const refundableAmount = (order) => (['paid', 'partially_refunded'].includes(order.paymentStatus) ? round2(Math.max(0, order.total - gatewayFeeOf(order) - (order.refundedAmount || 0) - (order.refundFeesKept || 0))) : 0);
 
 /**
  * Refunds money on an order. Online (Razorpay) orders are refunded to the customer's original
@@ -228,6 +234,10 @@ export async function refundOrder(order, amount, note = '', { instant = false, r
   const remaining = refundableAmount(order);
   if (!(amount > 0)) throw new ApiError(400, 'Refund amount must be more than ₹0');
   if (amount > remaining) throw new ApiError(400, `Maximum refundable amount is ₹${remaining}`);
+  // Instant refunds (online payments): Razorpay's per-refund charge is held back from what the customer gets.
+  let feeKept = order.paymentMethod === 'razorpay' && instant ? round2(Math.min(instantRefundFeeOf(order), amount)) : 0;
+  let send = round2(amount - feeKept);
+  if (order.paymentMethod === 'razorpay' && send < 1) throw new ApiError(400, `After the ₹${feeKept} instant refund charge there is nothing left to refund (Razorpay's minimum refund is ₹1)`);
 
   let refundId = `manual_${Date.now()}`;
   let how = order.paymentMethod === 'razorpay' ? 'sent to the original payment method (Razorpay)' : 'recorded (COD — pay the customer by UPI / bank)';
@@ -249,7 +259,7 @@ export async function refundOrder(order, amount, note = '', { instant = false, r
       }
       // speed 'optimum' = Razorpay instant refund when the customer's bank/card supports it (credited in minutes,
       // small Razorpay fee), otherwise a normal refund.
-      r ||= await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), ...(instant ? { speed: 'optimum' } : {}), ...(receipt ? { receipt } : {}), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
+      r ||= await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(send * 100), ...(instant ? { speed: 'optimum' } : {}), ...(receipt ? { receipt } : {}), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
     } catch (err) {
       if (err instanceof ApiError) throw err;
       // 4xx so the admin sees Razorpay's reason (5xx messages are hidden in production).
@@ -258,19 +268,22 @@ export async function refundOrder(order, amount, note = '', { instant = false, r
       throw new ApiError(400, `Razorpay refused the refund: ${reason}`, 'REFUND_FAILED');
     }
     refundId = r.id;
-    amount = round2(Number(r.amount) / 100);
+    send = round2(Number(r.amount) / 100);
+    feeKept = round2(Math.max(0, amount - send));
     if (r.speed_processed === 'instant') how = 'sent instantly to the original payment method (Razorpay instant refund)';
-    order.refunds.push({ id: r.id, amount, status: r.status || 'pending', reason, receipt, speed: r.speed_processed || r.speed_requested || '', arn: r.acquirer_data?.arn || '', at: new Date(), processedAt: r.status === 'processed' ? new Date() : undefined });
+    order.refunds.push({ id: r.id, amount: send, feeKept, status: r.status || 'pending', reason, receipt, speed: r.speed_processed || r.speed_requested || '', arn: r.acquirer_data?.arn || '', at: new Date(), processedAt: r.status === 'processed' ? new Date() : undefined });
   }
 
-  order.refundedAmount = round2(order.refundedAmount + amount);
-  order.paymentStatus = order.refundedAmount >= round2(order.total - gatewayFeeOf(order)) ? 'refunded' : 'partially_refunded';
-  pushTimeline(order, order.status, `Refund of ₹${amount} ${how}${note ? ` — ${note}` : ''}`);
+  order.refundedAmount = round2(order.refundedAmount + send);
+  order.refundFeesKept = round2((order.refundFeesKept || 0) + feeKept);
+  const left = round2(order.total - gatewayFeeOf(order) - order.refundedAmount - order.refundFeesKept);
+  order.paymentStatus = left <= 0 ? 'refunded' : 'partially_refunded';
+  pushTimeline(order, order.status, `Refund of ₹${send} ${how}${feeKept ? ` (₹${feeKept} instant refund charge deducted)` : ''}${note ? ` — ${note}` : ''}`);
   await Payment.updateOne(
     order.paymentMethod === 'razorpay' ? { razorpayPaymentId: order.razorpayPaymentId } : { order: order._id, provider: 'cod' },
-    { status: order.paymentStatus === 'refunded' ? 'refunded' : 'partially_refunded', $push: { refunds: { refundId, amount, note } } }
+    { status: order.paymentStatus === 'refunded' ? 'refunded' : 'partially_refunded', $push: { refunds: { refundId, amount: send, note } } }
   );
-  return { refundId, amount };
+  return { refundId, amount: send, feeKept };
 }
 
 /**
@@ -320,9 +333,11 @@ export async function refundOnCancel(order) {
   const done = (order.refunds || []).find((r) => r.receipt === cancelReceipt(order) && r.status !== 'failed');
   if (done) return { refunded: true, amount: done.amount, existing: true };
   let amount = cancelRefundAmount(order);
+  if (amount - instantRefundFeeOf(order) < 1) return { refunded: false, amount: 0 }; // nothing left after the charge
   try {
     await ensureGatewayFee(order); // the Razorpay fee is not refunded
     amount = cancelRefundAmount(order);
+    if (amount - instantRefundFeeOf(order) < 1) return { refunded: false, amount: 0 };
   } catch (err) {
     amount = 0;
     console.error('[refund] fee lookup failed', order.orderNumber, err.message);
@@ -345,7 +360,10 @@ export async function refundOnCancel(order) {
   }
 }
 
-const feeNote = (order) => (gatewayFeeOf(order) > 0 ? ` (₹${order.total.toFixed(2)} paid, less the ₹${gatewayFeeOf(order).toFixed(2)} payment gateway fee, which is non-refundable)` : '');
+const feeNote = (order) => {
+  const parts = [gatewayFeeOf(order) > 0 && `the ₹${gatewayFeeOf(order).toFixed(2)} payment gateway fee`, instantRefundFeeOf(order) > 0 && `the ₹${instantRefundFeeOf(order).toFixed(2)} instant refund charge`].filter(Boolean);
+  return parts.length ? ` (₹${order.total.toFixed(2)} paid, less ${parts.join(' and ')}, which are non-refundable)` : '';
+};
 const refundMailText = (order, amount) =>
   `Your refund of ₹${Number(amount).toFixed(2)}${feeNote(order)} has been sent to your original payment method (card / UPI / net banking / wallet) as an instant refund. It usually reaches your account within minutes; if your bank does not support instant refunds, it takes 5–7 working days.`;
 
@@ -378,6 +396,7 @@ export async function applyRefundUpdate(order, entity) {
   } else if (entity.status === 'failed' && prev !== 'failed') {
     rec.failureReason = entity.error_description || entity.status_details?.description || '';
     order.refundedAmount = round2(Math.max(0, order.refundedAmount - rec.amount));
+    order.refundFeesKept = round2(Math.max(0, (order.refundFeesKept || 0) - (rec.feeKept || 0)));
     order.paymentStatus = order.refundedAmount > 0 ? 'partially_refunded' : 'paid';
     pushTimeline(order, order.status, 'Refund could not be completed by the bank — our team will retry it');
     await Payment.updateOne({ razorpayPaymentId: order.razorpayPaymentId }, { status: order.paymentStatus === 'paid' ? 'captured' : 'partially_refunded' });
@@ -407,6 +426,7 @@ const quoteRows = (q, refundLabel = 'Refund') =>
     ['Items (price paid)', inrMail(q.itemsPaid)],
     ...(q.returnFee ? [['Return pickup fee', `− ${inrMail(q.returnFee)}`]] : []),
     ...(q.gatewayFee ? [['Payment gateway fee (non-refundable)', `− ${inrMail(q.gatewayFee)}`]] : []),
+    ...(q.instantFee ? [['Instant refund charge', `− ${inrMail(q.instantFee)}`]] : []),
     [refundLabel, `<strong>${inrMail(q.refund)}</strong>`],
   ]
     .map(([k, v]) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${k}</td><td style="text-align:right;border-bottom:1px solid #eee">${v}</td></tr>`)
@@ -477,9 +497,10 @@ export async function completeReturn(order, { note = '', pickedUpAt = new Date()
   const q = await returnQuote(order);
   order.set('returnShipment.pickedUpAt', order.returnShipment?.pickedUpAt || pickedUpAt);
   order.refundDueBy = addWorkingDays(order.returnShipment.pickedUpAt, 2);
-  const breakdown = `items ₹${q.itemsPaid}${q.returnFee ? ` − return pickup ₹${q.returnFee}` : ''}${q.gatewayFee ? ` − payment gateway fee ₹${q.gatewayFee}` : ''}${q.shippingKept ? `; shipping ₹${q.shippingKept} not refunded` : ''}`;
+  const breakdown = `items ₹${q.itemsPaid}${q.returnFee ? ` − return pickup ₹${q.returnFee}` : ''}${q.gatewayFee ? ` − payment gateway fee ₹${q.gatewayFee}` : ''}${q.instantFee ? ` − instant refund charge ₹${q.instantFee}` : ''}${q.shippingKept ? `; shipping ₹${q.shippingKept} not refunded` : ''}`;
   // Refund first: if Razorpay rejects it, nothing else changes and the return stays "awaiting pickup".
-  if (q.refund > 0) await refundOrder(order, q.refund, `Return picked up (${breakdown})`, { instant: true, reason: 'return', receipt: `return-${order.orderNumber}` });
+  if (q.refund >= (order.paymentMethod === 'razorpay' ? 1 : 0.01)) await refundOrder(order, q.refundBase, `Return picked up (${breakdown})`, { instant: true, reason: 'return', receipt: `return-${order.orderNumber}` });
+  else q.refund = 0;
   await applyOrderStatus(order, 'returned', note || 'Items picked up by the courier — back in stock', { silent: true });
   sendRefundMail(order, q, q.refund);
   if (q.refund > 0 && order.paymentMethod === 'cod' && !order.payout?.id) {

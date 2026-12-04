@@ -11,7 +11,7 @@ import { checkId, objectId, validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { buildQuote } from '../services/pricing.js';
 import { WHOLESALE_MAX_QTY } from '../utils/wholesale.js';
-import { hasWholesale, isWholesaleOnly, WHOLESALE_NO_RETURN, newOrderNumber, notifyStore, pushTimeline, razorpay, refundOnCancel, reserveStock, returnItemsToStock, returnQuote, returnRequestHtml, sendCancelMail, sendOrderConfirmation, syncRefunds } from '../services/orders.js';
+import { hasWholesale, isWholesaleOnly, WHOLESALE_NO_RETURN, newOrderNumber, notifyStore, pushTimeline, razorpay, instantRefundFeeOf, refundOnCancel, reserveStock, returnItemsToStock, returnQuote, returnRequestHtml, sendCancelMail, sendOrderConfirmation, syncRefunds } from '../services/orders.js';
 import { invoiceFileName, renderInvoicePdf } from '../services/invoice.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { addressSchema } from './users.js';
@@ -144,7 +144,7 @@ router.get(
     const synced = await syncRefunds(order, { minAgeMs: 60_000 });
     const quote = await returnQuote(order); // also fills in the Razorpay fee on older orders
     if (synced || order.isModified('gatewayFee')) await order.save();
-    res.json({ order, returnQuote: quote });
+    res.json({ order, returnQuote: quote, instantRefundFee: instantRefundFeeOf(order) });
   })
 );
 

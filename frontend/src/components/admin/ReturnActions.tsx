@@ -8,7 +8,7 @@ import { aapi, abtn, abtnDanger, abtnGhost, ainput, Field, Modal, money } from '
 
 const codDelivered = (o: any) => o.paymentMethod === 'cod' && o.paymentStatus === 'pending' && (!!o.deliveredAt || (o.timeline || []).some((t: any) => t.status === 'delivered'));
 /** Same rule as the server: paid orders, plus delivered COD orders whose cash was never marked as collected. */
-export const refundableOf = (o: any) => (['paid', 'partially_refunded'].includes(o.paymentStatus) || codDelivered(o) ? Math.max(0, Math.round((o.total - (o.paymentMethod === 'razorpay' ? Number(o.gatewayFee) || 0 : 0) - (o.refundedAmount || 0)) * 100) / 100) : 0);
+export const refundableOf = (o: any) => (['paid', 'partially_refunded'].includes(o.paymentStatus) || codDelivered(o) ? Math.max(0, Math.round((o.total - (o.paymentMethod === 'razorpay' ? Number(o.gatewayFee) || 0 : 0) - (o.refundedAmount || 0) - (o.refundFeesKept || 0)) * 100) / 100) : 0);
 
 /** Where the customer asked for the refund to go, e.g. "UPI name@okicici". */
 export const refundToText = (t: any, full = false) => (!t?.method ? '' : t.method === 'upi' ? `UPI ${t.upiId}` : `Bank: ${t.accountName} · A/c ${full ? t.accountNumber : `••••${String(t.accountNumber).slice(-4)}`} · IFSC ${t.ifsc}`);

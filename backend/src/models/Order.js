@@ -100,7 +100,8 @@ const orderSchema = new mongoose.Schema(
       {
         _id: false,
         id: { type: String, index: true },
-        amount: Number,
+        amount: Number, // what the customer receives
+        feeKept: { type: Number, default: 0 }, // instant-refund charge held back from this refund
         status: { type: String, default: 'pending' },
         reason: { type: String, default: '' }, // cancel / return / manual
         receipt: { type: String, default: '' }, // our idempotency key, also sent to Razorpay
@@ -112,7 +113,8 @@ const orderSchema = new mongoose.Schema(
         checkedAt: Date,
       },
     ],
-    refundedAmount: { type: Number, default: 0 },
+    refundedAmount: { type: Number, default: 0 }, // sent back to the customer
+    refundFeesKept: { type: Number, default: 0 }, // instant-refund charges held back from refunds
     refundDueBy: Date, // return refunds: 2 working days after pickup
     paidAt: Date,
     deliveredAt: Date,

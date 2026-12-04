@@ -4,7 +4,7 @@ import Payment from '../models/Payment.js';
 import { checkId, validate, z } from '../middleware/validate.js';
 import { ApiError, escapeRegex, h } from '../utils/http.js';
 import Setting from '../models/Setting.js';
-import { applyOrderStatus, applyPayoutUpdate, syncRefunds, completeReturn, computeReturnQuote, notifyStore, pushTimeline, refundOrder, returnQuote, sendReturnApprovedMail } from '../services/orders.js';
+import { applyOrderStatus, applyPayoutUpdate, instantRefundFeeOf, syncRefunds, completeReturn, computeReturnQuote, notifyStore, pushTimeline, refundOrder, returnQuote, sendReturnApprovedMail } from '../services/orders.js';
 import { sendMail, sendOrderMail } from '../utils/mailer.js';
 import { bookReturnPickup, refreshReturnPickup, refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
 import { describeRefundTo, fetchPayout, payoutsConfigured } from '../services/payouts.js';
@@ -57,7 +57,7 @@ router.get(
     const quote = await returnQuote(order); // also fills in the Razorpay fee on older orders
     if (synced || order.isModified('gatewayFee')) await order.save();
     const payments = await Payment.find({ order: order._id }).sort({ createdAt: -1 });
-    res.json({ order: { ...order.toJSON(), returnQuote: quote }, payments });
+    res.json({ order: { ...order.toJSON(), returnQuote: quote }, payments, instantRefundFee: instantRefundFeeOf(order) });
   })
 );
 

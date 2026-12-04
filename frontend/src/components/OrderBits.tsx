@@ -110,7 +110,7 @@ export function OrderTotals({ order }: { order: Order }) {
       <div className={`${row} border-t border-fog pt-3 text-[16px] font-semibold`}><dt>Total</dt><dd className="tabular-nums">{inr(order.total)}</dd></div>
       {order.taxInclusive && <p className="text-right text-[12px] text-ash">Includes {inr(order.tax)} GST</p>}
       {!!order.refundedAmount && <div className={`${row} text-amber-800`}><dt>Refunded</dt><dd className="tabular-nums">{inr(order.refundedAmount)}</dd></div>}
-      {!!order.refundedAmount && !!order.gatewayFee && order.paymentMethod === 'razorpay' && <p className="text-right text-[12px] text-ash">Payment gateway fee of {inr(order.gatewayFee)} is non-refundable</p>}
+      {!!order.refundedAmount && order.paymentMethod === 'razorpay' && (!!order.gatewayFee || !!order.refundFeesKept) && <p className="text-right text-[12px] text-ash">Non-refundable: {[order.gatewayFee ? `payment gateway fee ${inr(order.gatewayFee)}` : '', order.refundFeesKept ? `instant refund charge ${inr(order.refundFeesKept)}` : ''].filter(Boolean).join(' · ')}</p>}
     </dl>
   );
 }
@@ -135,6 +135,7 @@ export function RefundStatus({ order }: { order: Order }) {
           <div key={r.id} className={`border p-4 text-[14px] ${s.tone}`}>
             <p className="flex flex-wrap justify-between gap-2 font-semibold"><span>{s.label}{r.speed === 'instant' && r.status !== 'failed' ? ' (instant)' : ''}</span><span className="tabular-nums">{inr(r.amount)}</span></p>
             <p className="mt-1 text-[13px]">{s.note}</p>
+            {!!r.feeKept && <p className="mt-1 text-[12px]">{inr(r.feeKept)} instant refund charge deducted</p>}
             <p className="mt-2 text-[12px] opacity-80">Started {formatDate(r.at, true)}{r.processedAt ? ` · processed ${formatDate(r.processedAt, true)}` : ''}{r.arn ? ` · bank reference (ARN) ${r.arn}` : ''}</p>
           </div>
         );

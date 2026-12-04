@@ -137,7 +137,8 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
   const a = order.shippingAddress;
   const closed = ['cancelled', 'returned'].includes(order.status);
   const gatewayFee = order.paymentMethod === 'razorpay' ? Number(order.gatewayFee) || 0 : 0; // Razorpay fee, never refunded
-  const refundable = ['paid', 'partially_refunded'].includes(order.paymentStatus) ? Math.max(0, Math.round((order.total - gatewayFee - order.refundedAmount) * 100) / 100) : 0;
+  const refundable = ['paid', 'partially_refunded'].includes(order.paymentStatus) ? Math.max(0, Math.round((order.total - gatewayFee - order.refundedAmount - (order.refundFeesKept || 0)) * 100) / 100) : 0;
+  const instantFee = order.paymentMethod === 'razorpay' ? Number(data?.instantRefundFee) || 0 : 0; // held back from each refund
   const nextStep = ['return_requested', 'return_approved'].includes(order.status) ? undefined : order.status === 'pending' || FLOW.includes(order.status) ? FLOW[FLOW.indexOf(order.status) + 1] : undefined;
   const row = 'flex justify-between py-1';
 
@@ -170,6 +171,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
               <div className={row}><dt>GST {order.taxRate}% {order.taxInclusive ? '(included)' : ''}</dt><dd className="tabular-nums">{money(order.tax)}</dd></div>
               <div className={`${row} mt-1 border-t border-neutral-200 pt-2 text-[15px] font-semibold`}><dt>Total</dt><dd className="tabular-nums">{money(order.total)}</dd></div>
               {!!gatewayFee && <div className={`${row} text-neutral-500`}><dt>Razorpay fee (kept, not refunded)</dt><dd className="tabular-nums">{money(gatewayFee)}</dd></div>}
+              {!!order.refundFeesKept && <div className={`${row} text-neutral-500`}><dt>Instant refund charges (kept)</dt><dd className="tabular-nums">{money(order.refundFeesKept)}</dd></div>}
               {!!order.refundedAmount && <div className={`${row} text-amber-700`}><dt>Refunded</dt><dd className="tabular-nums">− {money(order.refundedAmount)}</dd></div>}
             </dl>
           </Card>
@@ -308,7 +310,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
             {refundable > 0 && <button onClick={() => setRefund({ amount: String(refundable), note: '' })} className={`${abtnDanger} mt-4 w-full`}>Process refund</button>}
             {(order.refunds || []).map((r: any) => (
               <div key={r.id} className="mt-3 rounded-md border border-neutral-200 p-2 text-[12px]">
-                <p><span className="font-medium">Razorpay refund{r.reason ? ` (${r.reason})` : ''}:</span> <Pill value={r.status === 'processed' ? 'refunded' : r.status === 'failed' ? 'failed' : 'pending'} /> {money(r.amount)}{r.speed === 'instant' ? ' · instant' : ''}</p>
+                <p><span className="font-medium">Razorpay refund{r.reason ? ` (${r.reason})` : ''}:</span> <Pill value={r.status === 'processed' ? 'refunded' : r.status === 'failed' ? 'failed' : 'pending'} /> {money(r.amount)}{r.speed === 'instant' ? ' · instant' : ''}{r.feeKept ? ` · ${money(r.feeKept)} charge kept` : ''}</p>
                 <p className="mt-1 text-neutral-500">{formatDate(r.at, true)} <span className="font-mono">({r.id})</span>{r.arn ? <> · ARN <span className="font-mono">{r.arn}</span></> : null}</p>
                 {r.failureReason && <p className="mt-1 text-red-700">{r.failureReason}</p>}
               </div>
@@ -323,8 +325,8 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
       {refund && (
         <Modal title="Process refund" onClose={() => setRefund(null)}>
           <form onSubmit={submitRefund} className="space-y-4">
-            <p className="text-[13px] text-neutral-600">{order.paymentMethod === 'razorpay' ? `The amount is sent back to the customer’s original payment method through Razorpay. The Razorpay fee${gatewayFee ? ` (${money(gatewayFee)})` : ''} is not refunded. Sent as an instant refund where the customer’s bank supports it (Razorpay charges a small extra fee from your balance). This cannot be undone.` : 'This is a COD order: the refund is only recorded here. Transfer the money to the customer yourself (UPI / bank).'}</p>
-            <Field label={`Amount (max ${money(refundable)})`}><input type="number" required min={1} max={refundable} step="0.01" className={ainput} value={refund.amount} onChange={(e) => setRefund({ ...refund, amount: e.target.value })} /></Field>
+            <p className="text-[13px] text-neutral-600">{order.paymentMethod === 'razorpay' ? `The amount is sent back to the customer’s original payment method through Razorpay. The Razorpay fee${gatewayFee ? ` (${money(gatewayFee)})` : ''} is not refunded. Sent as an instant refund where the customer’s bank supports it${instantFee ? `; the ${money(instantFee)} instant refund charge is deducted from the amount below` : ''}. This cannot be undone.` : 'This is a COD order: the refund is only recorded here. Transfer the money to the customer yourself (UPI / bank).'}</p>
+            <Field label={`Amount (max ${money(refundable)})${instantFee && Number(refund.amount) > 0 ? ` — customer receives ${money(Math.max(0, Number(refund.amount) - instantFee))}` : ''}`}><input type="number" required min={1} max={refundable} step="0.01" className={ainput} value={refund.amount} onChange={(e) => setRefund({ ...refund, amount: e.target.value })} /></Field>
             <Field label="Reason / note"><input className={ainput} maxLength={300} value={refund.note} onChange={(e) => setRefund({ ...refund, note: e.target.value })} /></Field>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setRefund(null)} className={abtnGhost}>Cancel</button>

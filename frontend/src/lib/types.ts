@@ -97,7 +97,8 @@ export interface Order {
   timeline: { status: string; note: string; at: string }[];
   refundedAmount: number;
   gatewayFee?: number | null; // Razorpay fee + GST, not refunded
-  refunds?: { id: string; amount: number; status: 'pending' | 'processed' | 'failed' | string; reason: string; speed?: string; arn?: string; failureReason?: string; at: string; processedAt?: string }[];
+  refundFeesKept?: number; // instant-refund charges held back
+  refunds?: { id: string; amount: number; feeKept?: number; status: 'pending' | 'processed' | 'failed' | string; reason: string; speed?: string; arn?: string; failureReason?: string; at: string; processedAt?: string }[];
   refundTo?: { method: 'upi' | 'bank' | ''; upiId?: string; accountName?: string; accountNumber?: string; ifsc?: string };
   payout?: { id: string; status: string; amount: number; utr: string; to: string; failureReason: string; at?: string };
   createdAt: string;
