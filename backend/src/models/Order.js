@@ -91,6 +91,24 @@ const orderSchema = new mongoose.Schema(
       failureReason: { type: String, default: '' },
       at: Date,
     },
+    // Razorpay refunds back to the original payment method (cancellations, returns, admin refunds).
+    // status follows Razorpay: pending → processed, or failed (then the amount is refundable again).
+    refunds: [
+      {
+        _id: false,
+        id: { type: String, index: true },
+        amount: Number,
+        status: { type: String, default: 'pending' },
+        reason: { type: String, default: '' }, // cancel / return / manual
+        receipt: { type: String, default: '' }, // our idempotency key, also sent to Razorpay
+        speed: { type: String, default: '' },
+        arn: { type: String, default: '' }, // bank reference the customer can quote to their bank
+        failureReason: { type: String, default: '' },
+        at: { type: Date, default: Date.now },
+        processedAt: Date,
+        checkedAt: Date,
+      },
+    ],
     refundedAmount: { type: Number, default: 0 },
     refundDueBy: Date, // return refunds: 2 working days after pickup
     paidAt: Date,

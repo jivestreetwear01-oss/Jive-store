@@ -4,7 +4,7 @@ import Payment from '../models/Payment.js';
 import { checkId, validate, z } from '../middleware/validate.js';
 import { ApiError, escapeRegex, h } from '../utils/http.js';
 import Setting from '../models/Setting.js';
-import { applyOrderStatus, applyPayoutUpdate, completeReturn, computeReturnQuote, notifyStore, pushTimeline, refundOrder, returnQuote, sendReturnApprovedMail } from '../services/orders.js';
+import { applyOrderStatus, applyPayoutUpdate, syncRefunds, completeReturn, computeReturnQuote, notifyStore, pushTimeline, refundOrder, returnQuote, sendReturnApprovedMail } from '../services/orders.js';
 import { sendMail, sendOrderMail } from '../utils/mailer.js';
 import { bookReturnPickup, refreshReturnPickup, refreshShipment, shipWithShiprocket, shiprocketConfigured } from '../services/shiprocket.js';
 import { describeRefundTo, fetchPayout, payoutsConfigured } from '../services/payouts.js';
@@ -53,6 +53,7 @@ router.get(
   h(async (req, res) => {
     const order = await Order.findById(req.params.id).populate('user', 'name email phone');
     if (!order) throw new ApiError(404, 'Order not found');
+    if (await syncRefunds(order, { minAgeMs: 60_000 })) await order.save();
     const payments = await Payment.find({ order: order._id }).sort({ createdAt: -1 });
     res.json({ order: { ...order.toJSON(), returnQuote: await returnQuote(order) }, payments });
   })
@@ -123,6 +124,19 @@ router.post(
     await refundOrder(order, req.body.amount, req.body.note);
     await order.save();
     res.json({ order });
+  })
+);
+
+// Razorpay: pull the latest status of this order's pending refunds now (normally the webhook does this).
+router.post(
+  '/:id/refunds/refresh',
+  checkId(),
+  h(async (req, res) => {
+    const order = await Order.findById(req.params.id);
+    if (!order) throw new ApiError(404, 'Order not found');
+    const changed = await syncRefunds(order);
+    await order.save();
+    res.json({ order, changed });
   })
 );
 

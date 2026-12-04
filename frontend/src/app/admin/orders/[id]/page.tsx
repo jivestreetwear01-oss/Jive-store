@@ -69,6 +69,18 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
     setBusy('');
   };
 
+  const refreshRefunds = async () => {
+    setBusy('refunds');
+    try {
+      const res = await aapi<any>(`/orders/${params.id}/refunds/refresh`, { body: {} });
+      setData({ ...data, order: { ...res.order, user: order.user } });
+      toast(res.changed ? 'Refund status updated' : 'No change yet');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+    setBusy('');
+  };
+
   const bookReturnPickup = async () => {
     setBusy('rpickup');
     try {
@@ -292,7 +304,16 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
               </div>
             )}
             {refundable > 0 && <button onClick={() => setRefund({ amount: String(refundable), note: '' })} className={`${abtnDanger} mt-4 w-full`}>Process refund</button>}
-            {data.payments?.flatMap((p: any) => p.refunds || []).map((r: any, i: number) => (<p key={i} className="mt-2 text-[12px] text-neutral-500">Refunded {money(r.amount)} on {formatDate(r.at)} <span className="font-mono">({r.refundId})</span></p>))}
+            {(order.refunds || []).map((r: any) => (
+              <div key={r.id} className="mt-3 rounded-md border border-neutral-200 p-2 text-[12px]">
+                <p><span className="font-medium">Razorpay refund{r.reason ? ` (${r.reason})` : ''}:</span> <Pill value={r.status === 'processed' ? 'refunded' : r.status === 'failed' ? 'failed' : 'pending'} /> {money(r.amount)}{r.speed === 'instant' ? ' · instant' : ''}</p>
+                <p className="mt-1 text-neutral-500">{formatDate(r.at, true)} <span className="font-mono">({r.id})</span>{r.arn ? <> · ARN <span className="font-mono">{r.arn}</span></> : null}</p>
+                {r.failureReason && <p className="mt-1 text-red-700">{r.failureReason}</p>}
+              </div>
+            ))}
+            {(order.refunds || []).some((r: any) => r.status === 'pending') && <button onClick={refreshRefunds} disabled={!!busy} className={`${abtnGhost} mt-2 h-8`}>{busy === 'refunds' ? <Spinner className="h-4 w-4" /> : 'Refresh refund status'}</button>}
+            {order.status === 'cancelled' && order.paymentMethod === 'razorpay' && refundable > 0 && !(order.refunds || []).some((r: any) => r.reason === 'cancel' && r.status !== 'failed') && !order.items.every((i: any) => i.wholesale) && <p className="mt-3 rounded-md bg-amber-50 p-2 text-[12px] text-amber-900">Cancelled but not refunded yet — use “Process refund”{order.items.some((i: any) => i.wholesale) ? ' (wholesale items are non-refundable)' : ''}.</p>}
+            {data.payments?.flatMap((p: any) => p.refunds || []).filter((r: any) => !(order.refunds || []).some((x: any) => x.id === r.refundId)).map((r: any, i: number) => (<p key={i} className="mt-2 text-[12px] text-neutral-500">Refunded {money(r.amount)} on {formatDate(r.at)} <span className="font-mono">({r.refundId})</span></p>))}
           </Card>
         </div>
       </div>

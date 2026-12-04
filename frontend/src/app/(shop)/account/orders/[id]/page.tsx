@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
-import { OrderItems, OrderProgress, OrderTotals, StatusBadge, Timeline } from '@/components/OrderBits';
+import { OrderItems, OrderProgress, OrderTotals, RefundStatus, StatusBadge, Timeline } from '@/components/OrderBits';
 import { Spinner } from '@/components/Icons';
 import { api, downloadFile, errorMessage } from '@/lib/api';
 import type { Order } from '@/lib/types';
@@ -34,7 +34,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
       setOrder(res.order);
       setAction(null);
       setReason('');
-      toast(action === 'cancel' ? 'Order cancelled' : 'Return requested — we will email you the pickup details once it is approved');
+      toast(action === 'cancel' ? (res.refund?.started ? `Order cancelled — refund of ${inr(res.refund.amount)} started` : 'Order cancelled') : 'Return requested — we will email you the pickup details once it is approved');
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -99,6 +99,8 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
         </div>
       </div>
 
+      <RefundStatus order={order} />
+
       <div>
         <h3 className="eyebrow mb-4">Order history</h3>
         <Timeline timeline={order.timeline} />
@@ -162,7 +164,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
               )}
             </fieldset>
           )}
-          {action === 'cancel' && order.paymentStatus === 'paid' && <p className="text-[13px] text-graphite">Your payment will be refunded to the original payment method within 5–7 working days.</p>}
+          {action === 'cancel' && order.paymentMethod === 'razorpay' && order.paymentStatus === 'paid' && <p className="text-[13px] text-graphite">Your payment of {inr(order.total - (order.refundedAmount || 0))} is refunded automatically to your original payment method as soon as you cancel. It usually reaches your account in 5–7 working days.</p>}
           <div className="flex gap-3">
             <button type="submit" disabled={busy} className="btn">{busy ? <Spinner /> : action === 'cancel' ? 'Confirm cancellation' : 'Submit request'}</button>
             <button type="button" onClick={() => setAction(null)} className="btn-outline">Go back</button>

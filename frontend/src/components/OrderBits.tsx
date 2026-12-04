@@ -113,3 +113,32 @@ export function OrderTotals({ order }: { order: Order }) {
     </dl>
   );
 }
+
+const REFUND_STATE: Record<string, { label: string; tone: string; note: string }> = {
+  pending: { label: 'Refund started', tone: 'border-amber-700 bg-amber-50 text-amber-900', note: 'Sent to your original payment method. It usually reaches your account in 5–7 working days, depending on your bank.' },
+  processed: { label: 'Refunded', tone: 'border-green-700 bg-green-50 text-green-900', note: 'Processed to your original payment method. If you cannot see it yet, quote the bank reference to your bank.' },
+  failed: { label: 'Refund retrying', tone: 'border-red-700 bg-red-50 text-red-900', note: 'Your bank could not accept the refund. Our team is retrying it and will email you.' },
+};
+
+/** Customer view of the online refunds on an order (cancellations, returns). */
+export function RefundStatus({ order }: { order: Order }) {
+  const refunds = order.refunds || [];
+  const owed = order.status === 'cancelled' && order.paymentMethod === 'razorpay' && ['paid', 'partially_refunded'].includes(order.paymentStatus) && !refunds.some((r) => r.status !== 'failed') && !order.items.every((i) => i.wholesale);
+  if (!refunds.length && !owed) return null;
+  return (
+    <div className="space-y-3">
+      <h3 className="eyebrow">Refund</h3>
+      {refunds.map((r) => {
+        const s = REFUND_STATE[r.status] || REFUND_STATE.pending;
+        return (
+          <div key={r.id} className={`border p-4 text-[14px] ${s.tone}`}>
+            <p className="flex flex-wrap justify-between gap-2 font-semibold"><span>{s.label}{r.speed === 'instant' && r.status !== 'failed' ? ' (instant)' : ''}</span><span className="tabular-nums">{inr(r.amount)}</span></p>
+            <p className="mt-1 text-[13px]">{s.note}</p>
+            <p className="mt-2 text-[12px] opacity-80">Started {formatDate(r.at, true)}{r.processedAt ? ` · processed ${formatDate(r.processedAt, true)}` : ''}{r.arn ? ` · bank reference (ARN) ${r.arn}` : ''}</p>
+          </div>
+        );
+      })}
+      {owed && <p className="border border-amber-700 bg-amber-50 p-4 text-[14px] text-amber-900">Your refund is being processed by our team and will go back to your original payment method. We will email you once it is sent.</p>}
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
+import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import Coupon from '../models/Coupon.js';
 import Cart from '../models/Cart.js';
@@ -191,8 +192,11 @@ export const refundableAmount = (order) => (['paid', 'partially_refunded'].inclu
  * payment method automatically; COD refunds are recorded here and settled by the store (UPI / bank).
  * Throws before changing anything if Razorpay rejects the refund. Caller saves the order.
  */
-export async function refundOrder(order, amount, note = '', { instant = false } = {}) {
+export async function refundOrder(order, amount, note = '', { instant = false, receipt = '', reason = 'manual' } = {}) {
   if (!['paid', 'partially_refunded'].includes(order.paymentStatus)) throw new ApiError(400, 'Only paid orders can be refunded');
+  // Idempotency: a refund with this receipt is already on the order → never refund twice.
+  const already = receipt && (order.refunds || []).find((r) => r.receipt === receipt && r.status !== 'failed');
+  if (already) return { refundId: already.id, amount: already.amount, existing: true };
   amount = round2(amount);
   const remaining = refundableAmount(order);
   if (!(amount > 0)) throw new ApiError(400, 'Refund amount must be more than ₹0');
@@ -209,16 +213,24 @@ export async function refundOrder(order, amount, note = '', { instant = false } 
     how = `sent to the customer's ${to} via RazorpayX`;
   } else if (order.paymentMethod === 'razorpay') {
     if (!order.razorpayPaymentId) throw new ApiError(400, 'No Razorpay payment is attached to this order');
+    let r;
     try {
+      // If an earlier attempt reached Razorpay but the order was never saved (crash, timeout), reuse that refund.
+      if (receipt) {
+        const list = await razorpay().payments.fetchMultipleRefund(order.razorpayPaymentId, { count: 100 });
+        r = (list?.items || []).find((x) => x.receipt === receipt && x.status !== 'failed');
+      }
       // speed 'optimum' = Razorpay instant refund when the customer's bank/card supports it (credited in minutes,
       // small Razorpay fee), otherwise a normal refund.
-      const r = await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), ...(instant ? { speed: 'optimum' } : {}), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
-      refundId = r.id;
-      if (instant && r.speed_processed === 'instant') how = 'sent instantly to the original payment method (Razorpay instant refund)';
+      r ||= await razorpay().payments.refund(order.razorpayPaymentId, { amount: Math.round(amount * 100), ...(instant ? { speed: 'optimum' } : {}), ...(receipt ? { receipt } : {}), notes: { orderNumber: order.orderNumber, reason: note.slice(0, 250) } });
     } catch (err) {
       if (err instanceof ApiError) throw err;
       throw new ApiError(502, `Razorpay refund failed: ${err?.error?.description || err.message || 'unknown error'}`);
     }
+    refundId = r.id;
+    amount = round2(Number(r.amount) / 100);
+    if (r.speed_processed === 'instant') how = 'sent instantly to the original payment method (Razorpay instant refund)';
+    order.refunds.push({ id: r.id, amount, status: r.status || 'pending', reason, receipt, speed: r.speed_processed || r.speed_requested || '', arn: r.acquirer_data?.arn || '', at: new Date(), processedAt: r.status === 'processed' ? new Date() : undefined });
   }
 
   order.refundedAmount = round2(order.refundedAmount + amount);
@@ -252,6 +264,100 @@ export async function applyPayoutUpdate(order, p) {
     pushTimeline(order, order.status, `Refund of ₹${order.payout.amount} credited to ${order.payout.to}${p.utr ? ` (UTR ${p.utr})` : ''}`);
   }
   return true;
+}
+
+/**
+ * What a cancelled, paid online order gets back: everything paid, except the wholesale items' share
+ * (wholesale blanks are non-refundable), minus anything already refunded.
+ */
+export function cancelRefundAmount(order) {
+  const lineTotal = (order.items || []).reduce((n, i) => n + i.price * i.qty, 0);
+  const wholesaleTotal = (order.items || []).reduce((n, i) => n + (i.wholesale ? i.price * i.qty : 0), 0);
+  const share = lineTotal ? 1 - wholesaleTotal / lineTotal : 1;
+  return round2(Math.max(0, Math.min(order.total * share, refundableAmount(order))));
+}
+
+const cancelReceipt = (order) => `cancel-${order.orderNumber}`;
+
+/**
+ * Cancelled order → refund the online payment to the original payment method through Razorpay.
+ * COD and unpaid orders have nothing to refund. Safe to call twice: the receipt makes it idempotent.
+ * Never throws: if Razorpay refuses, the store is told to refund by hand. Caller saves the order.
+ * Returns { refunded, amount, error }.
+ */
+export async function refundOnCancel(order) {
+  if (order.paymentMethod !== 'razorpay' || !['paid', 'partially_refunded'].includes(order.paymentStatus)) return { refunded: false, amount: 0 };
+  const done = (order.refunds || []).find((r) => r.receipt === cancelReceipt(order) && r.status !== 'failed');
+  if (done) return { refunded: true, amount: done.amount, existing: true };
+  const amount = cancelRefundAmount(order);
+  if (!(amount > 0)) return { refunded: false, amount: 0 };
+  try {
+    const r = await refundOrder(order, amount, 'Order cancelled', { reason: 'cancel', receipt: cancelReceipt(order) });
+    return { refunded: true, amount: r.amount };
+  } catch (err) {
+    console.error('[refund] cancel refund failed', order.orderNumber, err.message);
+    pushTimeline(order, order.status, 'Your refund is being processed by our team');
+    notifyStore(
+      `Refund needed — cancelled order ${order.orderNumber}`,
+      `<p>Order <strong>${escapeHtml(order.orderNumber)}</strong> was cancelled, but the automatic Razorpay refund of ₹${amount} failed:</p><p>${escapeHtml(err.message)}</p><p>Open the order in the admin and use “Process refund”.</p>`
+    );
+    return { refunded: false, amount, error: err.message };
+  }
+}
+
+const refundMailText = (order, amount) =>
+  `Your refund of ₹${Number(amount).toFixed(2)} has been started to your original payment method (card / UPI / net banking / wallet). It usually reaches your account in 5–7 working days, depending on your bank.`;
+
+/** "Order cancelled" email, with the refund (if any) explained. */
+export function sendCancelMail(order, { refunded, amount }) {
+  const paidOnline = order.paymentMethod === 'razorpay' && ['paid', 'partially_refunded', 'refunded'].includes(order.paymentStatus);
+  const msg = refunded ? refundMailText(order, amount) : paidOnline && amount > 0 ? `Your refund of ₹${Number(amount).toFixed(2)} is being processed by our team and will go back to your original payment method. We will email you once it is sent.` : '';
+  return sendOrderMail(order.email, order, 'Order cancelled', msg);
+}
+
+/**
+ * Applies a Razorpay refund entity (webhook or status check) to the order's refund record.
+ * processed → customer emailed; failed → the amount becomes refundable again and the store is told.
+ * Returns true when something changed. Caller saves the order.
+ */
+export async function applyRefundUpdate(order, entity) {
+  const rec = (order.refunds || []).find((r) => r.id === entity.id);
+  if (!rec) return false;
+  rec.checkedAt = new Date();
+  const arn = entity.acquirer_data?.arn || '';
+  if (arn && rec.arn !== arn) rec.arn = arn;
+  if (entity.speed_processed) rec.speed = entity.speed_processed;
+  if (!entity.status || rec.status === entity.status || rec.status === 'failed') return order.isModified('refunds');
+  const prev = rec.status;
+  rec.status = entity.status;
+  if (entity.status === 'processed') {
+    rec.processedAt = new Date();
+    pushTimeline(order, order.status, `Refund of ₹${rec.amount} processed to your original payment method${rec.arn ? ` (bank reference ${rec.arn})` : ''}`);
+    sendOrderMail(order.email, order, 'Your refund has been processed', `Your refund of ₹${Number(rec.amount).toFixed(2)} has been processed to your original payment method.${rec.arn ? ` Bank reference (ARN): ${rec.arn}.` : ''} Depending on your bank it can take a few working days to show in your account.`);
+  } else if (entity.status === 'failed' && prev !== 'failed') {
+    rec.failureReason = entity.error_description || entity.status_details?.description || '';
+    order.refundedAmount = round2(Math.max(0, order.refundedAmount - rec.amount));
+    order.paymentStatus = order.refundedAmount > 0 ? 'partially_refunded' : 'paid';
+    pushTimeline(order, order.status, 'Refund could not be completed by the bank — our team will retry it');
+    await Payment.updateOne({ razorpayPaymentId: order.razorpayPaymentId }, { status: order.paymentStatus === 'paid' ? 'captured' : 'partially_refunded' });
+    notifyStore(`Refund failed — ${order.orderNumber}`, `<p>The Razorpay refund <strong>${escapeHtml(rec.id)}</strong> of ₹${rec.amount} on order <strong>${escapeHtml(order.orderNumber)}</strong> failed${rec.failureReason ? `: ${escapeHtml(rec.failureReason)}` : ''}.</p><p>The order is refundable again — open it in the admin and use “Process refund”.</p>`);
+  }
+  return true;
+}
+
+/** Asks Razorpay for the latest status of the order's pending refunds (fallback when no webhook arrives). */
+export async function syncRefunds(order, { minAgeMs = 0 } = {}) {
+  let changed = false;
+  for (const rec of order.refunds || []) {
+    if (rec.status !== 'pending' || !rec.id) continue;
+    if (minAgeMs && rec.checkedAt && Date.now() - rec.checkedAt.getTime() < minAgeMs) continue;
+    try {
+      changed = (await applyRefundUpdate(order, await razorpay().refunds.fetch(rec.id))) || changed;
+    } catch (err) {
+      console.error('[refund] status check failed', rec.id, err?.error?.description || err.message);
+    }
+  }
+  return changed;
 }
 
 const inrMail = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -331,7 +437,7 @@ export async function completeReturn(order, { note = '', pickedUpAt = new Date()
   order.refundDueBy = addWorkingDays(order.returnShipment.pickedUpAt, 2);
   const breakdown = `items ₹${q.itemsPaid}${q.returnFee ? ` − return pickup ₹${q.returnFee}` : ''}${q.shippingKept ? `; shipping ₹${q.shippingKept} not refunded` : ''}`;
   // Refund first: if Razorpay rejects it, nothing else changes and the return stays "awaiting pickup".
-  if (q.refund > 0) await refundOrder(order, q.refund, `Return picked up (${breakdown})`, { instant: true });
+  if (q.refund > 0) await refundOrder(order, q.refund, `Return picked up (${breakdown})`, { instant: true, reason: 'return', receipt: `return-${order.orderNumber}` });
   await applyOrderStatus(order, 'returned', note || 'Items picked up by the courier — back in stock', { silent: true });
   sendRefundMail(order, q, q.refund);
   if (q.refund > 0 && order.paymentMethod === 'cod' && !order.payout?.id) {
@@ -365,6 +471,22 @@ export const returnRequestHtml = (order, reason) =>
 // Called after a verified Razorpay payment (checkout callback or webhook). Idempotent.
 export async function markOrderPaid(order, { paymentId, method = '' }) {
   if (order.paymentStatus === 'paid') return order;
+  if (order.status === 'cancelled') {
+    // The customer cancelled before the payment went through: take nothing out of stock, refund it right away.
+    if (['refunded', 'partially_refunded'].includes(order.paymentStatus)) return order;
+    // Checkout callback and webhook can arrive together: only the first one refunds.
+    const claim = await Order.updateOne({ _id: order._id, status: 'cancelled', paymentStatus: { $in: ['pending', 'failed'] } }, { $set: { paymentStatus: 'paid' } });
+    if (!claim.modifiedCount) return order;
+    order.paymentStatus = 'paid';
+    order.razorpayPaymentId = paymentId;
+    order.paidAt = new Date();
+    pushTimeline(order, 'cancelled', 'Payment received after the order was cancelled — refunding it');
+    await Payment.updateOne({ razorpayOrderId: order.razorpayOrderId }, { status: 'captured', razorpayPaymentId: paymentId, method });
+    const r = await refundOnCancel(order);
+    await order.save();
+    sendCancelMail(order, r);
+    return order;
+  }
   order.paymentStatus = 'paid';
   order.razorpayPaymentId = paymentId;
   order.paidAt = new Date();

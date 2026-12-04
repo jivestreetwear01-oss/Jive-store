@@ -11,12 +11,13 @@ import { checkId, objectId, validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { buildQuote } from '../services/pricing.js';
 import { WHOLESALE_MAX_QTY } from '../utils/wholesale.js';
-import { hasWholesale, isWholesaleOnly, WHOLESALE_NO_RETURN, newOrderNumber, notifyStore, pushTimeline, razorpay, reserveStock, returnItemsToStock, returnQuote, returnRequestHtml, sendOrderConfirmation } from '../services/orders.js';
+import { hasWholesale, isWholesaleOnly, WHOLESALE_NO_RETURN, newOrderNumber, notifyStore, pushTimeline, razorpay, refundOnCancel, reserveStock, returnItemsToStock, returnQuote, returnRequestHtml, sendCancelMail, sendOrderConfirmation, syncRefunds } from '../services/orders.js';
 import { invoiceFileName, renderInvoicePdf } from '../services/invoice.js';
 import { sendOrderMail } from '../utils/mailer.js';
 import { addressSchema } from './users.js';
 
 const router = Router();
+const CANCELLABLE = ['pending', 'confirmed', 'processing'];
 
 const lineItems = z.array(z.object({ productId: objectId, size: z.string().max(12), color: z.string().max(40), qty: z.coerce.number().int().min(1).max(WHOLESALE_MAX_QTY) })).min(1, 'Your cart is empty').max(50);
 const method = z.enum(['razorpay', 'cod']);
@@ -139,6 +140,8 @@ router.get(
   h(async (req, res) => {
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
+    // Refund still pending? Ask Razorpay (at most once a minute) in case its webhook has not arrived.
+    if (await syncRefunds(order, { minAgeMs: 60_000 })) await order.save();
     res.json({ order, returnQuote: await returnQuote(order) });
   })
 );
@@ -171,15 +174,21 @@ router.post(
   h(async (req, res) => {
     const order = await Order.findOne({ _id: req.params.id, user: req.user._id });
     if (!order) throw new ApiError(404, 'Order not found');
-    if (!['pending', 'confirmed', 'processing'].includes(order.status)) throw new ApiError(400, 'This order has already shipped and can no longer be cancelled');
+    if (order.status === 'cancelled') throw new ApiError(400, 'This order is already cancelled');
+    if (!CANCELLABLE.includes(order.status)) throw new ApiError(400, 'This order has already shipped and can no longer be cancelled');
     if (hasWholesale(order)) throw new ApiError(400, `${WHOLESALE_NO_RETURN} Orders with wholesale items can't be cancelled online — please contact us.`);
+    // Claim the cancellation atomically so a double click / two tabs can never cancel (and refund) twice.
+    const claim = await Order.updateOne({ _id: order._id, status: { $in: CANCELLABLE } }, { $set: { status: 'cancelled', cancelReason: req.body.reason } });
+    if (!claim.modifiedCount) throw new ApiError(409, 'This order has already been cancelled or updated. Please refresh the page.');
     await returnItemsToStock(order);
     order.status = 'cancelled';
     order.cancelReason = req.body.reason;
-    pushTimeline(order, 'cancelled', order.paymentStatus === 'paid' ? 'Cancelled by customer — refund will be issued to the original payment method' : 'Cancelled by customer');
+    pushTimeline(order, 'cancelled', 'Cancelled by customer');
+    // Online payment → refund it to the original payment method now (COD / unpaid orders have nothing to refund).
+    const refund = await refundOnCancel(order);
     await order.save();
-    sendOrderMail(order.email, order, 'Order cancelled');
-    res.json({ order });
+    sendCancelMail(order, refund);
+    res.json({ order, refund: { started: refund.refunded, amount: refund.amount } });
   })
 );
 

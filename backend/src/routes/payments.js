@@ -4,7 +4,7 @@ import Payment from '../models/Payment.js';
 import { protect } from '../middleware/auth.js';
 import { validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
-import { applyPayoutUpdate, markOrderPaid, razorpay, verifyCheckoutSignature, verifyWebhookSignature } from '../services/orders.js';
+import { applyPayoutUpdate, applyRefundUpdate, markOrderPaid, razorpay, verifyCheckoutSignature, verifyWebhookSignature } from '../services/orders.js';
 
 const router = Router();
 
@@ -65,8 +65,14 @@ export const webhookHandler = h(async (req, res) => {
     const order = await Order.findOne({ 'payout.id': payout.id });
     if (order && (await applyPayoutUpdate(order, payout))) await order.save();
   }
+  // refund.created / refund.processed / refund.failed: keep the order's refund status in step.
+  const refund = event?.payload?.refund?.entity;
+  if (refund?.id && String(event.event || '').startsWith('refund.')) {
+    const order = await Order.findOne({ 'refunds.id': refund.id });
+    if (order && (await applyRefundUpdate(order, refund))) await order.save();
+  }
   const entity = event?.payload?.payment?.entity;
-  if (entity?.order_id) {
+  if (entity?.order_id && !String(event.event || '').startsWith('refund.')) {
     const order = await Order.findOne({ razorpayOrderId: entity.order_id });
     if (order) {
       if (event.event === 'payment.captured' && Number(entity.amount) === Math.round(order.total * 100)) {
