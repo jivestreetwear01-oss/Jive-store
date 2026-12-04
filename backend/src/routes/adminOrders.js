@@ -123,7 +123,7 @@ router.post(
   h(async (req, res) => {
     const order = await Order.findById(req.params.id);
     if (!order) throw new ApiError(404, 'Order not found');
-    await refundOrder(order, req.body.amount, req.body.note);
+    await refundOrder(order, req.body.amount, req.body.note, { instant: true });
     await order.save();
     res.json({ order });
   })

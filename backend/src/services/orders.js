@@ -332,7 +332,7 @@ export async function refundOnCancel(order) {
   }
   if (!(amount > 0)) return { refunded: false, amount: 0 };
   try {
-    const r = await refundOrder(order, amount, 'Order cancelled', { reason: 'cancel', receipt: cancelReceipt(order) });
+    const r = await refundOrder(order, amount, 'Order cancelled', { instant: true, reason: 'cancel', receipt: cancelReceipt(order) });
     return { refunded: true, amount: r.amount };
   } catch (err) {
     console.error('[refund] cancel refund failed', order.orderNumber, err.message);
@@ -347,7 +347,7 @@ export async function refundOnCancel(order) {
 
 const feeNote = (order) => (gatewayFeeOf(order) > 0 ? ` (₹${order.total.toFixed(2)} paid, less the ₹${gatewayFeeOf(order).toFixed(2)} payment gateway fee, which is non-refundable)` : '');
 const refundMailText = (order, amount) =>
-  `Your refund of ₹${Number(amount).toFixed(2)}${feeNote(order)} has been started to your original payment method (card / UPI / net banking / wallet). It usually reaches your account in 5–7 working days, depending on your bank.`;
+  `Your refund of ₹${Number(amount).toFixed(2)}${feeNote(order)} has been sent to your original payment method (card / UPI / net banking / wallet) as an instant refund. It usually reaches your account within minutes; if your bank does not support instant refunds, it takes 5–7 working days.`;
 
 /** "Order cancelled" email, with the refund (if any) explained. */
 export function sendCancelMail(order, { refunded, amount }) {

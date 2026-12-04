@@ -116,7 +116,7 @@ export function OrderTotals({ order }: { order: Order }) {
 }
 
 const REFUND_STATE: Record<string, { label: string; tone: string; note: string }> = {
-  pending: { label: 'Refund started', tone: 'border-amber-700 bg-amber-50 text-amber-900', note: 'Sent to your original payment method. It usually reaches your account in 5–7 working days, depending on your bank.' },
+  pending: { label: 'Refund started', tone: 'border-amber-700 bg-amber-50 text-amber-900', note: 'Sent to your original payment method as an instant refund. It usually reaches your account within minutes; if your bank does not support instant refunds, it takes 5–7 working days.' },
   processed: { label: 'Refunded', tone: 'border-green-700 bg-green-50 text-green-900', note: 'Processed to your original payment method. If you cannot see it yet, quote the bank reference to your bank.' },
   failed: { label: 'Refund retrying', tone: 'border-red-700 bg-red-50 text-red-900', note: 'Your bank could not accept the refund. Our team is retrying it and will email you.' },
 };

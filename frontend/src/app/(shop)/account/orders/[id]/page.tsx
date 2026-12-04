@@ -165,7 +165,7 @@ export default function OrderDetailPage({ params }: { params: { id: string } }) 
               )}
             </fieldset>
           )}
-          {action === 'cancel' && order.paymentMethod === 'razorpay' && order.paymentStatus === 'paid' && <p className="text-[13px] text-graphite">Your payment {order.gatewayFee ? <>of {inr(order.total - order.gatewayFee - (order.refundedAmount || 0))} ({inr(order.total)} paid, less the {inr(order.gatewayFee)} payment gateway fee, which is non-refundable)</> : '(less the non-refundable payment gateway fee)'} is refunded automatically to your original payment method as soon as you cancel. It usually reaches your account in 5–7 working days.</p>}
+          {action === 'cancel' && order.paymentMethod === 'razorpay' && order.paymentStatus === 'paid' && <p className="text-[13px] text-graphite">Your payment {order.gatewayFee ? <>of {inr(order.total - order.gatewayFee - (order.refundedAmount || 0))} ({inr(order.total)} paid, less the {inr(order.gatewayFee)} payment gateway fee, which is non-refundable)</> : '(less the non-refundable payment gateway fee)'} is refunded automatically to your original payment method as soon as you cancel, as an instant refund. It usually reaches your account within minutes (5–7 working days if your bank does not support instant refunds).</p>}
           <div className="flex gap-3">
             <button type="submit" disabled={busy} className="btn">{busy ? <Spinner /> : action === 'cancel' ? 'Confirm cancellation' : 'Submit request'}</button>
             <button type="button" onClick={() => setAction(null)} className="btn-outline">Go back</button>

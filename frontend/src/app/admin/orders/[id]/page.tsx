@@ -323,7 +323,7 @@ export default function AdminOrderPage({ params }: { params: { id: string } }) {
       {refund && (
         <Modal title="Process refund" onClose={() => setRefund(null)}>
           <form onSubmit={submitRefund} className="space-y-4">
-            <p className="text-[13px] text-neutral-600">{order.paymentMethod === 'razorpay' ? `The amount is sent back to the customer’s original payment method through Razorpay. The Razorpay fee${gatewayFee ? ` (${money(gatewayFee)})` : ''} is not refunded. This cannot be undone.` : 'This is a COD order: the refund is only recorded here. Transfer the money to the customer yourself (UPI / bank).'}</p>
+            <p className="text-[13px] text-neutral-600">{order.paymentMethod === 'razorpay' ? `The amount is sent back to the customer’s original payment method through Razorpay. The Razorpay fee${gatewayFee ? ` (${money(gatewayFee)})` : ''} is not refunded. Sent as an instant refund where the customer’s bank supports it (Razorpay charges a small extra fee from your balance). This cannot be undone.` : 'This is a COD order: the refund is only recorded here. Transfer the money to the customer yourself (UPI / bank).'}</p>
             <Field label={`Amount (max ${money(refundable)})`}><input type="number" required min={1} max={refundable} step="0.01" className={ainput} value={refund.amount} onChange={(e) => setRefund({ ...refund, amount: e.target.value })} /></Field>
             <Field label="Reason / note"><input className={ainput} maxLength={300} value={refund.note} onChange={(e) => setRefund({ ...refund, note: e.target.value })} /></Field>
             <div className="flex justify-end gap-2">
