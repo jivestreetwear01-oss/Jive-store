@@ -317,6 +317,9 @@ export default function ProductView({ product, related, reviews, shipping }: { p
                   Photo shows this style in another colour. Your {color} looks like the swatch.
                 </p>
               )}
+              {perColour && ownPhoto && (
+                <p className="mt-3 text-[12px] text-ash">Colour preview: {color}. The real shade may differ slightly.</p>
+              )}
             </fieldset>
 
             {/* Size */}
