@@ -48,16 +48,16 @@ jobs:
         run: |
           mkdir -p out/Payload
           cp -R build/Build/Products/Release-iphoneos/*.app out/Payload/
-          cd out && zip -qry JIVE-Streetwear-unsigned.ipa Payload && ls -lh
+          cd out && zip -qry JIVE.ipa Payload && ls -lh
       - uses: actions/upload-artifact@v4
         with:
-          name: JIVE-Streetwear-unsigned-ipa
-          path: mobile/out/JIVE-Streetwear-unsigned.ipa
+          name: JIVE-ipa
+          path: mobile/out/JIVE.ipa
       - name: Publish to the ios-latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete ios-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create ios-latest out/JIVE-Streetwear-unsigned.ipa --target "$GITHUB_SHA" --prerelease \
-            --title "JIVE iPhone app (unsigned .ipa)" \
+          gh release create ios-latest out/JIVE.ipa --target "$GITHUB_SHA" --prerelease \
+            --title "JIVE iPhone app (.ipa, unsigned)" \
             --notes "Unsigned build of jive/mobile from $GITHUB_SHA. Sideload it with Sideloadly or AltStore and your Apple ID."

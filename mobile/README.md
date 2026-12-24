@@ -23,7 +23,7 @@ Claude can't do these: they need your passwords, payment and identity.
 1. **Join the Apple Developer Program**: go to developer.apple.com/programs, sign in with your Apple ID and pay $99. As an individual, approval takes about 1 to 2 days. As a company (needs a D-U-N-S number) it takes longer.
 2. **Create a free Expo account** at expo.dev/signup.
 3. **Create the app in App Store Connect** (appstoreconnect.apple.com → Apps → +):
-   - Name: JIVE Streetwear
+   - Name: JIVE (if that name is taken in the App Store, try "JIVE Streetwear")
    - Bundle ID: `in.jivestreetwear.app` (if it isn't in the list yet, step 5 registers it; come back afterwards)
    - SKU: `jive-ios-1`
 4. Open PowerShell in this folder (`jive\mobile`) and sign in to Expo:

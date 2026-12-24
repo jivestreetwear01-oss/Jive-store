@@ -42,17 +42,17 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/JIVE-Streetwear.apk
+          cp android/app/build/outputs/apk/release/app-release.apk out/JIVE.apk
           ls -lh out
       - uses: actions/upload-artifact@v4
         with:
-          name: JIVE-Streetwear-apk
-          path: mobile/out/JIVE-Streetwear.apk
+          name: JIVE-apk
+          path: mobile/out/JIVE.apk
       - name: Publish to the android-latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete android-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create android-latest out/JIVE-Streetwear.apk --target "$GITHUB_SHA" --prerelease \
+          gh release create android-latest out/JIVE.apk --target "$GITHUB_SHA" --prerelease \
             --title "JIVE Android app (.apk)" \
             --notes "Android build of jive/mobile from $GITHUB_SHA. Open it on an Android phone and allow installing from this source."
