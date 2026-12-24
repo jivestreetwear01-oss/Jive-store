@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { serverGet } from '@/lib/api';
 import ProductView from '@/components/ProductView';
 import type { Product, Review, SiteConfig } from '@/lib/types';
@@ -30,6 +30,8 @@ export default async function ProductPage({ params }: Props) {
   const [data, config] = await Promise.all([serverGet<Data>(`/products/${encodeURIComponent(params.slug)}`, { strict: true }), serverGet<SiteConfig>('/storefront/config')]);
   if (!data) notFound();
   const p = data.product;
+  // renamed product reached by its old address: send the visitor (and Google) to the current one
+  if (p.slug && p.slug !== params.slug.toLowerCase()) permanentRedirect(`/products/${p.slug}`);
 
   // Structured data so Google can show price, stock and rating in search results.
   const jsonLd = {

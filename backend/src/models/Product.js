@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: [true, 'Product name is required'], trim: true, maxlength: 160 },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    oldSlugs: { type: [String], default: [], index: true }, // earlier addresses; /products/<old> redirects to the current slug
     description: { type: String, default: '', maxlength: 5000 },
     fabric: { type: String, default: '', maxlength: 2000 },
     fit: { type: String, default: '', maxlength: 2000 },

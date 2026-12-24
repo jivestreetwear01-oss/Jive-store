@@ -129,7 +129,11 @@ router.get(
 router.get(
   '/:slug',
   h(async (req, res) => {
-    const product = await Product.findOne({ slug: String(req.params.slug).toLowerCase(), isActive: true }).populate('category', 'name slug').populate('collections', 'name slug');
+    const wanted = String(req.params.slug).toLowerCase();
+    // an old address of a renamed product still finds it; the storefront then redirects to product.slug
+    const product =
+      (await Product.findOne({ slug: wanted, isActive: true }).populate('category', 'name slug').populate('collections', 'name slug')) ||
+      (await Product.findOne({ oldSlugs: wanted, isActive: true }).populate('category', 'name slug').populate('collections', 'name slug'));
     if (!product) throw new ApiError(404, 'Product not found');
     const [related, reviews] = await Promise.all([
       Product.find({ _id: { $ne: product._id }, isActive: true, $or: [{ category: product.category?._id }, { collections: { $in: product.collections.map((c) => c._id) } }] })
