@@ -2,7 +2,7 @@
 # as the "ios-latest" release: https://github.com/jivestreetwear01-oss/Jive-store/releases/tag/ios-latest
 # An unsigned .ipa won't install by itself. Sideload it with a tool such as Sideloadly or AltStore,
 # which signs it with your Apple ID (a free Apple ID works, but the app stops opening after 7 days
-# and push notifications are off). For the App Store, use the EAS steps in jive/mobile/README.md.
+# and push notifications are off). Mac runners are sometimes busy: if a run is cancelled, re-run it.. For the App Store, use the EAS steps in jive/mobile/README.md.
 name: iPhone app (.ipa)
 on:
   workflow_dispatch:
