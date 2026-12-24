@@ -30,9 +30,9 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   // Quick links to the other collections shown under the hero.
   const chips = [
     { name: 'New arrivals', slug: 'new-arrivals' },
-    { name: 'Best sellers', slug: 'best-sellers' },
-    ...(config?.categories || []).map((c) => ({ name: c.name, slug: c.slug })),
-    ...(config?.collections || []).map((c) => ({ name: c.name, slug: c.slug })),
+    ...(config?.categories || []).filter((c) => c.slug !== 'wholesale-blanks').map((c) => ({ name: c.name, slug: c.slug })),
+    // same as the header menu: Anime / Pop Culture / themes; series and brand collections stay off the list
+    ...(config?.collections || []).filter((c) => !c.menuGroup || c.menuGroup === 'main' || c.menuGroup === 'theme').map((c) => ({ name: c.name, slug: c.slug })),
     { name: 'Shop all', slug: 'all' },
   ];
   return <ProductListing data={data} basePath={`/collections/${params.slug}`} searchParams={searchParams} slug={params.slug} chips={chips} />;

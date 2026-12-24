@@ -7,7 +7,7 @@
  * ({ products: [...], collections: { <handle>: { title, products: [handles] } } }).
  *
  * - Sets up the categories (garment types) and collections (anime series, pop culture, themes, brands) used by
- *   the header menu (Collection.menuGroup = anime | pop | theme | brand).
+ *   the header menu (Collection.menuGroup = main | theme shown; anime-series | pop-series | brand not in the menu).
  * - Creates/updates one product per source product (slug = source handle), photos uploaded from the brand's CDN
  *   to Cloudinary jive/products/<slug> (max 6 per product, overwriting by name, so re-running is safe).
  * - --hide-old: hides (isActive=false, nothing deleted) every non-wholesale product that is not from this import,
@@ -68,25 +68,27 @@ function categoryFor(p, brand, membership) {
 
 // Merged collections: [slug, name, menuGroup, source collection handles, title keywords]
 const COLLECTIONS = [
-  ['naruto', 'Naruto', 'anime', [], /madara|itachi|naruto|sasuke|kakashi|8 gates|uchiha|akatsuki/],
-  ['one-piece', 'One Piece', 'anime', ['one-piece-zone'], /zoro|luffy|one piece|doflamingo|pirate hunter|ashura|king of hell|ace\b|shanks/],
-  ['jujutsu-kaisen', 'Jujutsu Kaisen', 'anime', ['jjk-zone'], /domain expansion|zenin|heavenly restri|blood manipulation|gojo|sukuna|toji|jjk|jujutsu/],
-  ['demon-slayer', 'Demon Slayer', 'anime', ['demon-slayer-zone'], /kokushibo|akaza|tanjiro|zenitsu|rengoku|demon slayer/],
-  ['bleach', 'Bleach', 'anime', ['bleach-thousand-year-blood-war'], /aizen|shunsui|ichigo|bleach|kenpachi/],
-  ['berserk', 'Berserk', 'anime', [], /guts|berserk|griffith/],
-  ['black-clover', 'Black Clover', 'anime', ['balck-clover'], /asta|black clover/],
-  ['hunter-x-hunter', 'Hunter x Hunter', 'anime', ['hunter-x-hunter-inspired'], /phantom troupe|chain jail|killua|gon\b|hisoka/],
-  ['blue-lock', 'Blue Lock', 'anime', ['blue-lock'], /blue lock|isagi|bachira|nagi\b|shidou/],
-  ['vinland-saga', 'Vinland Saga', 'anime', ['vinland-saga'], /vinland|thorfinn/],
-  ['anime-drops', 'More Anime', 'anime', ['anime-essentials', 'anime-must-have', 'anime-drop-zone'], /roy mustang|dungeon hunter|flame flame|requiem|gate of death|death gate/],
-  ['ufc-boxing', 'UFC & Boxing', 'pop', ['ufc'], /ufc|khabib|nurmagomedov|mcgregor|tyson/],
-  ['the-boys', 'The Boys', 'pop', ['the-boys'], /homelander|butcher|soldier boy|the boy/],
-  ['game-of-thrones', 'Game of Thrones', 'pop', ['game-of-thrones'], /targaryen|jon snow|the north|thrones/],
-  ['doom', 'Doom', 'pop', ['doom'], /\bdoom\b/],
-  ['taylor-swift', 'Taylor Swift', 'pop', ['taylor-swift'], /taylor|swift/],
-  ['michael-jackson', 'Michael Jackson', 'pop', ['michael-jackson'], /michael jackson|\bmj\b/],
-  ['ye', 'Ye', 'pop', ['ye'], /\bye\b|kanye/],
-  ['the-real-goat', 'The Real GOAT', 'pop', ['the-real-goat'], null],
+  ['anime', 'Anime', 'main', [], null], // every anime product (the series below feed it)
+  ['pop-culture', 'Pop Culture', 'main', [], null], // every pop-culture product
+  ['naruto', 'Naruto', 'anime-series', [], /madara|itachi|naruto|sasuke|kakashi|8 gates|uchiha|akatsuki/],
+  ['one-piece', 'One Piece', 'anime-series', ['one-piece-zone'], /zoro|luffy|one piece|doflamingo|pirate hunter|ashura|king of hell|ace\b|shanks/],
+  ['jujutsu-kaisen', 'Jujutsu Kaisen', 'anime-series', ['jjk-zone'], /domain expansion|zenin|heavenly restri|blood manipulation|gojo|sukuna|toji|jjk|jujutsu/],
+  ['demon-slayer', 'Demon Slayer', 'anime-series', ['demon-slayer-zone'], /kokushibo|akaza|tanjiro|zenitsu|rengoku|demon slayer/],
+  ['bleach', 'Bleach', 'anime-series', ['bleach-thousand-year-blood-war'], /aizen|shunsui|ichigo|bleach|kenpachi/],
+  ['berserk', 'Berserk', 'anime-series', [], /guts|berserk|griffith/],
+  ['black-clover', 'Black Clover', 'anime-series', ['balck-clover'], /asta|black clover/],
+  ['hunter-x-hunter', 'Hunter x Hunter', 'anime-series', ['hunter-x-hunter-inspired'], /phantom troupe|chain jail|killua|gon\b|hisoka/],
+  ['blue-lock', 'Blue Lock', 'anime-series', ['blue-lock'], /blue lock|isagi|bachira|nagi\b|shidou/],
+  ['vinland-saga', 'Vinland Saga', 'anime-series', ['vinland-saga'], /vinland|thorfinn/],
+  ['anime-drops', 'More Anime', 'anime-series', ['anime-essentials', 'anime-must-have', 'anime-drop-zone'], /roy mustang|dungeon hunter|flame flame|requiem|gate of death|death gate/],
+  ['ufc-boxing', 'UFC & Boxing', 'pop-series', ['ufc'], /ufc|khabib|nurmagomedov|mcgregor|tyson/],
+  ['the-boys', 'The Boys', 'pop-series', ['the-boys'], /homelander|butcher|soldier boy|the boy/],
+  ['game-of-thrones', 'Game of Thrones', 'pop-series', ['game-of-thrones'], /targaryen|jon snow|the north|thrones/],
+  ['doom', 'Doom', 'pop-series', ['doom'], /\bdoom\b/],
+  ['taylor-swift', 'Taylor Swift', 'pop-series', ['taylor-swift'], /taylor|swift/],
+  ['michael-jackson', 'Michael Jackson', 'pop-series', ['michael-jackson'], /michael jackson|\bmj\b/],
+  ['ye', 'Ye', 'pop-series', ['ye'], /\bye\b|kanye/],
+  ['the-real-goat', 'The Real GOAT', 'pop-series', ['the-real-goat'], null],
   ['gym-power-mode', 'Gym & Power Mode', 'theme', ['power-mode'], /one more rep|gym|no excuses/],
   ['travel-adventure', 'Travel & Ride', 'theme', ['travel-adventure'], null],
   ['gen-z', 'Gen Z', 'theme', ['gen-z'], null],
@@ -209,8 +211,12 @@ function buildProduct(p, brandKey, membership, ids) {
     if (sources.some((h) => (membership[h]?.products || []).includes(p.handle))) cols.add(cslug);
     if (re && re.test(t)) cols.add(cslug);
   }
-  const anime = COLLECTIONS.filter((c) => c[2] === 'anime' && c[0] !== 'anime-drops').map((c) => c[0]);
+  const anime = COLLECTIONS.filter((c) => c[2] === 'anime-series' && c[0] !== 'anime-drops').map((c) => c[0]);
   if ((membership['anime-essentials']?.products || []).includes(p.handle) && [...cols].some((c) => anime.includes(c))) cols.delete('anime-drops');
+  // parent collections shown in the menu
+  const groupOf = Object.fromEntries(COLLECTIONS.map((c) => [c[0], c[2]]));
+  if ([...cols].some((c) => groupOf[c] === 'anime-series')) cols.add('anime');
+  if ([...cols].some((c) => groupOf[c] === 'pop-series')) cols.add('pop-culture');
 
   const newDrop = brandKey === 'kyoshi'
     ? (membership['new-arrivals']?.products || []).includes(p.handle)

@@ -15,12 +15,12 @@ const FEATURED = [
   { label: 'Shop All', href: '/collections/all' },
 ];
 
-// Header menu columns: collections are grouped by Collection.menuGroup (set in the admin data / import script).
+// Header menu columns: collections are grouped by Collection.menuGroup (set by the import script).
+// 'main' = Anime / Pop Culture (one link each, every series inside), 'theme' = themes.
+// Series (anime-series, pop-series) and brand collections still have pages but stay out of the menu.
 const MENU_GROUPS = [
-  { id: 'anime', label: 'Anime' },
-  { id: 'pop', label: 'Pop Culture' },
+  { id: 'main', label: 'Collections' },
   { id: 'theme', label: 'Themes' },
-  { id: 'brand', label: 'Brands' },
 ];
 
 export function AnnouncementBar({ messages }: { messages: string[] }) {
@@ -57,7 +57,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
   const categories = (config?.categories || []).filter((c) => c.slug !== 'wholesale-blanks'); // Wholesale has its own menu tab
   const collections = config?.collections || [];
   const groups = MENU_GROUPS.map((g) => ({ ...g, items: collections.filter((c) => c.menuGroup === g.id) })).filter((g) => g.items.length);
-  const ungrouped = collections.filter((c) => !MENU_GROUPS.some((g) => g.id === c.menuGroup));
+  const ungrouped = collections.filter((c) => !c.menuGroup);
 
   // Close every overlay on navigation.
   useEffect(() => {
