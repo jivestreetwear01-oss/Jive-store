@@ -3,31 +3,32 @@ import Link from 'next/link';
 /* Studio-style header for collection pages (and a compact, photo-free version for search). */
 
 const S = '/studio';
-type Media = { img?: string; video?: string; pos?: string; label: string };
+// Photo + short line for each collection. Product photos come from Cloudinary (resized there); no video.
+// Collections not listed (series, themes, new ones) use the photo of their first product.
+type Media = { img?: string; product?: string; pos?: string; label: string };
+const CL = 'https://res.cloudinary.com/c5wcj35q/image/upload';
+const photo = (product: string) => `${CL}/w_1100,h_1000,c_fill,g_auto,f_auto,q_auto/jive/products/${product}/1.jpg`;
+const resize = (url: string) => url.replace('/image/upload/', '/image/upload/w_1100,h_1000,c_fill,g_auto,f_auto,q_auto/');
 
-// Photo (or video) and a short line for each collection. Unknown/new collections fall back to DEFAULT.
 const MEDIA: Record<string, Media> = {
-  all: { img: 'model-man-black-arms.jpg', label: 'Everything we make' },
-  'new-arrivals': { video: 'jive-intro-studio.mp4', img: 'jive-intro-studio-poster.jpg', label: 'Drop 08 — just landed' },
-  'best-sellers': { img: 'model-woman-black-window.jpg', pos: '50% 45%', label: 'Most wanted right now' },
-  premium: { img: 'hanger-38.jpg', pos: '50% 35%', label: 'Heavier fabric, bolder prints' },
-  essentials: { img: 'model-woman-black-stool.jpg', label: 'The everyday rotation' },
-  basics: { img: 'model-woman-white-phone.jpg', pos: '60% 40%', label: 'Clean, no-logo staples' },
-  anime: { img: 'model-woman-black-back.jpg', label: 'Back prints & graphics' },
-  streetwear: { img: 'model-man-black-box.jpg', label: 'Built for the street' },
-  'oversized-t-shirts': { img: 'model-man-white-stool.jpg', label: '240 GSM, boxy fit' },
-  'graphic-t-shirts': { img: 'model-man-white-back.jpg', label: 'Loud on the back' },
-  'oversized-hoodies': { img: 'hanger-37.jpg', pos: '50% 35%', label: 'Heavy fleece, oversized' },
+  all: { product: '8-gates-jacket', label: 'Every design, one place' },
+  'new-arrivals': { product: 'kokushibo-hoodie', label: 'Just landed' },
+  sale: { product: 'madara-jacket', label: 'Marked down now' },
+  anime: { product: 'berserk-spider-lily-hoodie', label: 'Every anime series in one place' },
+  'pop-culture': { product: 'conor-mcgregor-oversized-hoodie', label: 'Music, sport & TV' },
+  'oversized-t-shirts': { product: 'south-india-coastal-oversize-t-shirt', label: 'Boxy fit, bold prints' },
+  'oversized-hoodies': { product: 'roy-mustang-hoodie', label: 'Heavy fleece, oversized' },
+  jackets: { product: 'requim-jacket', label: 'Statement outerwear' },
+  'crop-tops': { product: 'youre-the-problem-crop-top', label: 'Fitted crop tops' },
+  'gym-power-mode': { product: 'iron-mike-tyson-oversized-hoodie', label: 'Train loud' },
   'wholesale-blanks': { img: 'wholesale-model-black.jpg', pos: '50% 18%', label: 'Plain blanks · bulk prices' },
-  sweatshirts: { img: 'model-man-white-warm.jpg', label: 'Layer up' },
 };
-const DEFAULT: Media = { img: 'model-man-white-warm.jpg', label: 'JIVE collection' };
 
 const type = 'font-type text-[11px] uppercase tracking-[0.14em] md:text-[12px]';
 
 export type Chip = { name: string; slug: string };
 
-export default function CollectionHero({ title, description, total, slug, chips = [], groups = [], group = '' }: { title: string; description?: string; total: number; slug?: string; chips?: Chip[]; groups?: { slug: string; label: string; count: number }[]; group?: string }) {
+export default function CollectionHero({ title, description, total, slug, chips = [], groups = [], group = '', fallbackImage = '' }: { title: string; description?: string; total: number; slug?: string; chips?: Chip[]; groups?: { slug: string; label: string; count: number }[]; group?: string; fallbackImage?: string }) {
   const crumbs = (
     <nav aria-label="Breadcrumb" className={`${type} text-soft`}>
       <Link href="/" className="hover:text-ink">Home</Link><span className="mx-2">/</span>
@@ -51,7 +52,8 @@ export default function CollectionHero({ title, description, total, slug, chips 
     );
   }
 
-  const m = MEDIA[slug] || DEFAULT;
+  const m: Media = MEDIA[slug] || { label: 'Collection' };
+  const src = m.product ? photo(m.product) : m.img ? `${S}/${m.img}` : fallbackImage ? resize(fallbackImage) : photo('8-gates-jacket');
   const isWholesale = slug === WHOLESALE_SLUG;
   // Wholesale has its own tab, so it never shows streetwear chips and streetwear chips skip it.
   const others = isWholesale ? [] : chips.filter((c) => c.slug !== slug && c.slug !== WHOLESALE_SLUG);
@@ -88,12 +90,8 @@ export default function CollectionHero({ title, description, total, slug, chips 
         )}
       </div>
       <div className="relative order-1 h-[42svh] min-h-[280px] overflow-hidden bg-stone lg:order-2 lg:h-auto">
-        {m.video ? (
-          <video src={`${S}/${m.video}`} poster={m.img ? `${S}/${m.img}` : undefined} autoPlay muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`${S}/${m.img}`} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: m.pos || '50% 30%' }} />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" aria-hidden fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: m.pos || '50% 30%' }} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${S}/logo-white.png`} alt="" aria-hidden className="absolute bottom-4 right-4 h-9 w-auto opacity-90 drop-shadow md:h-11" />
       </div>

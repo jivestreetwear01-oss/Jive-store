@@ -53,7 +53,7 @@ function Pagination({ page, pages, basePath, searchParams }: { page: number; pag
 export default function ProductListing({ data, basePath, searchParams, slug, chips }: { data: Listing; basePath: string; searchParams: SearchParams; slug?: string; chips?: Chip[] }) {
   return (
     <div className="bg-sand">
-      <CollectionHero title={data.title} description={data.description} total={data.total} slug={slug} chips={chips} groups={data.groups} group={typeof searchParams.group === 'string' ? searchParams.group : ''} />
+      <CollectionHero title={data.title} description={data.description} total={data.total} slug={slug} chips={chips} groups={data.groups} group={typeof searchParams.group === 'string' ? searchParams.group : ''} fallbackImage={data.image || data.items[0]?.images?.[0]?.url || ''} />
 
       <div className="container py-8 md:py-12">
         <Suspense fallback={<div className="h-10" />}>
