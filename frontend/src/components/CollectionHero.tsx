@@ -5,7 +5,7 @@ import Link from 'next/link';
 const S = '/studio';
 // Photo + short line for each collection. Product photos come from Cloudinary (resized there); no video.
 // Collections not listed (series, themes, new ones) use the photo of their first product.
-type Media = { img?: string; product?: string; pos?: string; label: string };
+type Media = { img?: string; url?: string; product?: string; pos?: string; label: string };
 const CL = 'https://res.cloudinary.com/c5wcj35q/image/upload';
 const photo = (product: string) => `${CL}/w_1100,h_1000,c_fill,g_auto,f_auto,q_auto/jive/products/${product}/1.jpg`;
 const resize = (url: string) => url.replace('/image/upload/', '/image/upload/w_1100,h_1000,c_fill,g_auto,f_auto,q_auto/');
@@ -53,7 +53,7 @@ export default function CollectionHero({ title, description, total, slug, chips 
   }
 
   const m: Media = MEDIA[slug] || { label: 'Collection' };
-  const src = m.product ? photo(m.product) : m.img ? `${S}/${m.img}` : fallbackImage ? resize(fallbackImage) : photo('8-gates-jacket');
+  const src = m.url ? m.url : m.product ? photo(m.product) : m.img ? `${S}/${m.img}` : fallbackImage ? resize(fallbackImage) : photo('8-gates-jacket');
   const isWholesale = slug === WHOLESALE_SLUG;
   // Wholesale has its own tab, so it never shows streetwear chips and streetwear chips skip it.
   const others = isWholesale ? [] : chips.filter((c) => c.slug !== slug && c.slug !== WHOLESALE_SLUG);

@@ -1,38 +1,40 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { serverGet } from '@/lib/api';
-import Img from '@/components/Img';
+import { productPhoto } from '@/lib/photos';
 import Reveal from '@/components/Reveal';
-import type { SiteConfig } from '@/lib/types';
 
-export const metadata: Metadata = { title: 'About Us', description: 'JIVE is premium Indian streetwear — heavyweight fabrics, oversized fits and small-batch production.' };
+export const metadata: Metadata = { title: 'About Us', description: 'JIVE brings anime, pop-culture and street graphic streetwear from Kyoshi Studios and Toggmuse together in one store, with COD and easy returns.' };
 
 const PILLARS = [
-  ['01', 'Fabric first', 'Every tee starts at 240 GSM combed cotton. Every hoodie at 380 GSM brushed fleece. We pick the fabric before we draw the design.'],
-  ['02', 'Cut oversized', 'Dropped shoulders, boxy bodies, longer sleeves. Our patterns are drafted oversized from scratch — not a regular fit sized up.'],
-  ['03', 'Small batches', 'We produce in limited runs so nothing sits in a warehouse. When a drop sells out, we decide whether it has earned a restock.'],
-  ['04', 'Made in India', 'Knitted, dyed, cut and sewn by partner units we visit and know by name. Shorter supply chain, better quality control.'],
+  ['01', 'Bold designs', 'Anime, pop culture, gym and street graphics — 200+ designs across tees, hoodies, jackets, crop tops and vests.'],
+  ['02', 'Heavyweight fabric', 'Thick 240 GSM cotton tees and fleece hoodies that keep their shape wash after wash.'],
+  ['03', 'Oversized fit', 'Dropped shoulders and a boxy body. Order your usual size — the size guide has exact measurements.'],
+  ['04', 'Easy to buy', 'Cash on delivery, prepaid discounts and 7-day returns, shipped across India.'],
 ];
 
-export default async function AboutPage() {
-  const config = await serverGet<SiteConfig>('/storefront/config');
-  const story = config?.settings.brandStory;
+export default function AboutPage() {
   return (
     <>
-      <section className="bg-ink text-white">
-        <div className="container py-20 md:py-32">
-          <p className="mb-5 text-[11px] font-semibold uppercase tracking-label text-white/50">About JIVE</p>
-          <h1 className="display max-w-5xl text-[14vw] md:text-[120px]">{story?.title || 'Made to move with the street'}</h1>
+      <section className="relative overflow-hidden bg-ink text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={productPhoto('8-gates-jacket', 'w_1800,h_900,c_fill,g_auto')} alt="" aria-hidden fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[50%_25%] opacity-75" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+        <div className="container relative py-24 md:py-36">
+          <p className="mb-5 text-[11px] font-semibold uppercase tracking-label text-white/60">About JIVE</p>
+          <h1 className="display max-w-4xl text-[13vw] md:text-[110px]">Your fandom. Your fit.</h1>
         </div>
       </section>
 
       <section className="container grid gap-12 py-16 md:py-24 lg:grid-cols-2 lg:gap-20">
-        <div className="relative aspect-[4/5] overflow-hidden bg-mist"><Img src={story?.image} alt="JIVE studio" sizes="(min-width:1024px) 50vw, 100vw" /></div>
+        <div className="relative aspect-[4/5] overflow-hidden bg-mist">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={productPhoto('roy-mustang-hoodie', 'w_900,h_1125,c_fill,g_auto')} alt="Model in a navy anime hoodie" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        </div>
         <Reveal className="flex flex-col justify-center">
           <p className="eyebrow mb-4">Our story</p>
-          <h2 className="section-title">Streetwear should feel as good as it looks</h2>
-          <p className="mt-7 text-[16px] leading-8 text-graphite">{story?.body || 'JIVE started with one idea: streetwear should feel as good as it looks.'}</p>
-          <p className="mt-5 text-[16px] leading-8 text-graphite">We are a small team obsessed with the details most people never notice — the weight of a collar rib, the drop of a shoulder seam, the way a print cracks (or does not) after fifty washes. That obsession is in every piece we release.</p>
+          <h2 className="section-title">Streetwear for the culture you love</h2>
+          <p className="mt-7 text-[16px] leading-8 text-graphite">JIVE brings together streetwear from Kyoshi Studios and Toggmuse in one place — oversized tees, hoodies, jackets, crop tops and vests with bold anime, pop-culture and street graphics.</p>
+          <p className="mt-5 text-[16px] leading-8 text-graphite">Pick your series, your artist or your vibe, and we deliver it across India with cash on delivery and easy 7-day returns. Bulk orders of plain blanks are available in our Wholesale section.</p>
           <Link href="/collections/all" className="btn mt-9 self-start">Shop the collection</Link>
         </Reveal>
       </section>
@@ -40,7 +42,7 @@ export default async function AboutPage() {
       <section className="border-y border-fog bg-bone">
         <div className="container py-16 md:py-24">
           <p className="eyebrow mb-3">What we stand for</p>
-          <h2 className="section-title mb-12">Four rules we do not break</h2>
+          <h2 className="section-title mb-12">Why shop with JIVE</h2>
           <div className="grid gap-px bg-fog md:grid-cols-2 lg:grid-cols-4">
             {PILLARS.map(([n, title, body]) => (
               <Reveal key={n} className="bg-bone p-7 md:p-9">

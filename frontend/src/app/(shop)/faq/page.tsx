@@ -38,7 +38,7 @@ export default function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <PageHero eyebrow="Help centre" title="FAQ" intro="Quick answers to the questions we hear most." />
+      <PageHero photo="zoro-ashura-hoodie" eyebrow="Help centre" title="FAQ" intro="Quick answers to the questions we hear most." />
       <section className="container max-w-4xl py-12 md:py-20">
         {FAQ.map(([group, qs]) => (
           <div key={group} className="mb-14">
