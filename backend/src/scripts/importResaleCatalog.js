@@ -67,6 +67,12 @@ function categoryFor(p, brand, membership) {
   return 'oversized-t-shirts';
 }
 
+// Source collections that put a product in the wrong series (checked against the product photos).
+const NOT_IN = {
+  'guts-dragon-slayer-tee': ['hunter-x-hunter'], // Berserk design
+  'dragon-oversized-t-shirt': ['hunter-x-hunter'], // plain dragon graphic, not anime
+};
+
 // Merged collections: [slug, name, menuGroup, source collection handles, title keywords]
 const COLLECTIONS = [
   ['anime', 'Anime', 'main', [], null], // every anime product (the series below feed it)
@@ -217,6 +223,7 @@ function buildProduct(p, brandKey, membership, ids) {
     if (sources.some((h) => (membership[h]?.products || []).includes(p.handle))) cols.add(cslug);
     if (re && re.test(t)) cols.add(cslug);
   }
+  for (const c of NOT_IN[slug] || []) cols.delete(c);
   const anime = COLLECTIONS.filter((c) => c[2] === 'anime-series' && c[0] !== 'anime-drops').map((c) => c[0]);
   if ((membership['anime-essentials']?.products || []).includes(p.handle) && [...cols].some((c) => anime.includes(c))) cols.delete('anime-drops');
   // Kyoshi Studios is an anime label (every product is tagged "anime"): anything not matched to a series goes to More Anime
