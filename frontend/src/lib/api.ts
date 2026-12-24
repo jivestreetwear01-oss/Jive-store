@@ -77,10 +77,20 @@ export async function serverGet<T = any>(path: string, opts: { strict?: boolean 
   let last = 'unknown error';
   for (let attempt = 0; ; attempt += 1) {
     try {
-      const res = await fetch(API_URL + path, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+      const res = await fetch(API_URL + path, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(20000),
+        headers: { 'User-Agent': 'jive-storefront/1.0 (+https://jivestreetwear.in)', Accept: 'application/json' },
+      });
       if (res.ok) return (await res.json()) as T;
-      if (res.status < 500) return null;
+      // Only a real "not there" answer means not found. Anything else (rate limit 429, a 403 from the
+      // proxy in front of the API, 5xx while it wakes up) is temporary: wait and ask again.
+      if (res.status === 404 || res.status === 400 || res.status === 410) {
+        if (opts.strict) console.warn(`serverGet ${path}: HTTP ${res.status}`);
+        return null;
+      }
       last = `HTTP ${res.status}`;
+      console.error(`serverGet ${path}: ${last} (attempt ${attempt + 1})`);
     } catch (err) {
       last = err instanceof Error ? err.message : String(err);
     }
