@@ -38,7 +38,7 @@ jobs:
           CI: '1'
       - name: Build release APK
         working-directory: mobile/android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
       - name: Collect APK
         run: |
           mkdir -p out
@@ -56,3 +56,29 @@ jobs:
           gh release create android-latest out/JIVE.apk --target "$GITHUB_SHA" --prerelease \
             --title "JIVE Android app (.apk)" \
             --notes "Android build of jive/mobile from $GITHUB_SHA. Open it on an Android phone and allow installing from this source."
+      # Smoke test: install the APK on an emulator, open it, and publish the log + a screenshot
+      # to the release (smoke-logcat.txt, smoke-screen.png) so a crash can be read without signing in.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          working-directory: mobile
+          script: |
+            adb install -r out/JIVE.apk && adb logcat -c && adb shell monkey -p in.jivestreetwear.app -c android.intent.category.LAUNCHER 1 && sleep 40 && adb exec-out screencap -p > out/smoke-screen.png && adb logcat -d > out/smoke-logcat-full.txt; (adb shell pidof in.jivestreetwear.app && echo APP_RUNNING || echo APP_NOT_RUNNING) > out/smoke-status.txt; true
+      - name: Publish smoke test results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          grep -E "AndroidRuntime|ReactNative|ReactNativeJS|FATAL|Expo|jivestreetwear|SoLoader|DEBUG  :" smoke-logcat-full.txt | tail -400 > smoke-logcat.txt || true
+          cat smoke-status.txt smoke-logcat.txt >> smoke-log.txt 2>/dev/null || true
+          ls -lh
+          gh release upload android-latest smoke-log.txt smoke-screen.png --clobber || true
