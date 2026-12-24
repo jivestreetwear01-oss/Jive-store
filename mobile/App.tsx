@@ -77,6 +77,14 @@ export default function App() {
                 // Tapping the tab you're already on takes you back to that tab's first page.
                 if (nav.getCurrentRoute()?.name === route.name) screens.current[route.name as TabName]?.goHome();
               },
+              // Store owner only: press and hold the Account tab to open the admin sign-in.
+              // Nothing is shown to customers; the site's own admin login and checks apply.
+              tabLongPress: () => {
+                if (route.name !== 'Account') return;
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+                if (nav.isReady()) nav.navigate('Account');
+                setTimeout(() => screens.current.Account?.goTo('/admin'), 50);
+              },
             })}
           >
             {TABS.map((t) => (

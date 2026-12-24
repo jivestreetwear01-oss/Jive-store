@@ -41,6 +41,9 @@ const StoreScreen = forwardRef<StoreScreenHandle, Props>(function StoreScreen({ 
   const [url, setUrl] = useState(SITE_URL + path);
   const [current, setCurrent] = useState(SITE_URL + path);
   const [failed, setFailed] = useState(false);
+  // Store-owner pages (/admin) open in the same web view; the admin session is the site's own
+  // (its separate admin token in the page's storage), so nothing about it lives in the app.
+  const inAdmin = /^https?:\/\/[^/]+\/admin(\/|$|\?)/.test(current);
 
   useImperativeHandle(ref, () => ({
     goTo: (p: string) => setUrl(SITE_URL + p + (p.includes('?') ? '&' : '?') + 't=' + Date.now()),
@@ -120,6 +123,11 @@ const StoreScreen = forwardRef<StoreScreenHandle, Props>(function StoreScreen({ 
           </View>
         )}
       />
+      {inAdmin && (
+        <Pressable style={styles.backPill} onPress={() => setUrl(SITE_URL + path + (path.includes('?') ? '&' : '?') + 't=' + Date.now())} accessibilityLabel="Back to the store">
+          <Text style={styles.backPillText}>← STORE</Text>
+        </Pressable>
+      )}
     </View>
   );
 });
@@ -134,4 +142,16 @@ const styles = StyleSheet.create({
   sub: { color: COLORS.muted, marginTop: 8, textAlign: 'center' },
   btn: { marginTop: 20, borderWidth: 1, borderColor: COLORS.ink, paddingHorizontal: 22, paddingVertical: 12 },
   btnText: { color: COLORS.ink, fontWeight: '700', letterSpacing: 2 },
+  backPill: {
+    position: 'absolute',
+    right: 12,
+    bottom: 12,
+    backgroundColor: COLORS.bg,
+    borderColor: '#ffffff55',
+    borderWidth: 1,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  backPillText: { color: COLORS.ink, fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
 });

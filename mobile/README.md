@@ -52,6 +52,10 @@ Claude can't do these: they need your passwords, payment and identity.
 
 After step 5, open the build page on expo.dev and choose **TestFlight**, or run `submit` (step 6). Then install Apple's **TestFlight** app on your iPhone and you'll get the build there.
 
+## Admin sign in (store owner)
+
+In the app, **press and hold the Account tab** to open the admin sign-in (the same `/admin` panel as the website). Customers don't see any admin button. The app stores no admin passwords or data: the site's own admin login and server checks apply. You stay signed in after closing the app, the same as on the website. While you're in admin, the **← STORE** button at the bottom right takes you back to the shop.
+
 ## Sending a push notification
 
 The store's server has `POST /api/push/send` (admin login required) with a body like:
