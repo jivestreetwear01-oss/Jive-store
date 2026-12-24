@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { productPhoto } from '@/lib/photos';
 
 // Header for info pages (Contact, FAQ, Size guide, Policies): text on the left, a product photo on the right.
-export default function PageHero({ eyebrow, title, intro, photo = 'heveanly-restrictions-jacket' }: { eyebrow: string; title: string; intro?: string; photo?: string }) {
+export default function PageHero({ eyebrow, title, intro, photo = 'kokushibo-hoodie' }: { eyebrow: string; title: string; intro?: string; photo?: string }) {
   return (
     <header className="grid grid-cols-1 border-b border-fog bg-bone md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
       <div className="container py-12 md:py-20">

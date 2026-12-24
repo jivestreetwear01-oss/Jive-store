@@ -10,7 +10,7 @@ import type { Product } from '@/lib/types';
 
 /* Homepage — "Studio" design (Option E). The previous homepage is kept in design/backup-before-studio. */
 
-const VALUES = ['Anime drops', 'Oversized fit', 'Hoodies & jackets', 'Pop culture', 'Cash on delivery', '7-day returns'];
+const VALUES = ['Anime drops', 'Oversized fit', 'Hoodies & tees', 'Pop culture', 'Cash on delivery', '7-day returns'];
 
 export default async function HomePage() {
   const data = await serverGet<any>('/storefront/home');

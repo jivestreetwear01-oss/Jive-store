@@ -11,14 +11,13 @@ const photo = (product: string) => `${CL}/w_1100,h_1000,c_fill,g_auto,f_auto,q_a
 const resize = (url: string) => url.replace('/image/upload/', '/image/upload/w_1100,h_1000,c_fill,g_auto,f_auto,q_auto/');
 
 const MEDIA: Record<string, Media> = {
-  all: { product: '8-gates-jacket', label: 'Every design, one place' },
+  all: { product: 'flame-flame-hoodie', label: 'Every design, one place' },
   'new-arrivals': { product: 'kokushibo-hoodie', label: 'Just landed' },
-  sale: { product: 'madara-jacket', label: 'Marked down now' },
+  sale: { product: 'nimefureboyz-oversized-hoodie', label: 'Marked down now' },
   anime: { product: 'berserk-spider-lily-hoodie', label: 'Every anime series in one place' },
   'pop-culture': { product: 'conor-mcgregor-oversized-hoodie', label: 'Music, sport & TV' },
   'oversized-t-shirts': { product: 'south-india-coastal-oversize-t-shirt', label: 'Boxy fit, bold prints' },
   'oversized-hoodies': { product: 'roy-mustang-hoodie', label: 'Heavy fleece, oversized' },
-  jackets: { product: 'requim-jacket', label: 'Statement outerwear' },
   'crop-tops': { product: 'youre-the-problem-crop-top', label: 'Fitted crop tops' },
   'gym-power-mode': { product: 'iron-mike-tyson-oversized-hoodie', label: 'Train loud' },
   'wholesale-blanks': { img: 'wholesale-model-black.jpg', pos: '50% 18%', label: 'Plain blanks · bulk prices' },
@@ -53,7 +52,7 @@ export default function CollectionHero({ title, description, total, slug, chips 
   }
 
   const m: Media = MEDIA[slug] || { label: 'Collection' };
-  const src = m.url ? m.url : m.product ? photo(m.product) : m.img ? `${S}/${m.img}` : fallbackImage ? resize(fallbackImage) : photo('8-gates-jacket');
+  const src = m.url ? m.url : m.product ? photo(m.product) : m.img ? `${S}/${m.img}` : fallbackImage ? resize(fallbackImage) : photo('flame-flame-hoodie');
   const isWholesale = slug === WHOLESALE_SLUG;
   // Wholesale has its own tab, so it never shows streetwear chips and streetwear chips skip it.
   const others = isWholesale ? [] : chips.filter((c) => c.slug !== slug && c.slug !== WHOLESALE_SLUG);

@@ -185,7 +185,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
               </form>
               <div className="container flex flex-wrap gap-2 pb-6">
                 <span className="eyebrow mr-2 self-center">Popular</span>
-                {['Oversized tee', 'Hoodie', 'Jacket', 'One Piece', 'Jujutsu Kaisen'].map((s) => (
+                {['Oversized tee', 'Hoodie', 'Crop top', 'One Piece', 'Jujutsu Kaisen'].map((s) => (
                   <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="border border-fog px-3 py-1.5 text-[12px] uppercase tracking-wider hover:border-ink">{s}</Link>
                 ))}
               </div>

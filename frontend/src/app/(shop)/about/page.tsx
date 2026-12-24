@@ -6,7 +6,7 @@ import Reveal from '@/components/Reveal';
 export const metadata: Metadata = { title: 'About Us', description: 'JIVE brings anime, pop-culture and street graphic streetwear from Kyoshi Studios and Toggmuse together in one store, with COD and easy returns.' };
 
 const PILLARS = [
-  ['01', 'Bold designs', 'Anime, pop culture, gym and street graphics — 200+ designs across tees, hoodies, jackets, crop tops and vests.'],
+  ['01', 'Bold designs', 'Anime, pop culture, gym and street graphics — 200+ designs across tees, hoodies, jerseys, crop tops and vests.'],
   ['02', 'Heavyweight fabric', 'Thick 240 GSM cotton tees and fleece hoodies that keep their shape wash after wash.'],
   ['03', 'Oversized fit', 'Dropped shoulders and a boxy body. Order your usual size — the size guide has exact measurements.'],
   ['04', 'Easy to buy', 'Cash on delivery, prepaid discounts and 7-day returns, shipped across India.'],
@@ -17,7 +17,7 @@ export default function AboutPage() {
     <>
       <section className="relative overflow-hidden bg-ink text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={productPhoto('8-gates-jacket', 'w_1800,h_900,c_fill,g_auto')} alt="" aria-hidden fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[50%_25%] opacity-75" />
+        <img src={productPhoto('domain-expansion-hoodie-black', 'w_1800,h_900,c_fill,g_auto')} alt="" aria-hidden fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[50%_25%] opacity-75" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
         <div className="container relative py-24 md:py-36">
           <p className="mb-5 text-[11px] font-semibold uppercase tracking-label text-white/60">About JIVE</p>
@@ -33,7 +33,7 @@ export default function AboutPage() {
         <Reveal className="flex flex-col justify-center">
           <p className="eyebrow mb-4">Our story</p>
           <h2 className="section-title">Streetwear for the culture you love</h2>
-          <p className="mt-7 text-[16px] leading-8 text-graphite">JIVE brings together streetwear from Kyoshi Studios and Toggmuse in one place — oversized tees, hoodies, jackets, crop tops and vests with bold anime, pop-culture and street graphics.</p>
+          <p className="mt-7 text-[16px] leading-8 text-graphite">JIVE brings together streetwear from Kyoshi Studios and Toggmuse in one place — oversized tees, hoodies, jerseys, crop tops and vests with bold anime, pop-culture and street graphics.</p>
           <p className="mt-5 text-[16px] leading-8 text-graphite">Pick your series, your artist or your vibe, and we deliver it across India with cash on delivery and easy 7-day returns. Bulk orders of plain blanks are available in our Wholesale section.</p>
           <Link href="/collections/all" className="btn mt-9 self-start">Shop the collection</Link>
         </Reveal>

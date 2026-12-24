@@ -22,7 +22,7 @@ const btnLight = `${btn} border-white text-white hover:bg-white hover:text-ink`;
 
 /* ---------- Hero: intro video + headline + photo strip ---------- */
 const STRIP = [
-  { src: cl('requim-jacket', 'w_500,h_667,c_fill,g_auto'), alt: 'Model in a black printed jacket', label: 'Jackets', href: '/collections/jackets' },
+  { src: cl('khabib-ufc-oversized-hoodie', 'w_500,h_667,c_fill,g_auto'), alt: 'Model in a black UFC hoodie with a fighter back print', label: 'Pop culture', href: '/collections/pop-culture' },
   { src: cl('zoro-ashura-hoodie', 'w_500,h_667,c_fill,g_auto'), alt: 'Back print on a black anime hoodie', label: 'Hoodies', href: '/collections/oversized-hoodies' },
   { src: cl('youre-the-problem-crop-top', 'w_500,h_667,c_fill,g_auto'), alt: 'Model in a black printed crop top', label: 'Crop tops', href: '/collections/crop-tops' },
 ];
@@ -40,7 +40,7 @@ export function StudioHero() {
           className="absolute inset-0 h-full w-full object-cover"
         />
         <Link href="/collections/new-arrivals" className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-4 bg-white px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:bottom-6 sm:left-6 sm:right-auto">
-          <span className="flex items-center gap-3"><span className="h-2 w-2 shrink-0 rounded-full bg-signal" /><span className={label}>New drop — anime hoodies &amp; jackets</span></span>
+          <span className="flex items-center gap-3"><span className="h-2 w-2 shrink-0 rounded-full bg-signal" /><span className={label}>New drop — anime hoodies &amp; tees</span></span>
           <ArrowIcon />
         </Link>
       </div>
@@ -58,7 +58,7 @@ export function StudioHero() {
             ))}
           </h1>
           <motion.div initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4, ease }}>
-            <p className="mt-6 max-w-[40ch] text-[16px] leading-7 text-soft md:text-[18px]">Oversized tees, hoodies and jackets with bold anime, pop-culture and street graphics — from Kyoshi Studios and Toggmuse, delivered across India.</p>
+            <p className="mt-6 max-w-[40ch] text-[16px] leading-7 text-soft md:text-[18px]">Oversized tees, hoodies, crop tops and vests with bold anime, pop-culture and street graphics — from Kyoshi Studios and Toggmuse, delivered across India.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/collections/new-arrivals" className={btnDark}>Shop new arrivals <ArrowIcon /></Link>
               <Link href="/collections/anime" className={btnLine}>Shop anime</Link>
@@ -135,7 +135,7 @@ export function StudioFeatures() {
 const LOOKS = [
   { src: cl('flame-flame-hoodie'), alt: 'Back print on a black anime hoodie', name: 'Anime', href: '/collections/anime', badge: 'Anime' },
   { src: cl('conor-mcgregor-oversized-hoodie'), alt: 'Model in a white UFC hoodie with a fighter back print', name: 'Pop culture', href: '/collections/pop-culture' },
-  { src: cl('chain-jail-jacket'), alt: 'Model in a light blue printed jacket', name: 'Jackets', href: '/collections/jackets', badge: 'New' },
+  { src: cl('skull-oversized-hoodie'), alt: 'Model in a black hoodie with a skull and flame print', name: 'Hoodies', href: '/collections/oversized-hoodies', badge: 'New' },
   { src: cl('south-india-coastal-oversize-t-shirt'), alt: 'Model in a white oversized graphic tee', name: 'Oversized tees', href: '/collections/oversized-t-shirts' },
 ];
 
@@ -158,8 +158,8 @@ export function StudioLooks() {
 
 /* ---------- Banner carousel (text + product photos; one photo on phones) ---------- */
 const BANNERS = [
-  { href: '/collections/anime', kicker: 'The anime edit', title: 'Loud on the back.', note: 'Berserk, Demon Slayer, Jujutsu Kaisen, One Piece and more — oversized hoodies, tees and jackets.', cta: 'Shop anime', photos: ['berserk-spider-lily-hoodie', 'kokushibo-hoodie', 'heveanly-restrictions-jacket'] },
-  { href: '/collections/new-arrivals', kicker: 'First order', title: '10% off with JIVE10.', note: 'Use code JIVE10 at checkout. Minimum order ₹999, maximum discount ₹500.', cta: 'Shop new arrivals', photos: ['madara-jacket', 'nurmagomedov-oversized-hoodie', 'iron-mike-tyson-oversized-hoodie'] },
+  { href: '/collections/anime', kicker: 'The anime edit', title: 'Loud on the back.', note: 'Berserk, Demon Slayer, Jujutsu Kaisen, One Piece and more — oversized hoodies and tees.', cta: 'Shop anime', photos: ['berserk-spider-lily-hoodie', 'kokushibo-hoodie', 'flame-flame-hoodie'] },
+  { href: '/collections/new-arrivals', kicker: 'First order', title: '10% off with JIVE10.', note: 'Use code JIVE10 at checkout. Minimum order ₹999, maximum discount ₹500.', cta: 'Shop new arrivals', photos: ['nimefureboyz-oversized-hoodie', 'nurmagomedov-oversized-hoodie', 'iron-mike-tyson-oversized-hoodie'] },
   { href: '/collections/all', kicker: 'Every order', title: 'Free shipping over ₹1,499.', note: 'Cash on delivery available and easy 7-day returns on streetwear.', cta: 'Shop all', photos: ['wtf-crop-top', 'this-barbie-crop-top', 'kokushibo-oversize-t-shirt'] },
 ];
 
@@ -210,7 +210,7 @@ export function StudioAbout() {
     <section id="about" className="bg-ink py-16 text-white md:py-28">
       <div className="container grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div className="grid h-[420px] grid-cols-[1.2fr_1fr] grid-rows-2 gap-2 sm:h-[560px] sm:gap-3 lg:h-[640px]">
-          {[['8-gates-jacket', 'Model in a black jacket with red print', 'row-span-2'], ['roy-mustang-hoodie', 'Model in a navy anime hoodie', ''], ['madara-jacket', 'Model in a black and red jacket', '']].map(([f, a, c]) => (
+          {[['kokushibo-hoodie', 'Model from behind in a black anime hoodie', 'row-span-2'], ['roy-mustang-hoodie', 'Model in a navy anime hoodie', ''], ['call-of-duty-oversized-t-shirt', 'Model in a black hoodie with a lightning print', '']].map(([f, a, c]) => (
             <div key={f} className={`overflow-hidden bg-coal ${c}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={cl(f, c ? 'w_800,h_1400,c_fill,g_auto' : 'w_700,h_700,c_fill,g_auto')} alt={a} loading="lazy" className="h-full w-full object-cover" />

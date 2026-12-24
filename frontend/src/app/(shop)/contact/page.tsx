@@ -11,7 +11,7 @@ export default async function ContactPage() {
   const store = config?.settings.store;
   return (
     <>
-      <PageHero photo="chain-jail-jacket" eyebrow="We reply within 24 hours" title="Contact us" intro="Order issue, sizing question or just want to say hi? Send us a message and a real person will get back to you." />
+      <PageHero photo="khabib-oversized-hoodie" eyebrow="We reply within 24 hours" title="Contact us" intro="Order issue, sizing question or just want to say hi? Send us a message and a real person will get back to you." />
       <section className="container grid gap-14 py-12 md:py-20 lg:grid-cols-12">
         <div className="lg:col-span-7"><ContactForm /></div>
         <aside className="space-y-9 lg:col-span-4 lg:col-start-9">

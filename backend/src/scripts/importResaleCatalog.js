@@ -77,6 +77,9 @@ const SLUG_OVERRIDE = {
   'muscles-oversized-t-shirt': 'beast-mode-oversized-t-shirt',
 };
 
+// Categories the store does not sell any more: their products are skipped (and hidden by --hide-old).
+const SKIP_CATEGORIES = new Set(['jackets']); // removed 2026-12-24 at the owner's request
+
 const CATEGORIES = [
   { slug: 'oversized-t-shirts', name: 'Oversized T-Shirts', sortOrder: 1 },
   { slug: 'oversized-hoodies', name: 'Hoodies', sortOrder: 2 },
@@ -302,7 +305,7 @@ async function main() {
   const ids = { categories: {}, collections: {} };
   for (const c of CATEGORIES) {
     const doc = DRY ? (await Category.findOne({ slug: c.slug })) || { _id: `new:${c.slug}` }
-      : await Category.findOneAndUpdate({ slug: c.slug }, { $set: { name: c.name, sortOrder: c.sortOrder, isActive: true } }, { upsert: true, new: true });
+      : await Category.findOneAndUpdate({ slug: c.slug }, { $set: { name: c.name, sortOrder: c.sortOrder, isActive: !SKIP_CATEGORIES.has(c.slug) } }, { upsert: true, new: true });
     ids.categories[c.slug] = doc._id;
   }
   for (const [i, [slug, name, menuGroup]] of COLLECTIONS.entries()) {
@@ -315,6 +318,7 @@ async function main() {
   for (const key of Object.keys(BRANDS)) {
     const data = JSON.parse(fs.readFileSync(path.join(DIR, BRANDS[key].file), 'utf8'));
     for (const p of data.products) {
+      if (SKIP_CATEGORIES.has(categoryFor(p, key, data.collections))) continue;
       const b = buildProduct(p, key, data.collections, ids);
       if (built.some((x) => x.slug === b.slug)) b.slug = `${b.slug}-${BRANDS[key].collection}`; // same handle on both sites
       built.push(b);
