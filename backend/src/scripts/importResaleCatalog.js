@@ -26,6 +26,7 @@ import Collection from '../models/Collection.js';
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
 const HIDE_OLD = args.includes('--hide-old');
+const COLLECTIONS_ONLY = args.includes('--collections-only'); // re-sort existing products into collections; no photo uploads, nothing else changed
 const DIR = path.resolve(args.find((a) => !a.startsWith('--')) || '.');
 // colours.json (optional, same folder): { <handle>: colour } read from the product text or its main photo
 const COLOURS = fs.existsSync(path.join(DIR, 'colours.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'colours.json'), 'utf8')) : {};
@@ -71,7 +72,7 @@ const COLLECTIONS = [
   ['anime', 'Anime', 'main', [], null], // every anime product (the series below feed it)
   ['pop-culture', 'Pop Culture', 'main', [], null], // every pop-culture product
   ['naruto', 'Naruto', 'anime-series', [], /madara|itachi|naruto|sasuke|kakashi|8 gates|uchiha|akatsuki/],
-  ['one-piece', 'One Piece', 'anime-series', ['one-piece-zone'], /zoro|luffy|one piece|doflamingo|pirate hunter|ashura|king of hell|ace\b|shanks/],
+  ['one-piece', 'One Piece', 'anime-series', ['one-piece-zone'], /zoro|luffy|one piece|doflamingo|pirate hunter|ashura|king of hell|ace\b|shanks|captain bomber/],
   ['jujutsu-kaisen', 'Jujutsu Kaisen', 'anime-series', ['jjk-zone'], /domain expansion|zenin|heavenly restri|blood manipulation|gojo|sukuna|toji|jjk|jujutsu/],
   ['demon-slayer', 'Demon Slayer', 'anime-series', ['demon-slayer-zone'], /kokushibo|akaza|tanjiro|zenitsu|rengoku|demon slayer/],
   ['bleach', 'Bleach', 'anime-series', ['bleach-thousand-year-blood-war'], /aizen|shunsui|ichigo|bleach|kenpachi/],
@@ -80,6 +81,8 @@ const COLLECTIONS = [
   ['hunter-x-hunter', 'Hunter x Hunter', 'anime-series', ['hunter-x-hunter-inspired'], /phantom troupe|chain jail|killua|gon\b|hisoka/],
   ['blue-lock', 'Blue Lock', 'anime-series', ['blue-lock'], /blue lock|isagi|bachira|nagi\b|shidou/],
   ['vinland-saga', 'Vinland Saga', 'anime-series', ['vinland-saga'], /vinland|thorfinn/],
+  ['attack-on-titan', 'Attack on Titan', 'anime-series', [], /attack on titan|eren|levi\b|mikasa/],
+  ['dragon-ball', 'Dragon Ball', 'anime-series', [], /goku|vegeta|dragon ball|beast mode/],
   ['anime-drops', 'More Anime', 'anime-series', ['anime-essentials', 'anime-must-have', 'anime-drop-zone'], /roy mustang|dungeon hunter|flame flame|requiem|gate of death|death gate/],
   ['ufc-boxing', 'UFC & Boxing', 'pop-series', ['ufc'], /ufc|khabib|nurmagomedov|mcgregor|tyson/],
   ['the-boys', 'The Boys', 'pop-series', ['the-boys'], /homelander|butcher|soldier boy|the boy/],
@@ -89,6 +92,9 @@ const COLLECTIONS = [
   ['michael-jackson', 'Michael Jackson', 'pop-series', ['michael-jackson'], /michael jackson|\bmj\b/],
   ['ye', 'Ye', 'pop-series', ['ye'], /\bye\b|kanye/],
   ['the-real-goat', 'The Real GOAT', 'pop-series', ['the-real-goat'], null],
+  ['the-weeknd', 'The Weeknd', 'pop-series', [], /weeknd|starboy|star girl/],
+  ['diljit-dosanjh', 'Diljit Dosanjh', 'pop-series', [], /diljit|punjabi aa gaye|^goat oversized/],
+  ['linkin-park', 'Linkin Park', 'pop-series', [], /linkin park/],
   ['gym-power-mode', 'Gym & Power Mode', 'theme', ['power-mode'], /one more rep|gym|no excuses/],
   ['travel-adventure', 'Travel & Ride', 'theme', ['travel-adventure'], null],
   ['gen-z', 'Gen Z', 'theme', ['gen-z'], null],
@@ -205,7 +211,7 @@ function buildProduct(p, brandKey, membership, ids) {
   }));
 
   // collections
-  const t = p.title.toLowerCase();
+  const t = `${p.title}\n${name}`.toLowerCase().replace(/\s+/g, ' ').replace(/heveanly/g, 'heavenly');
   const cols = new Set([brand.collection]);
   for (const [cslug, , , sources, re] of COLLECTIONS) {
     if (sources.some((h) => (membership[h]?.products || []).includes(p.handle))) cols.add(cslug);
@@ -213,6 +219,8 @@ function buildProduct(p, brandKey, membership, ids) {
   }
   const anime = COLLECTIONS.filter((c) => c[2] === 'anime-series' && c[0] !== 'anime-drops').map((c) => c[0]);
   if ((membership['anime-essentials']?.products || []).includes(p.handle) && [...cols].some((c) => anime.includes(c))) cols.delete('anime-drops');
+  // Kyoshi Studios is an anime label (every product is tagged "anime"): anything not matched to a series goes to More Anime
+  if (brandKey === 'kyoshi' && ![...cols].some((c) => COLLECTIONS.find((x) => x[0] === c)?.[2] === 'anime-series')) cols.add('anime-drops');
   // parent collections shown in the menu
   const groupOf = Object.fromEntries(COLLECTIONS.map((c) => [c[0], c[2]]));
   if ([...cols].some((c) => groupOf[c] === 'anime-series')) cols.add('anime');
@@ -275,6 +283,20 @@ async function main() {
   }
   const dupes = built.map((b) => b.slug).filter((s, i, a) => a.indexOf(s) !== i);
   if (dupes.length) throw new Error(`Duplicate slugs: ${dupes.join(', ')}`);
+
+  if (COLLECTIONS_ONLY) {
+    let changed = 0;
+    for (const b of built) {
+      if (DRY) continue;
+      const r = await Product.updateOne({ slug: b.slug }, { $set: { collections: b.collections } });
+      changed += r.modifiedCount;
+    }
+    const anime = await Product.countDocuments({ isActive: true, collections: ids.collections.anime });
+    const pop = await Product.countDocuments({ isActive: true, collections: ids.collections['pop-culture'] });
+    console.log(`collections re-sorted: ${changed} products changed; Anime ${anime}, Pop Culture ${pop}`);
+    await mongoose.disconnect();
+    return;
+  }
 
   let done = 0;
   await pool(built, 3, async (b) => {
