@@ -4,6 +4,9 @@ import { serverGet } from '@/lib/api';
 import ProductListing, { listingQuery, type Listing, type SearchParams } from '@/components/ProductListing';
 import type { SiteConfig } from '@/lib/types';
 
+// The API may need ~30-50 s to wake up (Render free plan); give the page time to wait for it.
+export const maxDuration = 60;
+
 type Props = { params: { slug: string }; searchParams: SearchParams };
 
 // One route serves Shop All, New Arrivals, Best Sellers and every category/collection created in the admin panel.
@@ -20,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params, searchParams }: Props) {
   const [data, config] = await Promise.all([
-    serverGet<Listing>(`/products?${listingQuery(searchParams, params.slug)}`),
+    serverGet<Listing>(`/products?${listingQuery(searchParams, params.slug)}`, { strict: true }),
     serverGet<SiteConfig>('/storefront/config'),
   ]);
   if (!data) notFound();

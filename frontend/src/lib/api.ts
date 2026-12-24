@@ -63,14 +63,32 @@ export async function downloadFile(path: string, filename: string, admin = false
 }
 
 /** Server-component fetch. Returns null instead of throwing so pages can render a friendly fallback. */
-export async function serverGet<T = any>(path: string): Promise<T | null> {
-  try {
-    const res = await fetch(API_URL + path, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Server-side GET. Returns null when the API answers 4xx (e.g. 404 = really not there).
+ * The API runs on Render's free plan, which sleeps when idle and answers 502/503 (or times out) for ~30-50 s
+ * while it wakes up, so 5xx and network errors are retried for up to ~45 s. With `strict`, a failure that is
+ * still not a 4xx afterwards throws (the page shows the error screen with "Try again") instead of returning
+ * null — so a sleeping API never turns into a fake "404 page not found".
+ */
+export async function serverGet<T = any>(path: string, opts: { strict?: boolean } = {}): Promise<T | null> {
+  const started = Date.now();
+  let last = 'unknown error';
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const res = await fetch(API_URL + path, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+      if (res.ok) return (await res.json()) as T;
+      if (res.status < 500) return null;
+      last = `HTTP ${res.status}`;
+    } catch (err) {
+      last = err instanceof Error ? err.message : String(err);
+    }
+    if (Date.now() - started > 45000 || attempt >= 6) break;
+    await sleep(Math.min(2000 * (attempt + 1), 6000));
   }
+  if (opts.strict) throw new Error(`API unavailable (${last}) for ${path}`);
+  return null;
 }
 
 export const errorMessage = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong. Please try again.');

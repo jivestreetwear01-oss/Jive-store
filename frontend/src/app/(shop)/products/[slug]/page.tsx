@@ -5,6 +5,9 @@ import ProductView from '@/components/ProductView';
 import type { Product, Review, SiteConfig } from '@/lib/types';
 import { SITE_URL } from '@/lib/utils';
 
+// The API may need ~30-50 s to wake up (Render free plan); give the page time to wait for it.
+export const maxDuration = 60;
+
 type Props = { params: { slug: string } };
 type Data = { product: Product; related: Product[]; reviews: Review[] };
 
@@ -24,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const [data, config] = await Promise.all([serverGet<Data>(`/products/${encodeURIComponent(params.slug)}`), serverGet<SiteConfig>('/storefront/config')]);
+  const [data, config] = await Promise.all([serverGet<Data>(`/products/${encodeURIComponent(params.slug)}`, { strict: true }), serverGet<SiteConfig>('/storefront/config')]);
   if (!data) notFound();
   const p = data.product;
 
