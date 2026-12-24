@@ -113,7 +113,6 @@ const StoreScreen = forwardRef<StoreScreenHandle, Props>(function StoreScreen({ 
         allowsBackForwardNavigationGestures
         sharedCookiesEnabled
         pullToRefreshEnabled
-        decelerationRate="normal"
         startInLoadingState
         renderLoading={() => (
           <View style={styles.loading}>

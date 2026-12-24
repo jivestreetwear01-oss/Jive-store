@@ -61,3 +61,53 @@ jobs:
           gh release create ios-latest out/JIVE.ipa --target "$GITHUB_SHA" --prerelease \
             --title "JIVE iPhone app (.ipa, unsigned)" \
             --notes "Unsigned build of jive/mobile from $GITHUB_SHA. Sideload it with Sideloadly or AltStore and your Apple ID."
+
+  # Smoke test: build for the iPhone simulator, open the app, and publish the log + a screenshot
+  # to the ios-latest release (smoke-log.txt, smoke-screen.png).
+  simulator:
+    needs: ipa
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Use the newest Xcode on the runner
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --clean
+        env:
+          CI: '1'
+      - name: Build for simulator
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild build | tail -20
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Open the app on a simulator
+        run: |
+          mkdir -p out
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          APP=$(ls -d simbuild/Build/Products/Release-iphonesimulator/*.app | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          (xcrun simctl spawn "$UDID" log stream --style compact --predicate 'process == "JIVE" OR eventMessage CONTAINS "jivestreetwear"' > out/sim-log-full.txt 2>&1 &)
+          xcrun simctl launch "$UDID" in.jivestreetwear.app || true
+          sleep 45
+          xcrun simctl io "$UDID" screenshot out/smoke-screen.png || true
+          (xcrun simctl spawn "$UDID" launchctl list | grep -q in.jivestreetwear.app && echo APP_RUNNING || echo APP_NOT_RUNNING) > out/smoke-log.txt
+          ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i jive && cat ~/Library/Logs/DiagnosticReports/*JIVE* | head -150 >> out/smoke-log.txt || true
+          grep -iE "error|exception|fatal|crash|ReactNative" out/sim-log-full.txt | tail -200 >> out/smoke-log.txt || true
+      - name: Publish smoke test results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: cd out && gh release upload ios-latest smoke-log.txt smoke-screen.png --clobber || true
