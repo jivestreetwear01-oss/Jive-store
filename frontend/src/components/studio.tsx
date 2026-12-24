@@ -7,6 +7,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowIcon } from './Icons';
 
 const S = '/studio';
+// Product photos (Cloudinary) used on the homepage; `cl` asks Cloudinary for the right size and format.
+const CL = 'https://res.cloudinary.com/c5wcj35q/image/upload';
+const cl = (path: string, t = 'w_900,h_1200,c_fill,g_auto') => `${CL}/${t},f_auto,q_auto/jive/products/${path}/1.jpg`;
+export const HERO_PHOTO = 'heavenly-restriction-hoodie-off-white';
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export const label = 'font-type text-[12px] uppercase tracking-[0.14em] md:text-[13px]';
@@ -18,9 +22,9 @@ const btnLight = `${btn} border-white text-white hover:bg-white hover:text-ink`;
 
 /* ---------- Hero: intro video + headline + photo strip ---------- */
 const STRIP = [
-  { src: `${S}/model-woman-white-walk.jpg`, alt: 'Model in a white oversized tee', label: 'Tees', href: '/collections/graphic-t-shirts' },
-  { src: `${S}/model-woman-black-window.jpg`, alt: 'Model in a black tee by a window', label: 'Essentials', href: '/collections/essentials' },
-  { src: `${S}/model-man-white-back.jpg`, alt: 'Back print on a white tee', label: 'Back prints', href: '/collections/new-arrivals' },
+  { src: cl('requim-jacket', 'w_500,h_667,c_fill,g_auto'), alt: 'Model in a black printed jacket', label: 'Jackets', href: '/collections/jackets' },
+  { src: cl('zoro-ashura-hoodie', 'w_500,h_667,c_fill,g_auto'), alt: 'Back print on a black anime hoodie', label: 'Hoodies', href: '/collections/oversized-hoodies' },
+  { src: cl('youre-the-problem-crop-top', 'w_500,h_667,c_fill,g_auto'), alt: 'Model in a black printed crop top', label: 'Crop tops', href: '/collections/crop-tops' },
 ];
 
 export function StudioHero() {
@@ -28,28 +32,24 @@ export function StudioHero() {
   return (
     <section className="grid border-b border-line lg:min-h-[calc(100svh-104px)] lg:grid-cols-[1.05fr_0.95fr]">
       <div className="relative h-[64svh] min-h-[420px] overflow-hidden bg-stone sm:h-[72svh] lg:h-auto">
-        <video
-          src={`${S}/jive-intro-studio.mp4`}
-          poster={`${S}/jive-intro-studio-poster.jpg`}
-          autoPlay={!reduce}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-label="JIVE intro: models in JIVE oversized tees, then the JIVE logo and the tagline Built heavy, worn loose"
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={cl(HERO_PHOTO, 'w_1400,h_1600,c_fill,g_auto')}
+          alt="Model from behind in an off-white oversized hoodie with a large anime warrior back print"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <Link href="/collections/new-arrivals" className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-4 bg-white px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.08)] sm:bottom-6 sm:left-6 sm:right-auto">
-          <span className="flex items-center gap-3"><span className="h-2 w-2 shrink-0 rounded-full bg-signal" /><span className={label}>Drop 08 — new tees &amp; hoodies</span></span>
+          <span className="flex items-center gap-3"><span className="h-2 w-2 shrink-0 rounded-full bg-signal" /><span className={label}>New drop — anime hoodies &amp; jackets</span></span>
           <ArrowIcon />
         </Link>
       </div>
 
       <div className="flex flex-col justify-between gap-10 bg-sand px-4 py-8 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
         <div>
-          <span className={`${label} text-soft`}>Drop 08 — out now</span>
+          <span className={`${label} text-soft`}>Anime · Pop culture · Streetwear</span>
           <h1 className="mt-5 font-studio text-[15vw] font-black uppercase leading-[0.92] tracking-[-0.025em] sm:text-[86px] lg:text-[clamp(64px,6.4vw,112px)]">
-            {['Built heavy.', 'Worn loose.'].map((t, k) => (
+            {['Wear your', 'fandom.'].map((t, k) => (
               <span key={t} className="block overflow-hidden">
                 <motion.span className={`block ${k === 1 ? 'text-transparent [-webkit-text-stroke:2px_#0a0a0a]' : ''}`} initial={reduce ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.1 + k * 0.1, ease }}>
                   {t}
@@ -58,10 +58,10 @@ export function StudioHero() {
             ))}
           </h1>
           <motion.div initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4, ease }}>
-            <p className="mt-6 max-w-[40ch] text-[16px] leading-7 text-soft md:text-[18px]">Premium oversized tees and hoodies in 240 GSM cotton. Designed in India, printed in small batches, made to be lived in.</p>
+            <p className="mt-6 max-w-[40ch] text-[16px] leading-7 text-soft md:text-[18px]">Oversized tees, hoodies and jackets with bold anime, pop-culture and street graphics — from Kyoshi Studios and Toggmuse, delivered across India.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/collections/new-arrivals" className={btnDark}>Shop the drop <ArrowIcon /></Link>
-              <Link href="/collections/oversized-hoodies" className={btnLine}>Shop hoodies</Link>
+              <Link href="/collections/new-arrivals" className={btnDark}>Shop new arrivals <ArrowIcon /></Link>
+              <Link href="/collections/anime" className={btnLine}>Shop anime</Link>
             </div>
           </motion.div>
         </div>
@@ -108,9 +108,9 @@ export function StudioHead({ title, note, href, cta }: { title: string; note?: s
 
 /* ---------- Why JIVE ---------- */
 const FEATURES = [
-  { t: '240 GSM cotton', d: 'Thick, soft and structured. It holds its shape wash after wash.', icon: <path d="M4 7l4-3h8l4 3-3 3v10H7V10z" /> },
+  { t: 'Heavyweight cotton', d: 'Thick 240 GSM tees and fleece hoodies that hold their shape wash after wash.', icon: <path d="M4 7l4-3h8l4 3-3 3v10H7V10z" /> },
   { t: 'Oversized fit', d: 'Dropped shoulders and a boxy body. Order your usual size.', icon: <path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" /> },
-  { t: 'Limited drops', d: 'Small batches only. Once a design sells out, it rarely comes back.', icon: <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></> },
+  { t: '200+ designs', d: 'Anime, pop culture, gym and street graphics from Kyoshi Studios and Toggmuse.', icon: <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></> },
   { t: 'Easy returns', d: '7-day returns, cash on delivery and free shipping over ₹1,499.', icon: <path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /> },
 ];
 
@@ -133,10 +133,10 @@ export function StudioFeatures() {
 
 /* ---------- Shop the look (lookbook photos that link into collections) ---------- */
 const LOOKS = [
-  { src: `${S}/model-man-black-box.jpg`, alt: 'Model in a black oversized tee', name: 'Black oversized tees', href: '/collections/essentials', badge: 'Best seller' },
-  { src: `${S}/model-woman-white-phone.jpg`, alt: 'Model in a white oversized tee', name: 'White oversized tees', href: '/collections/basics' },
-  { src: `${S}/model-woman-black-back.jpg`, alt: 'Back print on a black tee', name: 'Back print tees', href: '/collections/graphic-t-shirts', badge: 'New' },
-  { src: `${S}/hanger-37.jpg`, alt: 'Bone heavyweight hoodie with back print', name: 'Heavy hoodies', href: '/collections/oversized-hoodies', badge: 'Hoodie' },
+  { src: cl('flame-flame-hoodie'), alt: 'Back print on a black anime hoodie', name: 'Anime', href: '/collections/anime', badge: 'Anime' },
+  { src: cl('conor-mcgregor-oversized-hoodie'), alt: 'Model in a white UFC hoodie with a fighter back print', name: 'Pop culture', href: '/collections/pop-culture' },
+  { src: cl('chain-jail-jacket'), alt: 'Model in a light blue printed jacket', name: 'Jackets', href: '/collections/jackets', badge: 'New' },
+  { src: cl('south-india-coastal-oversize-t-shirt'), alt: 'Model in a white oversized graphic tee', name: 'Oversized tees', href: '/collections/oversized-t-shirts' },
 ];
 
 export function StudioLooks() {
@@ -156,11 +156,11 @@ export function StudioLooks() {
   );
 }
 
-/* ---------- Banner carousel (3 Studio banners, wide on desktop, tall on phones) ---------- */
+/* ---------- Banner carousel (text + product photos; one photo on phones) ---------- */
 const BANNERS = [
-  { n: 1, href: '/collections/graphic-t-shirts', alt: 'Loud on the back. The back print collection: oversized black tees with bold back prints.' },
-  { n: 2, href: '/collections/new-arrivals', alt: '10% off your first order with code JIVE10. Minimum order ₹999, maximum discount ₹500.' },
-  { n: 3, href: '/collections/all', alt: 'Everyday. Oversized. Free shipping over ₹1,499, cash on delivery and easy 7-day returns.' },
+  { href: '/collections/anime', kicker: 'The anime edit', title: 'Loud on the back.', note: 'Berserk, Demon Slayer, Jujutsu Kaisen, One Piece and more — oversized hoodies, tees and jackets.', cta: 'Shop anime', photos: ['berserk-spider-lily-hoodie', 'kokushibo-hoodie', 'heveanly-restrictions-jacket'] },
+  { href: '/collections/new-arrivals', kicker: 'First order', title: '10% off with JIVE10.', note: 'Use code JIVE10 at checkout. Minimum order ₹999, maximum discount ₹500.', cta: 'Shop new arrivals', photos: ['madara-jacket', 'nurmagomedov-oversized-hoodie', 'iron-mike-tyson-oversized-hoodie'] },
+  { href: '/collections/all', kicker: 'Every order', title: 'Free shipping over ₹1,499.', note: 'Cash on delivery available and easy 7-day returns on streetwear.', cta: 'Shop all', photos: ['wtf-crop-top', 'this-barbie-crop-top', 'kokushibo-oversize-t-shirt'] },
 ];
 
 export function StudioBanners() {
@@ -174,20 +174,30 @@ export function StudioBanners() {
   }, [paused, reduce]);
   return (
     <section aria-roledescription="carousel" aria-label="JIVE campaigns" className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="relative aspect-[4/5] overflow-hidden bg-stone md:aspect-[12/5]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-ink md:aspect-[12/5]">
         {BANNERS.map((b, k) => (
-          <Link key={b.n} href={b.href} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1} className={`absolute inset-0 transition-opacity duration-700 ${k === i ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
-            <picture>
-              <source media="(min-width: 768px)" srcSet={`${S}/banner-${b.n}-wide.jpg`} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${S}/banner-${b.n}-tall.jpg`} alt={b.alt} loading={k === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover" />
-            </picture>
+          <Link key={b.href} href={b.href} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1} className={`absolute inset-0 grid transition-opacity duration-700 md:grid-cols-[0.9fr_1.1fr] ${k === i ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+            <div className="relative z-10 flex flex-col justify-end gap-4 p-6 text-white sm:p-10 md:justify-center lg:p-16">
+              <span className={`${label} text-[#b9b6ae]`}>{b.kicker}</span>
+              <h2 className="font-studio text-[40px] font-black uppercase leading-[0.95] tracking-[-0.02em] md:text-[52px] lg:text-[68px]">{b.title}</h2>
+              <p className="max-w-[40ch] text-[15px] leading-6 text-[#d6d3cc] md:text-[16px]">{b.note}</p>
+              <span className={`${btnLight} mt-2 self-start`}>{b.cta} <ArrowIcon /></span>
+            </div>
+            <div className="absolute inset-0 md:relative md:grid md:grid-cols-3 md:gap-2 md:p-3 md:pl-0">
+              {b.photos.map((ph, n) => (
+                <div key={ph} className={`relative h-full overflow-hidden bg-coal ${n > 0 ? 'hidden md:block' : ''}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={cl(ph, 'w_700,h_900,c_fill,g_auto')} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </div>
+              ))}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent md:hidden" />
+            </div>
           </Link>
         ))}
       </div>
       <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2 md:bottom-6">
         {BANNERS.map((b, k) => (
-          <button key={b.n} onClick={() => setI(k)} aria-label={`Show banner ${k + 1}`} aria-current={k === i} className={`h-1.5 transition-all duration-300 ${k === i ? 'w-8 bg-signal' : 'w-4 bg-ink/30 hover:bg-ink/60'}`} />
+          <button key={b.href} onClick={() => setI(k)} aria-label={`Show banner ${k + 1}`} aria-current={k === i} className={`h-1.5 transition-all duration-300 ${k === i ? 'w-8 bg-signal' : 'w-4 bg-white/40 hover:bg-white/70'}`} />
         ))}
       </div>
     </section>
@@ -200,20 +210,20 @@ export function StudioAbout() {
     <section id="about" className="bg-ink py-16 text-white md:py-28">
       <div className="container grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div className="grid h-[420px] grid-cols-[1.2fr_1fr] grid-rows-2 gap-2 sm:h-[560px] sm:gap-3 lg:h-[640px]">
-          {[['model-man-black-arms.jpg', 'Model in a black JIVE tee', 'row-span-2'], ['model-woman-black-stool.jpg', 'Model in a black tee on a stool', ''], ['ghost-black-print.jpg', 'Black JIVE printed tee', '']].map(([f, a, c]) => (
+          {[['8-gates-jacket', 'Model in a black jacket with red print', 'row-span-2'], ['roy-mustang-hoodie', 'Model in a navy anime hoodie', ''], ['madara-jacket', 'Model in a black and red jacket', '']].map(([f, a, c]) => (
             <div key={f} className={`overflow-hidden bg-coal ${c}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${S}/${f}`} alt={a} loading="lazy" className="h-full w-full object-cover" />
+              <img src={cl(f, c ? 'w_800,h_1400,c_fill,g_auto' : 'w_700,h_700,c_fill,g_auto')} alt={a} loading="lazy" className="h-full w-full object-cover" />
             </div>
           ))}
         </div>
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${S}/logo-white.png`} alt="jive streetwear" width={640} height={363} className="h-auto w-44 md:w-56" />
-          <h2 className="mt-7 font-studio text-[40px] font-black uppercase leading-[0.95] tracking-[-0.02em] md:text-[64px]">Made for the street. Made here.</h2>
-          <p className="mt-6 max-w-[48ch] text-[16px] leading-7 text-[#b9b6ae] md:text-[17px]">JIVE started with one problem: oversized tees that went thin and shapeless after a month. So we made ours heavier, cut them looser and print every design ourselves, in small runs, in India.</p>
+          <h2 className="mt-7 font-studio text-[40px] font-black uppercase leading-[0.95] tracking-[-0.02em] md:text-[64px]">Your fandom. Your fit.</h2>
+          <p className="mt-6 max-w-[48ch] text-[16px] leading-7 text-[#b9b6ae] md:text-[17px]">JIVE brings together streetwear from Kyoshi Studios and Toggmuse in one place. Anime, pop culture and street graphics on heavyweight oversized pieces, with cash on delivery and easy returns.</p>
           <div className="my-10 grid grid-cols-3 border-t border-white/15">
-            {[['240', 'GSM fabric'], ['7-day', 'Easy returns'], ['100%', 'Made in India']].map(([n, l]) => (
+            {[['200+', 'Designs'], ['7-day', 'Easy returns'], ['COD', 'Available']].map(([n, l]) => (
               <div key={l} className="pt-5">
                 <b className="block font-studio text-[32px] font-black md:text-[44px]">{n}</b>
                 <span className="font-type text-[10px] uppercase tracking-[0.08em] text-[#9d9a93] sm:text-[12px] sm:tracking-[0.14em] md:text-[13px]">{l}</span>

@@ -10,7 +10,7 @@ import type { Product } from '@/lib/types';
 
 /* Homepage — "Studio" design (Option E). The previous homepage is kept in design/backup-before-studio. */
 
-const VALUES = ['240 GSM cotton', 'Oversized fit', 'Made in India', 'Small-batch drops', 'Cash on delivery', '7-day returns'];
+const VALUES = ['Anime drops', 'Oversized fit', 'Hoodies & jackets', 'Pop culture', 'Cash on delivery', '7-day returns'];
 
 export default async function HomePage() {
   const data = await serverGet<any>('/storefront/home');
@@ -36,7 +36,7 @@ export default async function HomePage() {
       {/* Why JIVE */}
       <section className="container py-16 md:py-28">
         <Reveal>
-          <StudioHead title="Why JIVE" note="Every piece is made to look as good on the fiftieth wear as the first." />
+          <StudioHead title="Why JIVE" note="Bold designs, heavyweight fabric and an oversized fit — with easy returns if it is not right." />
           <StudioFeatures />
         </Reveal>
       </section>
@@ -75,7 +75,7 @@ export default async function HomePage() {
       {hoodies?.length > 0 && (
         <section className="container pb-16 md:pb-28">
           <Reveal>
-            <StudioHead title="Heavy hoodies" href="/collections/oversized-hoodies" cta="Shop hoodies" />
+            <StudioHead title="Hoodies" href="/collections/oversized-hoodies" cta="Shop hoodies" />
             <ProductGrid products={hoodies.slice(0, 4)} />
           </Reveal>
         </section>
