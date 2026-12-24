@@ -5,16 +5,22 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useStore } from './StoreProvider';
-import Img from './Img';
 import { BagIcon, ChevronIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon, UserIcon } from './Icons';
 import type { SiteConfig } from '@/lib/types';
 import { WHOLESALE_GROUPS, wholesaleHref } from '@/lib/wholesale';
 
 const FEATURED = [
   { label: 'New Arrivals', href: '/collections/new-arrivals' },
-  { label: 'Best Sellers', href: '/collections/best-sellers' },
   { label: 'Sale', href: '/collections/sale' },
   { label: 'Shop All', href: '/collections/all' },
+];
+
+// Header menu columns: collections are grouped by Collection.menuGroup (set in the admin data / import script).
+const MENU_GROUPS = [
+  { id: 'anime', label: 'Anime' },
+  { id: 'pop', label: 'Pop Culture' },
+  { id: 'theme', label: 'Themes' },
+  { id: 'brand', label: 'Brands' },
 ];
 
 export function AnnouncementBar({ messages }: { messages: string[] }) {
@@ -44,13 +50,14 @@ export default function Header({ config }: { config: SiteConfig | null }) {
   const [wsMenu, setWsMenu] = useState(false); // Wholesale dropdown
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState<string | null>('collections');
+  const [mobileOpen, setMobileOpen] = useState<string | null>('categories');
   const [q, setQ] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
 
   const categories = (config?.categories || []).filter((c) => c.slug !== 'wholesale-blanks'); // Wholesale has its own menu tab
   const collections = config?.collections || [];
-  const tiles = collections.filter((c) => c.image).slice(0, 2);
+  const groups = MENU_GROUPS.map((g) => ({ ...g, items: collections.filter((c) => c.menuGroup === g.id) })).filter((g) => g.items.length);
+  const ungrouped = collections.filter((c) => !MENU_GROUPS.some((g) => g.id === c.menuGroup));
 
   // Close every overlay on navigation.
   useEffect(() => {
@@ -96,7 +103,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
           <Link href="/" className={navLink} onMouseEnter={() => setMega(false)}>Home</Link>
           <Link href="/collections/new-arrivals" className={navLink} onMouseEnter={() => setMega(false)}>New Arrivals</Link>
           <button className={navLink} aria-expanded={mega} aria-haspopup="true" onMouseEnter={() => setMega(true)} onClick={() => setMega((m) => !m)}>
-            Collections <ChevronIcon className={`ml-1 h-3.5 w-3.5 transition-transform ${mega ? 'rotate-180' : ''}`} />
+            Shop <ChevronIcon className={`ml-1 h-3.5 w-3.5 transition-transform ${mega ? 'rotate-180' : ''}`} />
           </button>
           <div className="relative" onMouseEnter={() => { setMega(false); setWsMenu(true); }} onMouseLeave={() => setWsMenu(false)}>
             <button className={navLink} aria-expanded={wsMenu} aria-haspopup="true" onClick={() => setWsMenu((o) => !o)}>
@@ -111,8 +118,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
               )}
             </AnimatePresence>
           </div>
-          <Link href="/shop-by-video" className={navLink} onMouseEnter={() => setMega(false)}>Shop by Video</Link>
-          <Link href="/collections/best-sellers" className={navLink} onMouseEnter={() => setMega(false)}>Best Sellers</Link>
+          <Link href="/collections/sale" className={navLink} onMouseEnter={() => setMega(false)}>Sale</Link>
           <Link href="/about" className={navLink} onMouseEnter={() => setMega(false)}>About</Link>
           <Link href="/contact" className={navLink} onMouseEnter={() => setMega(false)}>Contact</Link>
         </nav>
@@ -135,33 +141,33 @@ export default function Header({ config }: { config: SiteConfig | null }) {
       <AnimatePresence>
         {mega && (
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }} className="absolute inset-x-0 top-full hidden border-b border-fog bg-white shadow-[0_24px_40px_-24px_rgba(0,0,0,0.25)] lg:block">
-            <div className="container grid grid-cols-12 gap-8 py-10">
-              <div className="col-span-2">
-                <p className="eyebrow mb-4">Collections</p>
-                <ul className="space-y-2.5">
-                  {collections.map((c) => (<li key={c._id}><Link href={`/collections/${c.slug}`} className="text-[15px] hover:underline hover:underline-offset-4">{c.name}</Link></li>))}
-                </ul>
-              </div>
-              <div className="col-span-3">
+            <div className="container flex gap-10 py-10">
+              <div className="min-w-[150px]">
                 <p className="eyebrow mb-4">Shop by category</p>
                 <ul className="space-y-2.5">
                   {categories.map((c) => (<li key={c._id}><Link href={`/collections/${c.slug}`} className="text-[15px] hover:underline hover:underline-offset-4">{c.name}</Link></li>))}
                 </ul>
-              </div>
-              <div className="col-span-2">
-                <p className="eyebrow mb-4">Featured</p>
+                <p className="eyebrow mb-4 mt-8">Featured</p>
                 <ul className="space-y-2.5">
                   {FEATURED.map((f) => (<li key={f.href}><Link href={f.href} className="text-[15px] hover:underline hover:underline-offset-4">{f.label}</Link></li>))}
                 </ul>
               </div>
-              <div className="col-span-5 grid grid-cols-2 gap-4">
-                {tiles.map((c) => (
-                  <Link key={c._id} href={`/collections/${c.slug}`} className="group relative block aspect-[4/5] overflow-hidden bg-mist">
-                    <Img src={c.image} alt={c.name} className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="20vw" />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 pt-10 text-[12px] font-semibold uppercase tracking-label text-white">{c.name}</span>
-                  </Link>
-                ))}
-              </div>
+              {groups.map((g) => (
+                <div key={g.id} className="min-w-[140px]">
+                  <p className="eyebrow mb-4">{g.label}</p>
+                  <ul className={g.items.length > 9 ? 'grid grid-cols-2 gap-x-8 gap-y-2.5' : 'space-y-2.5'}>
+                    {g.items.map((c) => (<li key={c._id}><Link href={`/collections/${c.slug}`} className="whitespace-nowrap text-[15px] hover:underline hover:underline-offset-4">{c.name}</Link></li>))}
+                  </ul>
+                </div>
+              ))}
+              {ungrouped.length > 0 && (
+                <div className="min-w-[140px]">
+                  <p className="eyebrow mb-4">Collections</p>
+                  <ul className="space-y-2.5">
+                    {ungrouped.map((c) => (<li key={c._id}><Link href={`/collections/${c.slug}`} className="text-[15px] hover:underline hover:underline-offset-4">{c.name}</Link></li>))}
+                  </ul>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
@@ -179,7 +185,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
               </form>
               <div className="container flex flex-wrap gap-2 pb-6">
                 <span className="eyebrow mr-2 self-center">Popular</span>
-                {['Oversized tee', 'Hoodie', 'Anime', 'Black', 'Sweatshirt'].map((s) => (
+                {['Oversized tee', 'Hoodie', 'Jacket', 'One Piece', 'Jujutsu Kaisen'].map((s) => (
                   <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="border border-fog px-3 py-1.5 text-[12px] uppercase tracking-wider hover:border-ink">{s}</Link>
                 ))}
               </div>
@@ -201,8 +207,9 @@ export default function Header({ config }: { config: SiteConfig | null }) {
               <nav className="flex-1 overflow-y-auto px-5 py-2" aria-label="Mobile">
                 <Link href="/collections/new-arrivals" className="block border-b border-mist py-4 font-display text-2xl uppercase">New Arrivals</Link>
                 {[
-                  { id: 'collections', label: 'Collections', items: collections },
                   { id: 'categories', label: 'Categories', items: categories },
+                  ...groups,
+                  ...(ungrouped.length ? [{ id: 'collections', label: 'Collections', items: ungrouped }] : []),
                 ].map((group) => (
                   <div key={group.id} className="border-b border-mist">
                     <button onClick={() => setMobileOpen((o) => (o === group.id ? null : group.id))} aria-expanded={mobileOpen === group.id} className="flex w-full items-center justify-between py-4 font-display text-2xl uppercase">
@@ -227,7 +234,7 @@ export default function Header({ config }: { config: SiteConfig | null }) {
                     </ul>
                   )}
                 </div>
-                {[['Best Sellers', '/collections/best-sellers'], ['Shop by Video', '/shop-by-video'], ['About', '/about'], ['Contact', '/contact']].map(([label, href]) => (
+                {[['Sale', '/collections/sale'], ['About', '/about'], ['Contact', '/contact']].map(([label, href]) => (
                   <Link key={href} href={href} className="block border-b border-mist py-4 font-display text-2xl uppercase">{label}</Link>
                 ))}
               </nav>

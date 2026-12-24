@@ -7,6 +7,7 @@ const collectionSchema = new mongoose.Schema(
     description: { type: String, default: '', maxlength: 500 },
     image: { type: String, default: '' },
     isFeatured: { type: Boolean, default: false },
+    menuGroup: { type: String, default: '', index: true }, // header menu column: anime | pop | theme | brand
     sortOrder: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
   },

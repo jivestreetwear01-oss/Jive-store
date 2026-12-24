@@ -25,7 +25,7 @@ const publicSettings = (s) => ({
 const nav = () =>
   Promise.all([
     Category.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).select('name slug image description'),
-    Collection.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).select('name slug image description isFeatured'),
+    Collection.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).select('name slug image description isFeatured menuGroup'),
   ]);
 
 // Header, footer, announcement bar.
