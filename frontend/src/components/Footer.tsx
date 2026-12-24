@@ -54,7 +54,7 @@ export default function Footer({ config }: { config: SiteConfig | null }) {
       <div className="border-t border-white/10">
         <div className="container flex flex-col gap-4 py-6 text-[12px] text-white/50 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {store?.name || 'JIVE'}. All rights reserved.</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">{POLICIES.map(([l, h]) => (<li key={h}><Link href={h} className={link}>{l}</Link></li>))}</ul>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">{POLICIES.map(([l, h]) => (<li key={h}><Link href={h} className={link}>{l}</Link></li>))}<li><Link href="/admin/login" rel="nofollow" prefetch={false} className={link}>Admin sign in</Link></li></ul>
           <p className="uppercase tracking-wider">UPI · Cards · Net Banking · COD</p>
         </div>
       </div>
