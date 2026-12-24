@@ -29,7 +29,16 @@ const INJECTED = `
   function post() {
     window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'cart', count: cartCount(), signedIn: localStorage.getItem('jive_token') || '' }));
   }
-  post(); setInterval(post, 2000);
+  // Keep the phone layout at phone size: no pinch zoom (iPhone reads this from the viewport tag,
+  // Android from setBuiltInZoomControls below). Re-applied because page changes rewrite the tag.
+  var PHONE = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no';
+  function lockZoom() {
+    var m = document.querySelector('meta[name=viewport]');
+    if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+    if (m.content !== PHONE) m.content = PHONE;
+  }
+  function tick() { lockZoom(); post(); }
+  tick(); setInterval(tick, 2000);
   window.JIVEApp = { share: function (url, title) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'share', url: url, title: title })); } };
   document.documentElement.classList.add('in-app');
 })();
@@ -109,6 +118,8 @@ const StoreScreen = forwardRef<StoreScreenHandle, Props>(function StoreScreen({ 
         style={styles.flex}
         applicationNameForUserAgent={APP_UA_SUFFIX}
         injectedJavaScript={INJECTED}
+        setBuiltInZoomControls={false}
+        setDisplayZoomControls={false}
         onMessage={onMessage}
         onShouldStartLoadWithRequest={onShouldStart}
         onNavigationStateChange={(n: WebViewNavigation) => setCurrent(n.url)}

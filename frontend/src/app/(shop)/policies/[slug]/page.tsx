@@ -101,7 +101,7 @@ export default async function PolicyPage({ params }: Props) {
   return (
     <>
       <PageHero eyebrow={policy.eyebrow} title={policy.title} intro={policy.intro} />
-      <section className="container grid gap-12 py-12 md:py-20 lg:grid-cols-12">
+      <section className="container grid grid-cols-1 gap-12 py-12 md:py-20 lg:grid-cols-12">
         <nav className="lg:col-span-3" aria-label="Policies">
           <ul className="sticky top-24 space-y-1">
             {Object.entries(POLICIES).map(([slug, p]) => (

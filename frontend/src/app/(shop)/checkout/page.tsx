@@ -142,7 +142,7 @@ export default function CheckoutPage() {
   return (
     <section className="container py-10 md:py-16">
       <h1 className="display text-5xl md:text-7xl">Checkout</h1>
-      <div className="mt-10 grid gap-12 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="space-y-12 lg:col-span-7">
           {/* 1. Contact */}
           <div>

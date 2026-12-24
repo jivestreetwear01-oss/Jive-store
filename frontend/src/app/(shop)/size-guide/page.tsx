@@ -16,7 +16,7 @@ export default function SizeGuidePage() {
   return (
     <>
       <PageHero photo="south-india-coastal-oversize-t-shirt" eyebrow="Find your fit" title="Size guide" intro="Everything we make is cut oversized. Take your usual size for the intended look — you do not need to size up." />
-      <section className="container grid gap-14 py-12 md:py-20 lg:grid-cols-12">
+      <section className="container grid grid-cols-1 gap-14 py-12 md:py-20 lg:grid-cols-12">
         <div className="space-y-14 lg:col-span-8">
           <SizeChart name="Oversized T-Shirts" />
           <SizeChart name="Hoodies & Sweatshirts" />

@@ -111,7 +111,7 @@ function Reviews({ product, initial }: { product: Product; initial: Review[] }) 
 
   return (
     <section id="reviews" className="container border-t border-fog py-16 md:py-20" aria-labelledby="reviews-title">
-      <div className="grid gap-10 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 id="reviews-title" className="section-title">Reviews</h2>
           {reviews.length > 0 ? (
@@ -278,7 +278,7 @@ export default function ProductView({ product, related, reviews, shipping }: { p
           <span className="text-ink">{product.name}</span>
         </nav>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
           <Gallery product={shown} active={active} setActive={setActive} />
 
           <div>

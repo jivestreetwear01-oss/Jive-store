@@ -23,7 +23,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     <section className="container py-10 md:py-16">
       <p className="eyebrow mb-3">My account</p>
       <h1 className="display text-5xl md:text-7xl">Hi, {user.name.split(' ')[0]}</h1>
-      <div className="mt-10 grid gap-10 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
         <nav className="lg:col-span-3" aria-label="Account">
           <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:block lg:space-y-1 lg:px-0">
             {NAV.map(([label, href]) => {

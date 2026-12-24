@@ -97,7 +97,7 @@ export default function CartPage() {
   return (
     <section className="container py-10 md:py-16">
       <h1 className="display text-5xl md:text-7xl">Cart</h1>
-      <div className="mt-10 grid gap-12 lg:grid-cols-12">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <div className="hidden border-b border-ink pb-3 text-[11px] font-semibold uppercase tracking-label md:grid md:grid-cols-12">
             <span className="col-span-6">Product</span><span className="col-span-3 text-center">Quantity</span><span className="col-span-3 text-right">Total</span>
