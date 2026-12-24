@@ -80,6 +80,7 @@ function Login() {
         <SubmitButton busy={busy}>Sign in</SubmitButton>
       </form>
       <GoogleButton onDone={() => router.replace(next)} onError={setError} />
+      <p className="mt-6 text-center text-[13px] text-ash">Store owner? <Link href="/admin/login" rel="nofollow" prefetch={false} className="font-semibold text-ink underline underline-offset-4">Admin sign in</Link></p>
     </AuthShell>
   );
 }
