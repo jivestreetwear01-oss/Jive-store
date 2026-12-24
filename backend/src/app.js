@@ -17,6 +17,7 @@ import orderRoutes from './routes/orders.js';
 import paymentRoutes, { webhookHandler } from './routes/payments.js';
 import adminRoutes from './routes/admin.js';
 import feedRoutes from './routes/feeds.js';
+import pushRoutes from './routes/push.js';
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/feeds', feedRoutes); // public product feeds (Meta / WhatsApp catalog)
+app.use('/api/push', pushRoutes); // JIVE mobile app push notifications
 
 // Courier tracking updates from Shiprocket (Settings → API → Webhooks). The URL must not contain
 // "shiprocket", "kartrocket", "sr" or "kr", and Shiprocket expects a 200 reply.
