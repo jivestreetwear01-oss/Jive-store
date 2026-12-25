@@ -30,7 +30,11 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - name: Use the newest Xcode on the runner
         run: |
-          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          # Xcode 26.3's Swift rejects expo-modules-jsi ("sending 'slot' risks causing data races"),
+          # so prefer the newest Xcode before it, falling back to the newest installed.
+          echo "::notice::Installed: $(ls -d /Applications/Xcode_*.app | xargs -n1 basename | tr '\n' ' ')"
+          X=""; for v in 26.2 26.1.1 26.1 26.0.1 26.0 16.4; do [ -d "/Applications/Xcode_$v.app" ] && { X="/Applications/Xcode_$v.app"; break; }; done
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           echo "Using $X"; sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
       - run: npm ci
       - name: Generate the native iOS project
@@ -84,7 +88,11 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - name: Use the newest Xcode on the runner
         run: |
-          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          # Xcode 26.3's Swift rejects expo-modules-jsi ("sending 'slot' risks causing data races"),
+          # so prefer the newest Xcode before it, falling back to the newest installed.
+          echo "::notice::Installed: $(ls -d /Applications/Xcode_*.app | xargs -n1 basename | tr '\n' ' ')"
+          X=""; for v in 26.2 26.1.1 26.1 26.0.1 26.0 16.4; do [ -d "/Applications/Xcode_$v.app" ] && { X="/Applications/Xcode_$v.app"; break; }; done
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
       - run: npm ci
       - run: npx expo prebuild --platform ios --clean
