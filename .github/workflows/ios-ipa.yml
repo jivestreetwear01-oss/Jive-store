@@ -42,8 +42,12 @@ jobs:
           WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace)
           xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
-          test ${PIPESTATUS[0]} -eq 0
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > xcodebuild.log 2>&1 \
+            || { tail -60 xcodebuild.log
+                 echo "::notice::$(xcodebuild -version | tr '\n' ' ')"
+                 grep -E "error:|\*\* BUILD FAILED|fatal" xcodebuild.log | sort -u | head -15 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+                 exit 1; }
+          tail -20 xcodebuild.log
       - name: Package .ipa
         run: |
           mkdir -p out/Payload
