@@ -34,7 +34,9 @@ export const env = {
     pickupLocation: e.SHIPROCKET_PICKUP_LOCATION || 'Primary',
     webhookToken: e.SHIPROCKET_WEBHOOK_TOKEN,
   },
-  googleClientId: e.GOOGLE_CLIENT_ID,
+  // Google client ID of the JIVE store (project "JIVE Store"). It is public by design: the browser receives it,
+  // and Google accepts it only on jivestreetwear.in. GOOGLE_CLIENT_ID overrides it.
+  googleClientId: e.GOOGLE_CLIENT_ID || '214463020637-qnp87ckf5a52ne6k6era2cqhf2u05daq.apps.googleusercontent.com',
   // Sign-in codes for mobile numbers (Fast2SMS). See services/phoneOtp.js.
   phoneOtp: {
     apiKey: e.FAST2SMS_API_KEY,
