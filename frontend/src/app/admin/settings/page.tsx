@@ -182,6 +182,7 @@ export default function AdminSettingsPage() {
     ['Cloudinary uploads', integ.cloudinary, 'CLOUDINARY_CLOUD_NAME, _API_KEY, _API_SECRET'],
     ['Email (SMTP)', integ.smtp, 'SMTP_HOST, SMTP_USER, SMTP_PASS'],
     ['Google sign-in', integ.google, 'GOOGLE_CLIENT_ID'],
+    ['Mobile number codes', !!integ.phoneOtp, 'FAST2SMS_API_KEY, FAST2SMS_OTP_ID'],
   ];
 
   return (

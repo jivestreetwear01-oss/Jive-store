@@ -9,6 +9,7 @@ import Product from '../models/Product.js';
 import Address from '../models/Address.js';
 import Setting from '../models/Setting.js';
 import { Message, Subscriber } from '../models/Misc.js';
+import { phoneOtpEnabled } from '../services/phoneOtp.js';
 import { env } from '../config/env.js';
 import { adminProtect, requireRole } from '../middleware/auth.js';
 import { checkId, objectId, validate, z } from '../middleware/validate.js';
@@ -126,7 +127,7 @@ router.get(
     const filter = {};
     if (q) {
       const rx = new RegExp(escapeRegex(q), 'i');
-      filter.$or = [{ name: rx }, { email: rx }, { phone: rx }];
+      filter.$or = [{ name: rx }, { email: rx }, { contactEmail: rx }, { phone: rx }];
     }
     const [users, total] = await Promise.all([User.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit), User.countDocuments(filter)]);
     const stats = await Order.aggregate([
@@ -169,7 +170,7 @@ router.get('/messages', h(async (_req, res) => res.json({ items: await Message.f
 router.get('/subscribers', h(async (_req, res) => res.json({ items: await Subscriber.find().sort({ createdAt: -1 }).limit(2000) })));
 
 /* ---------- Settings (website + payment + shipping + tax) ---------- */
-router.get('/settings', h(async (_req, res) => res.json({ settings: await Setting.getSite(), integrations: { razorpay: !!(env.razorpay.keyId && env.razorpay.keySecret), razorpayWebhook: !!env.razorpay.webhookSecret, cloudinary: !!env.cloudinary.cloudName, smtp: !!env.smtp.host, google: !!env.googleClientId } })));
+router.get('/settings', h(async (_req, res) => res.json({ settings: await Setting.getSite(), integrations: { razorpay: !!(env.razorpay.keyId && env.razorpay.keySecret), razorpayWebhook: !!env.razorpay.webhookSecret, cloudinary: !!env.cloudinary.cloudName, smtp: !!env.smtp.host, google: !!env.googleClientId, phoneOtp: phoneOtpEnabled } })));
 
 const settingsSchema = z
   .object({

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
 import { OAuth2Client } from 'google-auth-library';
 import User from '../models/User.js';
@@ -8,8 +9,13 @@ import { validate, z } from '../middleware/validate.js';
 import { ApiError, h } from '../utils/http.js';
 import { comparePassword, generateOtp, hashOtp, hashPassword, safeEqual, signUserToken } from '../utils/tokens.js';
 import { sendOtpMail } from '../utils/mailer.js';
+import { checkPhoneOtp, phoneOtpEnabled, sendPhoneOtp } from '../services/phoneOtp.js';
 
 const router = Router();
+
+// Which extra sign-in options the store has keys for. The pages show only these.
+router.get('/methods', (_req, res) => res.json({ phone: phoneOtpEnabled, googleClientId: env.googleClientId || null }));
+
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, message: { message: 'Too many attempts. Please try again in a few minutes.' } });
 router.use(limiter);
 
@@ -143,6 +149,58 @@ router.post(
     if (!user.avatar && payload.picture) user.avatar = payload.picture;
     await user.save();
     res.json({ token: signUserToken(user), user: user.toPublic() });
+  })
+);
+
+/* ---------- Mobile number + code ---------- */
+const phone = z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number');
+const phoneSendLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, message: { message: 'Too many codes requested. Please try again later or use email.' } });
+
+router.post(
+  '/phone/send',
+  phoneSendLimiter,
+  validate(z.object({ phone })),
+  h(async (req, res) => {
+    await sendPhoneOtp(req.body.phone);
+    res.json({ message: 'We sent a 6-digit code to your mobile' });
+  })
+);
+
+// Right code: signs an existing customer in, or returns a short-lived ticket to finish a new account.
+router.post(
+  '/phone/verify',
+  validate(z.object({ phone, otp })),
+  h(async (req, res) => {
+    await checkPhoneOtp(req.body.phone, req.body.otp);
+    const user = await User.findOne({ verifiedPhone: req.body.phone });
+    if (!user) return res.json({ needsDetails: true, ticket: jwt.sign({ phone: req.body.phone, role: 'phone-signup' }, env.jwtSecret, { expiresIn: '20m' }) });
+    if (user.isBlocked) throw new ApiError(403, 'This account has been suspended. Contact support.');
+    res.json({ token: signUserToken(user), user: user.toPublic() });
+  })
+);
+
+router.post(
+  '/phone/complete',
+  validate(z.object({ ticket: z.string().min(20).max(1000), name: z.string().trim().min(2, 'Enter your name').max(80), email })),
+  h(async (req, res) => {
+    let verified;
+    try {
+      const t = jwt.verify(req.body.ticket, env.jwtSecret);
+      if (t.role === 'phone-signup') verified = t.phone;
+    } catch {}
+    if (!verified) throw new ApiError(400, 'This took too long. Please verify your number again.', 'TICKET');
+    let user = await User.findOne({ verifiedPhone: verified });
+    if (!user) {
+      try {
+        user = await User.create({ name: req.body.name, contactEmail: req.body.email, phone: verified, verifiedPhone: verified, isVerified: true });
+      } catch (err) {
+        if (err.code !== 11000) throw err;
+        user = await User.findOne({ verifiedPhone: verified }); // double tap: the first request made the account
+        if (!user) throw err;
+      }
+    }
+    if (user.isBlocked) throw new ApiError(403, 'This account has been suspended. Contact support.');
+    res.status(201).json({ token: signUserToken(user), user: user.toPublic() });
   })
 );
 

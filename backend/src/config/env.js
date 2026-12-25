@@ -35,6 +35,14 @@ export const env = {
     webhookToken: e.SHIPROCKET_WEBHOOK_TOKEN,
   },
   googleClientId: e.GOOGLE_CLIENT_ID,
+  // Sign-in codes for mobile numbers (Fast2SMS). See services/phoneOtp.js.
+  phoneOtp: {
+    apiKey: e.FAST2SMS_API_KEY,
+    otpId: e.FAST2SMS_OTP_ID,
+    quickSms: e.FAST2SMS_QUICK_SMS === 'true',
+    console: e.PHONE_OTP_CONSOLE === 'true',
+    dailyLimit: Number(e.PHONE_OTP_DAILY_LIMIT) || 200,
+  },
   // Razorpay's charge per instant refund (₹). Store policy: held back from the customer's refund.
   instantRefundFee: e.INSTANT_REFUND_FEE != null && e.INSTANT_REFUND_FEE !== '' ? Number(e.INSTANT_REFUND_FEE) : 3,
 };

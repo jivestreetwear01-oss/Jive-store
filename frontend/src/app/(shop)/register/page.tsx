@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
-import { AuthShell, FormError, GoogleButton, OtpStep, safeNext, SubmitButton } from '@/components/auth';
+import { AuthOptions, AuthShell, FormError, OtpStep, safeNext, SubmitButton } from '@/components/auth';
 import { api, errorMessage } from '@/lib/api';
 
 function Register() {
@@ -61,6 +61,7 @@ function Register() {
 
   return (
     <AuthShell eyebrow="Join JIVE" title="Create account" intro="Early access to drops, faster checkout and order tracking." footer={<>Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-ink underline underline-offset-4">Sign in</Link></>}>
+      <AuthOptions onDone={(isNew) => { toast(isNew === false ? 'Welcome back' : 'Welcome to JIVE'); router.replace(next); }} onError={setError}>
       <form onSubmit={submit} className="space-y-5">
         <div><label htmlFor="name" className="label">Full name</label><input id="name" required minLength={2} maxLength={80} autoComplete="name" className="input" value={form.name} onChange={set('name')} /></div>
         <div><label htmlFor="email" className="label">Email</label><input id="email" type="email" required autoComplete="email" className="input" value={form.email} onChange={set('email')} /></div>
@@ -72,9 +73,9 @@ function Register() {
         </div>
         <FormError message={error} />
         <SubmitButton busy={busy}>Create account</SubmitButton>
-        <p className="text-center text-[12px] leading-5 text-ash">By creating an account you agree to our <Link href="/policies/terms" className="underline">Terms</Link> and <Link href="/policies/privacy" className="underline">Privacy Policy</Link>.</p>
       </form>
-      <GoogleButton onDone={() => router.replace(next)} onError={setError} />
+      </AuthOptions>
+      <p className="mt-6 text-center text-[12px] leading-5 text-ash">By creating an account you agree to our <Link href="/policies/terms" className="underline">Terms</Link> and <Link href="/policies/privacy" className="underline">Privacy Policy</Link>.</p>
     </AuthShell>
   );
 }

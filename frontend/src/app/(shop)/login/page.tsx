@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
-import { AuthShell, FormError, GoogleButton, OtpStep, safeNext, SubmitButton } from '@/components/auth';
+import { AuthOptions, AuthShell, FormError, OtpStep, safeNext, SubmitButton } from '@/components/auth';
 import { api, ApiError, errorMessage } from '@/lib/api';
 
 function Login() {
@@ -61,6 +61,7 @@ function Login() {
 
   return (
     <AuthShell eyebrow="Account" title="Sign in" intro="Welcome back. Sign in to track orders and check out faster." footer={<>New to JIVE? <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-ink underline underline-offset-4">Create an account</Link></>}>
+      <AuthOptions onDone={(isNew) => { toast(isNew ? 'Welcome to JIVE' : 'You are signed in'); router.replace(next); }} onError={setError}>
       <form onSubmit={submit} className="space-y-5">
         <div>
           <label htmlFor="email" className="label">Email</label>
@@ -79,7 +80,7 @@ function Login() {
         <FormError message={error} />
         <SubmitButton busy={busy}>Sign in</SubmitButton>
       </form>
-      <GoogleButton onDone={() => router.replace(next)} onError={setError} />
+      </AuthOptions>
       <p className="mt-6 text-center text-[13px] text-ash">Store owner? <Link href="/admin/login" rel="nofollow" prefetch={false} className="font-semibold text-ink underline underline-offset-4">Admin sign in</Link></p>
     </AuthShell>
   );

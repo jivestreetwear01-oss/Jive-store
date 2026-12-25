@@ -166,11 +166,13 @@ function Password() {
 }
 
 export default function AccountPage() {
+  const { user } = useStore();
   return (
     <div className="space-y-8">
       <Profile />
       <Addresses />
-      <Password />
+      {/* Mobile-number accounts sign in with a code, so they have no password to change. */}
+      {user?.emailLogin !== false && <Password />}
     </div>
   );
 }

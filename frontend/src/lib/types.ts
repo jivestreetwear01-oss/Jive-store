@@ -47,7 +47,7 @@ export interface Review { _id: string; name: string; rating: number; title?: str
 
 export interface CartItem { productId: string; slug: string; name: string; image: string; size: string; color: string; qty: number; price: number; mrp: number; stock: number; tiers?: number[]; maxQty?: number }
 
-export interface User { id: string; name: string; email: string; phone?: string; avatar?: string; isVerified?: boolean }
+export interface User { id: string; name: string; email: string; phone?: string; avatar?: string; isVerified?: boolean; emailLogin?: boolean }
 
 export interface Address { _id?: string; fullName: string; phone: string; line1: string; line2?: string; city: string; state: string; pincode: string; isDefault?: boolean }
 

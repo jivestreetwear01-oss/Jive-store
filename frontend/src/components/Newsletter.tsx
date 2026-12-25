@@ -24,7 +24,7 @@ export default function Newsletter({ dark = false }: { dark?: boolean }) {
     <form onSubmit={submit} noValidate>
       <div className={`flex border-b ${dark ? 'border-white/40 focus-within:border-white' : 'border-ink'}`}>
         <label htmlFor={`nl-${dark ? 'd' : 'l'}`} className="sr-only">Email address</label>
-        <input id={`nl-${dark ? 'd' : 'l'}`} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className={`h-12 flex-1 bg-transparent focus:outline-none ${dark ? 'text-white placeholder:text-white/40' : 'placeholder:text-ash'}`} />
+        <input id={`nl-${dark ? 'd' : 'l'}`} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className={`min-w-0 h-12 flex-1 bg-transparent focus:outline-none ${dark ? 'text-white placeholder:text-white/40' : 'placeholder:text-ash'}`} />
         <button type="submit" disabled={state.status === 'loading'} aria-label="Subscribe" className="px-3 transition-transform hover:translate-x-1">
           {state.status === 'loading' ? <Spinner /> : <ArrowIcon className="h-5 w-5" />}
         </button>

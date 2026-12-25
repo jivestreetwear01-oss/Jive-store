@@ -83,7 +83,7 @@ router.post(
     const order = new Order({
       orderNumber: newOrderNumber(),
       user: req.user._id,
-      email: req.user.email,
+      email: req.user.mailTo,
       items: quote.lines,
       shippingAddress: { fullName: ship.fullName, phone: ship.phone, line1: ship.line1, line2: ship.line2 || '', city: ship.city, state: ship.state, pincode: ship.pincode, country: 'India' },
       subtotal: quote.subtotal,
