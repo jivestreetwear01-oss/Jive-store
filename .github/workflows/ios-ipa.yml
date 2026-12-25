@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ipa:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 60
     defaults:
       run:
@@ -71,7 +71,7 @@ jobs:
   # to the ios-latest release (smoke-log.txt, smoke-screen.png).
   simulator:
     needs: ipa
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 60
     defaults:
       run:
